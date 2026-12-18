@@ -1107,6 +1107,7 @@ const dom = {
   masterBpmInput: document.getElementById("masterBpmInput"),
   masterKeyReadout: document.getElementById("masterKeyReadout"),
   masterCamelotBadge: document.getElementById("masterCamelotBadge"),
+  btnRewindStart: document.getElementById("btnRewindStart"),
   btnStop: document.getElementById("btnStop"),
   btnPlay: document.getElementById("btnPlay"),
   iconPlay: document.getElementById("iconPlay"),
@@ -3804,6 +3805,17 @@ function bindGlobalControls() {
     });
   }
 
+  const jumpPlayheadToStart = () => {
+    if (dom.renderAudioPlayer) {
+      dom.renderAudioPlayer.currentTime = 0;
+    }
+    engine.seek(0);
+    const scroller = document.querySelector(".timeline-scroll");
+    if (scroller) scroller.scrollLeft = 0;
+    updatePlayheadVisual();
+  };
+  dom.btnRewindStart?.addEventListener("click", jumpPlayheadToStart);
+
   dom.btnStop.addEventListener("click", () => {
     engine.stop();
     if (dom.renderAudioPlayer) {
@@ -3951,6 +3963,9 @@ function bindGlobalControls() {
       state.loopEnabled = !state.loopEnabled;
       renderTopbar();
       renderLoopBracket();
+    } else if (ev.key === "Home") {
+      ev.preventDefault();
+      jumpPlayheadToStart();
     } else if (ev.key === "Enter") {
       engine.stop();
       if (dom.renderAudioPlayer) {

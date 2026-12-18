@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Music Fyujon — Live Stem Mixer &amp; AI Arrangement Studio</title>
-  <link rel="stylesheet" href="/styles.css?v=0.3.1" />
+  <link rel="stylesheet" href="/styles.css?v=0.3.2" />
 </head>
 <body>
   <div id="app" class="studio-shell">
@@ -15,7 +15,7 @@
           <span class="brand-dot" id="audioStatusLed"></span>
           <span class="brand-title">MUSIC <strong>FYUJON</strong></span>
           <span class="brand-tag">STUDIO</span>
-          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.3.1</span>
+          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.3.2</span>
         </div>
 
         <div class="project-picker">
@@ -39,6 +39,9 @@
         </div>
 
         <div class="transport-controls">
+          <button id="btnRewindStart" class="icon-btn" title="Jump Playhead to Start / Bar 1 (Home)">
+            <svg viewBox="0 0 24 24" width="15" height="15"><rect x="5" y="6" width="2.5" height="12" rx="1" fill="currentColor"/><polygon points="18,6 8.5,12 18,18" fill="currentColor"/></svg>
+          </button>
           <button id="btnStop" class="icon-btn" title="Stop &amp; Rewind (Enter)">
             <svg viewBox="0 0 24 24" width="15" height="15"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg>
           </button>
@@ -505,6 +508,6 @@
   <!-- TOAST CONTAINER -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <script type="module" src="/app.js?v=0.3.1"></script>
+  <script type="module" src="/app.js?v=0.3.2"></script>
 </body>
 </html>
