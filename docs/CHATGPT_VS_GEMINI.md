@@ -9,7 +9,7 @@ Music Fyujon is built so you can compare **Gemini** and your **ChatGPT subscript
 A ChatGPT consumer subscription (Plus / Pro / Team) is billed separately from OpenAI's raw REST API (`OPENAI_API_KEY`). You have **three ways** to plug it into Music Fyujon:
 
 ### Option 1 (Recommended — Automated, Uses Your ChatGPT Subscription Directly): OpenAI Codex CLI
-`codex-cli` (`0.153.4`) is already installed on this machine and supports signing in directly with your ChatGPT subscription via browser OAuth (no separate API billing needed).
+`codex-cli` (`0.179.0`) is already installed on this machine and supports signing in directly with your ChatGPT subscription via browser OAuth (no separate API billing needed).
 
 1. Authenticate once in PowerShell:
    ```powershell
