@@ -1,0 +1,35 @@
+{
+  "slug": "anthony_kiedis_x_locked_out",
+  "project_name": "Anthony Kiedis x Locked Out",
+  "created_at": "2026-12-18T11:02:58.666302+00:00",
+  "updated_at": "2026-12-18T11:04:10.977129+00:00",
+  "tracks": [
+    {
+      "track_id": "locked_out",
+      "title": "Locked Out of Heaven",
+      "artist": "Bruno Mars",
+      "source_url": "https://www.youtube.com/watch?v=e-fA-gBCkj0",
+      "youtube_id": "e-fA-gBCkj0",
+      "audio_path": "media/locked_out.wav",
+      "video_path": "media/locked_out.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 234.162,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T09:38:40.979465+00:00"
+    },
+    {
+      "track_id": "anthony_kiedis",
+      "title": "Anthony Kiedis",
+      "artist": "Remi Wolf",
+      "source_url": "https://www.youtube.com/watch?v=srnhiC27jIo",
+      "youtube_id": "srnhiC27jIo",
+      "audio_path": "media/anthony_kiedis.wav",
+      "video_path": "media/anthony_kiedis.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 171.605,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T11:04:10.976126+00:00"
+    }
+  ],
+  "pinned_moments": []
+}

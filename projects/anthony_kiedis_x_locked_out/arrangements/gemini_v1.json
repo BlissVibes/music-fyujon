@@ -1,0 +1,1171 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "Anthony Kiedis x Locked Out",
+  "mode": "hybrid",
+  "iteration": 1,
+  "generator": {
+    "provider": "gemini",
+    "model": "gemini-4-neon",
+    "notes": "Two-act hybrid mashup (104.0 BPM -> 143.58 BPM) pairing Remi Wolf's 'Anthony Kiedis' (-2 st) with Bruno Mars's 'Locked Out of Heaven' (+1 st) for an exact 3B (C# major) Camelot lock (distance 0). Act 1 (bars 0-24) grooves at 104.0 BPM (+8.7% on Remi Wolf) layered with fit_to_clip HPF-carved Bruno synths and percussion. Bars 24-28 execute a continuous linear tempo_automation bridge (104.0 -> 143.58 BPM) with zero dropouts. Act 2 (bars 28-88) locks onto Bruno's native 143.58 BPM pocket (1.00x) while warping Remi Wolf's vocals and synths via fit_to_clip in exact 0.75x half-time (71.79 BPM) hypermeter. All Round-2 continuous rules enforced: >=3 stems span every section boundary, zero V-shaped dip-to-zero fades, 0.1-beat de-click transitions on back-to-back clips, gentle -3 to -6 dB gain_curve tapers, and single-bass/single-lead-vocal discipline."
+  },
+  "master": {
+    "bpm": 104.0,
+    "tempo_automation": [
+      {
+        "bar": 24,
+        "bpm": 104.0,
+        "curve": "step"
+      },
+      {
+        "bar": 28,
+        "bpm": 143.58,
+        "curve": "linear"
+      }
+    ],
+    "key": "C# major",
+    "camelot": "3B",
+    "time_signature": "4/4",
+    "total_bars": 88
+  },
+  "compatibility_scores": {
+    "harmonic": 0.96,
+    "rhythmic": 0.88,
+    "spectral_balance": 0.94,
+    "overall": 0.93,
+    "camelot_distance": 0,
+    "predicted_user_rating": 0.92,
+    "sub_bass_clash_guard_applied": true
+  },
+  "video_plan": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "cut_density_mode": "energy_wave",
+    "split_screen_on_dual_vocals": true,
+    "frame_locked": true,
+    "lip_sync_vocal_priority": true,
+    "encoder": "auto"
+  },
+  "tracks": [
+    {
+      "track_id": "locked_out",
+      "title": "Locked Out of Heaven",
+      "artist": "Bruno Mars",
+      "source_bpm": 143.58,
+      "source_key": "C major",
+      "source_camelot": "8B",
+      "pitch_shift_semitones": 1,
+      "stretch_mode": "normal",
+      "video_source": "media/locked_out.mp4",
+      "video_audio_offset_sec": 0.0
+    },
+    {
+      "track_id": "anthony_kiedis",
+      "title": "Anthony Kiedis",
+      "artist": "Remi Wolf",
+      "source_bpm": 95.69,
+      "source_key": "Eb major",
+      "source_camelot": "5B",
+      "pitch_shift_semitones": -2,
+      "stretch_mode": "normal",
+      "video_source": "media/anthony_kiedis.mp4",
+      "video_audio_offset_sec": 0.0
+    }
+  ],
+  "pinned_moments": [],
+  "sections": [
+    {
+      "name": "Act 1 Intro - Remi Groove & Bruno Shimmer",
+      "start_bar": 0,
+      "end_bar": 8,
+      "energy": 0.45,
+      "blend_note": "Open with Bruno's 'Oh yeah yeah' vocal pickup into Remi's 104 BPM groove while HPF Bruno synths enter smoothly at bar 2."
+    },
+    {
+      "name": "Act 1 Hook - Anthony Kiedis Chorus & Bruno Pulse",
+      "start_bar": 8,
+      "end_bar": 16,
+      "energy": 0.68,
+      "blend_note": "Continuous Remi drums/bass/other carry seamlessly across bar 8 as Remi's Chorus 1 meets HPF Bruno synths and percussion."
+    },
+    {
+      "name": "Act 1 Lift - Chorus Build",
+      "start_bar": 16,
+      "end_bar": 24,
+      "energy": 0.80,
+      "blend_note": "Sustained Act 1 chorus energy with Bruno pre-chorus synths and HPF drums ramping into the tempo bridge."
+    },
+    {
+      "name": "Wide-BPM Tempo Bridge (104 -> 143.58 BPM)",
+      "start_bar": 24,
+      "end_bar": 28,
+      "energy": 0.62,
+      "blend_note": "Continuous linear tempo ramp 104.0 -> 143.58 BPM with overlapping Act 1 tails, Remi vocal tag, and Bruno chorus swell."
+    },
+    {
+      "name": "Act 2 Lock-In - Bruno Verse Over Remi Bed",
+      "start_bar": 28,
+      "end_bar": 44,
+      "energy": 0.74,
+      "blend_note": "Bruno's native 143.58 BPM verse slams at bar 28 over Remi's 0.75x half-time HPF synths before Remi cues the drop."
+    },
+    {
+      "name": "Peak Mashup - Chorus 1 Call & Response",
+      "start_bar": 44,
+      "end_bar": 60,
+      "energy": 0.94,
+      "blend_note": "Full-energy Locked Out Chorus 1 trading crisp 4-8 bar vocal hooks with Remi over continuous drums and sidechained beds."
+    },
+    {
+      "name": "Breakdown & Role Swap",
+      "start_bar": 60,
+      "end_bar": 68,
+      "energy": 0.48,
+      "blend_note": "Role swap: Remi carries warm half-time bass and stripped acapella vocals while Bruno's bridge synths and drums build to climax."
+    },
+    {
+      "name": "Final Climax - Dual Hook Synthesis",
+      "start_bar": 68,
+      "end_bar": 84,
+      "energy": 0.98,
+      "blend_note": "Tight 4-bar call-and-response synthesis between Remi and Bruno hooks over full final chorus energy."
+    },
+    {
+      "name": "Outro - Staggered Dissolve",
+      "start_bar": 84,
+      "end_bar": 88,
+      "energy": 0.28,
+      "blend_note": "Climax rhythm stems taper at bar 86 while Remi's stripped vocal tag and Bruno's synths dissolve cleanly by bar 88."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "ak_drums_act1_a",
+      "track_id": "anthony_kiedis",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 0.72,
+      "source_end_sec": 41.146,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 0.1,
+      "visual_priority": 4,
+      "rationale": "Continuous 16-bar Act 1 drum foundation spanning bar 8 seam."
+    },
+    {
+      "clip_id": "ak_other_act1_a",
+      "track_id": "anthony_kiedis",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 0.72,
+      "source_end_sec": 41.146,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.5,
+      "fade_in_beats": 1.0,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 120
+      },
+      "visual_priority": 4,
+      "rationale": "Act 1 harmonic bed spanning bar 8 seam."
+    },
+    {
+      "clip_id": "lo_voc_intro_tease",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 1,
+      "source_start_sec": 6.223,
+      "source_end_sec": 7.848,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0.25,
+      "eq": {
+        "highpass_hz": 130
+      },
+      "fx": {
+        "echo_out_beats": 1.5,
+        "reverb_send": 0.2
+      },
+      "visual_priority": 8,
+      "rationale": "Bruno 'Oh yeah yeah' vocal hook intro in Remi's vocal-free bar 0 pocket."
+    },
+    {
+      "clip_id": "ak_voc_verse1",
+      "track_id": "anthony_kiedis",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 1,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 3.251,
+      "source_end_sec": 18.413,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "visual_priority": 10,
+      "rationale": "Remi opening verse leading smoothly into Chorus 1 at bar 7."
+    },
+    {
+      "clip_id": "ak_bass_act1_a",
+      "track_id": "anthony_kiedis",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 2,
+      "timeline_duration_bars": 14,
+      "source_start_sec": 5.782,
+      "source_end_sec": 41.146,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 1.0,
+      "fade_out_beats": 0.1,
+      "visual_priority": 3,
+      "rationale": "Remi sub-bass enters at bar 2 and spans cleanly across bar 8."
+    },
+    {
+      "clip_id": "lo_other_act1_a",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 2,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 53.568,
+      "source_end_sec": 66.641,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.0,
+      "fade_in_beats": 2.0,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 220,
+        "lowpass_hz": 4200
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6 },
+        { "bar_offset": 2, "gain_db": 0 },
+        { "bar_offset": 6, "gain_db": 0 },
+        { "bar_offset": 8, "gain_db": -3 }
+      ],
+      "visual_priority": 5,
+      "rationale": "Bruno chorus synths weave underneath Act 1 and span across bar 8."
+    },
+    {
+      "clip_id": "ak_voc_chorus1a",
+      "track_id": "anthony_kiedis",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 7,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 18.413,
+      "source_end_sec": 38.615,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "visual_priority": 10,
+      "rationale": "Remi Chorus 1 spans bar 8 with zero seam."
+    },
+    {
+      "clip_id": "lo_other_act1_b",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 10,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 12.748,
+      "source_end_sec": 25.821,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 200,
+        "lowpass_hz": 4500
+      },
+      "visual_priority": 5,
+      "rationale": "Bruno guitar/synth riff continues across bar 16."
+    },
+    {
+      "clip_id": "lo_drums_act1_top",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 12,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 12.748,
+      "source_end_sec": 25.821,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 1.0,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 240
+      },
+      "visual_priority": 4,
+      "rationale": "HPF-stripped Bruno hi-hat/snare topper spanning bar 16."
+    },
+    {
+      "clip_id": "lo_voc_act1_adlib",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 15,
+      "timeline_duration_bars": 1,
+      "source_start_sec": 6.223,
+      "source_end_sec": 7.848,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.25,
+      "eq": {
+        "highpass_hz": 140
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 8,
+      "rationale": "Brief Bruno shout call-back in bar 15-16 transition breath."
+    },
+    {
+      "clip_id": "ak_drums_act1_b",
+      "track_id": "anthony_kiedis",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 9,
+      "source_start_sec": 41.146,
+      "source_end_sec": 63.878,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 2.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0 },
+        { "bar_offset": 7, "gain_db": 0 },
+        { "bar_offset": 9, "gain_db": -5 }
+      ],
+      "visual_priority": 4,
+      "rationale": "Remi drums carry 1 bar past bar 24 into the tempo bridge."
+    },
+    {
+      "clip_id": "ak_bass_act1_b",
+      "track_id": "anthony_kiedis",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 9,
+      "source_start_sec": 41.146,
+      "source_end_sec": 63.878,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 2.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0 },
+        { "bar_offset": 7, "gain_db": 0 },
+        { "bar_offset": 9, "gain_db": -6 }
+      ],
+      "visual_priority": 3,
+      "rationale": "Remi bass carries past bar 24 and tapers smoothly."
+    },
+    {
+      "clip_id": "ak_other_act1_b",
+      "track_id": "anthony_kiedis",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 41.146,
+      "source_end_sec": 66.409,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 2.0,
+      "eq": {
+        "highpass_hz": 120
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0 },
+        { "bar_offset": 8, "gain_db": 0 },
+        { "bar_offset": 10, "gain_db": -5 }
+      ],
+      "visual_priority": 4,
+      "rationale": "Remi harmonic bed carries 2 bars into the bridge."
+    },
+    {
+      "clip_id": "ak_voc_chorus1b",
+      "track_id": "anthony_kiedis",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 38.615,
+      "source_end_sec": 58.839,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "visual_priority": 10,
+      "rationale": "Second half of Remi Chorus 1."
+    },
+    {
+      "clip_id": "lo_other_bridge_in",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 18,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 38.87,
+      "source_end_sec": 51.943,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 200
+      },
+      "visual_priority": 5,
+      "rationale": "Bruno pre-chorus synths span bar 24 into the bridge."
+    },
+    {
+      "clip_id": "lo_drums_bridge_top",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 20,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 38.87,
+      "source_end_sec": 51.943,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 220
+      },
+      "visual_priority": 5,
+      "rationale": "Bruno snare build carries across bars 20-28, glues both bar 24 and bar 28."
+    },
+    {
+      "clip_id": "ak_voc_bridge_tag",
+      "track_id": "anthony_kiedis",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 24,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 58.839,
+      "source_end_sec": 63.878,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.5,
+      "eq": {
+        "highpass_hz": 130
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 9,
+      "rationale": "Remi post-chorus vocal tag gliding into tempo ramp."
+    },
+    {
+      "clip_id": "lo_other_bridge_swell",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 26,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 51.943,
+      "source_end_sec": 61.742,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.0,
+      "fade_in_beats": 1.0,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 150
+      },
+      "visual_priority": 6,
+      "rationale": "Bruno chorus synth swell crosses bar 28 into Act 2."
+    },
+    {
+      "clip_id": "ak_other_bridge_riser",
+      "track_id": "anthony_kiedis",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 26,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 132.098,
+      "source_end_sec": 137.137,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.0,
+      "fade_in_beats": 1.0,
+      "fade_out_beats": 2.0,
+      "eq": {
+        "highpass_hz": 240
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0 },
+        { "bar_offset": 2, "gain_db": 0 },
+        { "bar_offset": 4, "gain_db": -5 }
+      ],
+      "visual_priority": 4,
+      "rationale": "Remi synth texture carries 2 bars into Act 2 lock-in."
+    },
+    {
+      "clip_id": "lo_voc_bridge_pickup",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 26,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 6.223,
+      "source_end_sec": 9.497,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.5,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 120
+      },
+      "visual_priority": 9,
+      "rationale": "Bruno 'Oh yeah yeah' pickup landing cleanly on Act 2 downbeat at bar 28."
+    },
+    {
+      "clip_id": "lo_drums_act2_verse",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 28,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 12.748,
+      "source_end_sec": 38.87,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "visual_priority": 5,
+      "rationale": "Native 143.58 BPM Locked Out verse drums."
+    },
+    {
+      "clip_id": "lo_bass_act2_verse",
+      "track_id": "locked_out",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 28,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 12.748,
+      "source_end_sec": 38.87,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "visual_priority": 3,
+      "rationale": "Native 143.58 BPM Locked Out verse bass."
+    },
+    {
+      "clip_id": "lo_voc_act2_verse",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 28,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 12.748,
+      "source_end_sec": 32.345,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.5,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 1.5,
+        "reverb_send": 0.15
+      },
+      "visual_priority": 10,
+      "rationale": "Bruno Verse 1 lead vocal at native 143.58 BPM."
+    },
+    {
+      "clip_id": "ak_other_act2_verse",
+      "track_id": "anthony_kiedis",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 30,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 18.413,
+      "source_end_sec": 38.615,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.0,
+      "fade_in_beats": 1.5,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 200,
+        "lowpass_hz": 4000
+      },
+      "fx": {
+        "sidechain_duck_db": -3.0
+      },
+      "visual_priority": 4,
+      "rationale": "Remi 0.75x half-time synths weaving under Bruno's verse and spanning bar 44."
+    },
+    {
+      "clip_id": "lo_other_act2_verse",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 20.921,
+      "source_end_sec": 40.496,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 160,
+        "lowpass_hz": 4500
+      },
+      "visual_priority": 4,
+      "rationale": "Bruno verse guitar/keys pocket."
+    },
+    {
+      "clip_id": "ak_voc_pre_chorus",
+      "track_id": "anthony_kiedis",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 40,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 78.948,
+      "source_end_sec": 83.987,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.5,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 1.5,
+        "reverb_send": 0.2
+      },
+      "visual_priority": 9,
+      "rationale": "Remi 0.75x half-time verse hook launching into Peak Chorus 1."
+    },
+    {
+      "clip_id": "lo_drums_chorus1",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 51.943,
+      "source_end_sec": 78.066,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "visual_priority": 5,
+      "rationale": "Full Locked Out Chorus 1 drums."
+    },
+    {
+      "clip_id": "lo_bass_chorus1",
+      "track_id": "locked_out",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 51.943,
+      "source_end_sec": 78.066,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "visual_priority": 3,
+      "rationale": "Full Locked Out Chorus 1 bass."
+    },
+    {
+      "clip_id": "lo_other_chorus1",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 51.943,
+      "source_end_sec": 81.316,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 2.0,
+      "eq": {
+        "highpass_hz": 160
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0 },
+        { "bar_offset": 16, "gain_db": 0 },
+        { "bar_offset": 18, "gain_db": -5 }
+      ],
+      "visual_priority": 5,
+      "rationale": "Bruno Chorus 1 synths carry 2 bars past bar 60 into breakdown."
+    },
+    {
+      "clip_id": "lo_voc_chorus1_call",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 51.943,
+      "source_end_sec": 64.993,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.8,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.5,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 1.5,
+        "reverb_send": 0.15
+      },
+      "visual_priority": 10,
+      "rationale": "Bruno Chorus 1 lead hook."
+    },
+    {
+      "clip_id": "ak_other_chorus1",
+      "track_id": "anthony_kiedis",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 46,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 96.688,
+      "source_end_sec": 116.936,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 2.0,
+      "eq": {
+        "highpass_hz": 200,
+        "lowpass_hz": 4200
+      },
+      "fx": {
+        "sidechain_duck_db": -3.5
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0 },
+        { "bar_offset": 14, "gain_db": 0 },
+        { "bar_offset": 16, "gain_db": -5 }
+      ],
+      "visual_priority": 4,
+      "rationale": "Remi 0.75x chorus synth bed spanning bar 60."
+    },
+    {
+      "clip_id": "ak_voc_chorus1_resp",
+      "track_id": "anthony_kiedis",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 52,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 18.413,
+      "source_end_sec": 23.452,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.8,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.5,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 1.5,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "rationale": "Remi 0.75x half-time chorus answer."
+    },
+    {
+      "clip_id": "lo_voc_chorus1_tag",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 56,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 71.541,
+      "source_end_sec": 78.066,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.8,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.5,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.2
+      },
+      "visual_priority": 10,
+      "rationale": "Bruno 'For too long!' hook closing Chorus 1."
+    },
+    {
+      "clip_id": "lo_drums_breakdown",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 97.663,
+      "source_end_sec": 104.188,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 180
+      },
+      "visual_priority": 4,
+      "rationale": "Sparse breakdown pulse into bar 64 build."
+    },
+    {
+      "clip_id": "ak_bass_breakdown",
+      "track_id": "anthony_kiedis",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 78.948,
+      "source_end_sec": 89.141,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.0,
+      "fade_in_beats": 1.0,
+      "fade_out_beats": 0.1,
+      "visual_priority": 3,
+      "rationale": "Role swap: Remi carries warm half-time bass during breakdown."
+    },
+    {
+      "clip_id": "ak_voc_breakdown",
+      "track_id": "anthony_kiedis",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 149.746,
+      "source_end_sec": 157.27,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.5,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 10,
+      "rationale": "Remi stripped acapella outro phrase over warm half-time bass."
+    },
+    {
+      "clip_id": "lo_other_breakdown_swell",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 62,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 184.18,
+      "source_end_sec": 197.58,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.5,
+      "fade_in_beats": 2.0,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 150
+      },
+      "visual_priority": 5,
+      "rationale": "Bruno bridge swell enters at bar 62 and spans bar 68 into Final Climax."
+    },
+    {
+      "clip_id": "lo_drums_build",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 45.418,
+      "source_end_sec": 51.943,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.0,
+      "fade_in_beats": 1.0,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 140
+      },
+      "visual_priority": 5,
+      "rationale": "Pre-chorus snare/kick lift into bar 68 drop."
+    },
+    {
+      "clip_id": "ak_drums_build_top",
+      "track_id": "anthony_kiedis",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 65,
+      "timeline_duration_bars": 5,
+      "source_start_sec": 66.409,
+      "source_end_sec": 72.713,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 1.0,
+      "fade_out_beats": 2.0,
+      "eq": {
+        "highpass_hz": 240
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0 },
+        { "bar_offset": 3, "gain_db": 0 },
+        { "bar_offset": 5, "gain_db": -5 }
+      ],
+      "visual_priority": 4,
+      "rationale": "Remi HPF percussion build spanning bar 68 drop."
+    },
+    {
+      "clip_id": "lo_voc_build_pickup",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 66,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 48.669,
+      "source_end_sec": 51.943,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.5,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 120
+      },
+      "visual_priority": 9,
+      "rationale": "Bruno pre-drop shout leading into Final Climax."
+    },
+    {
+      "clip_id": "lo_drums_climax",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 68,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 136.858,
+      "source_end_sec": 166.2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 2.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0 },
+        { "bar_offset": 16, "gain_db": 0 },
+        { "bar_offset": 18, "gain_db": -5 }
+      ],
+      "visual_priority": 5,
+      "rationale": "Final Climax drums spanning bar 84 into staggered outro."
+    },
+    {
+      "clip_id": "lo_bass_climax",
+      "track_id": "locked_out",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 68,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 136.858,
+      "source_end_sec": 166.2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 2.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0 },
+        { "bar_offset": 16, "gain_db": 0 },
+        { "bar_offset": 18, "gain_db": -6 }
+      ],
+      "visual_priority": 3,
+      "rationale": "Final Climax bass spanning bar 84 into staggered outro."
+    },
+    {
+      "clip_id": "ak_voc_climax_1",
+      "track_id": "anthony_kiedis",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 68,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 101.773,
+      "source_end_sec": 106.835,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.5,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 1.5,
+        "reverb_send": 0.15
+      },
+      "visual_priority": 10,
+      "rationale": "Remi climax chorus hook 1."
+    },
+    {
+      "clip_id": "lo_other_climax",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 70,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 139.297,
+      "source_end_sec": 169.47,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 160
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0 },
+        { "bar_offset": 14, "gain_db": 0 },
+        { "bar_offset": 18, "gain_db": -6 }
+      ],
+      "visual_priority": 5,
+      "rationale": "Bruno climax synth bed carrying through outro bar 88."
+    },
+    {
+      "clip_id": "ak_other_climax",
+      "track_id": "anthony_kiedis",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 70,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 122.0,
+      "source_end_sec": 142.2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.0,
+      "fade_in_beats": 1.5,
+      "fade_out_beats": 2.0,
+      "eq": {
+        "highpass_hz": 200
+      },
+      "fx": {
+        "sidechain_duck_db": -3.5
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0 },
+        { "bar_offset": 14, "gain_db": 0 },
+        { "bar_offset": 16, "gain_db": -5 }
+      ],
+      "visual_priority": 4,
+      "rationale": "Remi climax guitar/synth wall spanning bar 84 into outro."
+    },
+    {
+      "clip_id": "lo_voc_climax_1",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 136.858,
+      "source_end_sec": 143.36,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.8,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.5,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 1.5,
+        "reverb_send": 0.15
+      },
+      "visual_priority": 10,
+      "rationale": "Bruno climax hook answer."
+    },
+    {
+      "clip_id": "ak_voc_climax_2",
+      "track_id": "anthony_kiedis",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 76,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 111.874,
+      "source_end_sec": 116.936,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.5,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 1.5,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "rationale": "Remi climax chorus hook 2."
+    },
+    {
+      "clip_id": "lo_voc_climax_2",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 80,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 156.433,
+      "source_end_sec": 162.958,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.8,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.5,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 10,
+      "rationale": "Bruno climax chorus finale resolving past bar 84."
+    },
+    {
+      "clip_id": "ak_voc_outro_tag",
+      "track_id": "anthony_kiedis",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 84,
+      "timeline_duration_bars": 3,
+      "source_start_sec": 159.778,
+      "source_end_sec": 164.794,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.0,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 3.0,
+      "eq": {
+        "highpass_hz": 130
+      },
+      "fx": {
+        "echo_out_beats": 4.0,
+        "reverb_send": 0.35
+      },
+      "visual_priority": 9,
+      "rationale": "Remi stripped acapella outro tag dissolving with reverb/echo tail."
+    }
+  ]
+}

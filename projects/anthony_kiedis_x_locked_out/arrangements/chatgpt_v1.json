@@ -1,0 +1,1426 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "Anthony Kiedis x Locked Out",
+  "mode": "mashup",
+  "iteration": 1,
+  "generator": {
+    "provider": "chatgpt",
+    "model": "gpt-6.3-astra",
+    "notes": "The 143.58 BPM master uses a 3:2 metric relationship. Four Anthony Kiedis source bars occupy six master bars, preserving Remi's natural delivery against Bruno's faster groove. Both tracks resolve to C# major through complementary pitch shifts. Continuous drum and harmonic beds span section boundaries, with staggered filtered layers and independent bass handoffs. The sole two-beat drum breath precedes bar 64. Vocal exchanges use short de-click fades and restrained echo tails. Source timings follow the supplied measured bar anchors. The arrangement is designed for zero hard seams, zero dropout windows and greater than 70% cross-track overlap. These targets remain unverified by rendering or audio audition. Vocal pickups and chord compatibility are inferred from the supplied analysis."
+  },
+  "master": {
+    "bpm": 143.58,
+    "key": "C# major",
+    "camelot": "3B",
+    "time_signature": "4/4",
+    "total_bars": 88,
+    "tempo_automation": []
+  },
+  "compatibility_scores": {
+    "camelot_distance": 0,
+    "sub_bass_clash_guard_applied": true
+  },
+  "video_plan": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "cut_density_mode": "energy_wave",
+    "split_screen_on_dual_vocals": false,
+    "frame_locked": true,
+    "lip_sync_vocal_priority": true,
+    "encoder": "auto"
+  },
+  "tracks": [
+    {
+      "track_id": "locked_out",
+      "title": "Locked Out of Heaven",
+      "artist": "Bruno Mars",
+      "source_bpm": 143.58,
+      "source_key": "C major",
+      "source_camelot": "8B",
+      "pitch_shift_semitones": 1,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/locked_out.mp4",
+      "video_audio_offset_sec": 0
+    },
+    {
+      "track_id": "anthony_kiedis",
+      "title": "Anthony Kiedis",
+      "artist": "Remi Wolf",
+      "source_bpm": 95.69,
+      "source_key": "Eb major",
+      "source_camelot": "5B",
+      "pitch_shift_semitones": -2,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/anthony_kiedis.mp4",
+      "video_audio_offset_sec": 0
+    }
+  ],
+  "pinned_moments": [],
+  "parked_clips": [],
+  "sections": [
+    {
+      "name": "Open the Door",
+      "start_bar": 0,
+      "end_bar": 8,
+      "energy": 0.4,
+      "blend_note": "Establish Bruno's syncopated rhythm section. Introduce a narrow band of Remi's instrumental color at bar 4."
+    },
+    {
+      "name": "Three Against Two",
+      "start_bar": 8,
+      "end_bar": 16,
+      "energy": 0.56,
+      "blend_note": "Reveal Remi's slower rhythmic subdivision through filtered percussion and a short vocal preview. Bruno's groove remains continuous."
+    },
+    {
+      "name": "Anthony in Heaven",
+      "start_bar": 16,
+      "end_bar": 32,
+      "energy": 0.7,
+      "blend_note": "Place Remi's verse over Bruno's bass and drums. Eight source bars unfold across twelve master bars, followed by a four-bar instrumental response."
+    },
+    {
+      "name": "First Hook Exchange",
+      "start_bar": 32,
+      "end_bar": 48,
+      "energy": 0.9,
+      "blend_note": "Remi delivers her opening chorus over the established groove. Bruno answers at bar 44 while Remi's filtered backing begins the role exchange."
+    },
+    {
+      "name": "Inside Out",
+      "start_bar": 48,
+      "end_bar": 64,
+      "energy": 0.46,
+      "blend_note": "Transfer the low end to Remi beneath Bruno's continuing chorus. Thin the drums gradually and bring Bruno's larger chorus backing through from bar 60. Reserve the final two beats for the only drum breath."
+    },
+    {
+      "name": "Heaven Meets Anthony",
+      "start_bar": 64,
+      "end_bar": 80,
+      "energy": 0.98,
+      "blend_note": "Bruno's full chorus rhythm section returns beneath Remi's later hook. A four-bar Bruno response completes the vocal exchange as Remi's percussion carries into the release."
+    },
+    {
+      "name": "Through the Door",
+      "start_bar": 80,
+      "end_bar": 88,
+      "energy": 0.31,
+      "blend_note": "Release the lead vocals, withdraw the secondary percussion and bass in sequence, and resolve on Bruno's exposed instrumental figure."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "lo_drums_foundation",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 63.5,
+      "source_start_sec": 7.848,
+      "source_end_sec": 111.522,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.12,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.8
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": -0.8
+        },
+        {
+          "bar_offset": 32,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 44,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 48,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 52,
+          "gain_db": -4.5
+        },
+        {
+          "bar_offset": 56,
+          "gain_db": -5.5
+        },
+        {
+          "bar_offset": 60,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 63.5,
+          "gain_db": -0.5
+        }
+      ],
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "A continuous primary kit anchors the first five sections. Dynamic attenuation creates the breakdown without interrupting the pulse."
+    },
+    {
+      "clip_id": "lo_bass_foundation",
+      "track_id": "locked_out",
+      "stem": "bass",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 48,
+      "source_start_sec": 7.848,
+      "source_end_sec": 86.216,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.8,
+      "fade_in_beats": 0.15,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 40,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 46,
+          "gain_db": -0.8
+        },
+        {
+          "bar_offset": 48,
+          "gain_db": -1.5
+        }
+      ],
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Keep a single authoritative bassline through the first hook. The unfiltered sub exits precisely when Remi's bass begins."
+    },
+    {
+      "clip_id": "lo_other_main_riff",
+      "track_id": "locked_out",
+      "stem": "other",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 52,
+      "source_start_sec": 7.848,
+      "source_end_sec": 92.764,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.2,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -2.5
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 30,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 32,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 40,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 44,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 48,
+          "gain_db": -4.5
+        },
+        {
+          "bar_offset": 52,
+          "gain_db": -6
+        }
+      ],
+      "filter": {
+        "highpass_hz": 155,
+        "lowpass_hz": 4600
+      },
+      "eq": {
+        "mid_db": -1.5,
+        "high_db": 0.5
+      },
+      "fx": {
+        "reverb_send": 0.12,
+        "sidechain_duck_db": -1.5
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "The opening signature riff persists four bars into the breakdown. Its midrange recedes under both lead performances."
+    },
+    {
+      "clip_id": "ak_other_opening_tease",
+      "track_id": "anthony_kiedis",
+      "stem": "other",
+      "timeline_start_bar": 4,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 0.72,
+      "source_end_sec": 31.045,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -6
+        }
+      ],
+      "filter": {
+        "highpass_hz": 580,
+        "lowpass_hz": 3400
+      },
+      "eq": {
+        "mid_db": -2
+      },
+      "fx": {
+        "reverb_send": 0.2,
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Twelve source bars occupy eighteen master bars. The restricted bandwidth introduces Remi's texture without competing with Bruno's full chord bed."
+    },
+    {
+      "clip_id": "ak_drums_tease",
+      "track_id": "anthony_kiedis",
+      "stem": "drums",
+      "timeline_start_bar": 6,
+      "timeline_duration_bars": 15,
+      "source_start_sec": 10.82,
+      "source_end_sec": 36.084,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 15,
+          "gain_db": -6
+        }
+      ],
+      "filter": {
+        "highpass_hz": 245,
+        "lowpass_hz": 9500
+      },
+      "eq": {
+        "low_db": -5,
+        "mid_db": -2
+      },
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "High-passed percussion foreshadows the slower three-against-two cadence while leaving the primary kick untouched."
+    },
+    {
+      "clip_id": "ak_vocal_preview",
+      "track_id": "anthony_kiedis",
+      "stem": "vocals",
+      "timeline_start_bar": 9.625,
+      "timeline_duration_bars": 3.375,
+      "source_start_sec": 17.786,
+      "source_end_sec": 23.452,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.5,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 0.375,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.375,
+          "gain_db": -3
+        }
+      ],
+      "filter": {
+        "highpass_hz": 390,
+        "lowpass_hz": 3800
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.24
+      },
+      "visual_priority": 9,
+      "visual_mode": "fullscreen",
+      "rationale": "A two-source-bar preview with a quarter-source-bar pickup anticipates the later chorus and leaves space for the instrumental answer."
+    },
+    {
+      "clip_id": "ak_vocal_verse",
+      "track_id": "anthony_kiedis",
+      "stem": "vocals",
+      "timeline_start_bar": 15.625,
+      "timeline_duration_bars": 12.375,
+      "source_start_sec": 78.321,
+      "source_end_sec": 99.231,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 0.375,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 6.375,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9.375,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 11.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12.375,
+          "gain_db": -2
+        }
+      ],
+      "filter": {
+        "highpass_hz": 115
+      },
+      "eq": {
+        "low_db": -0.5,
+        "high_db": 0.7
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.16
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "The source verse downbeat at 78.948 seconds targets master bar 16. Eight source bars retain their natural cadence across twelve master bars."
+    },
+    {
+      "clip_id": "ak_drums_verse_response",
+      "track_id": "anthony_kiedis",
+      "stem": "drums",
+      "timeline_start_bar": 24,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 41.146,
+      "source_end_sec": 71.448,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -6
+        }
+      ],
+      "filter": {
+        "highpass_hz": 240,
+        "lowpass_hz": 10500
+      },
+      "eq": {
+        "low_db": -5,
+        "mid_db": -2.5
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "The secondary percussion rises into the four-bar vocal rest, then settles beneath the first full hook."
+    },
+    {
+      "clip_id": "ak_other_verse_answer",
+      "track_id": "anthony_kiedis",
+      "stem": "other",
+      "timeline_start_bar": 26,
+      "timeline_duration_bars": 9,
+      "source_start_sec": 58.839,
+      "source_end_sec": 73.95,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -6
+        }
+      ],
+      "filter": {
+        "highpass_hz": 460,
+        "lowpass_hz": 3900
+      },
+      "fx": {
+        "reverb_send": 0.18,
+        "sidechain_duck_db": -2.5
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "A short instrumental response fills the lead-vocal rest and continues three bars beyond the chorus entrance."
+    },
+    {
+      "clip_id": "ak_vocal_chorus_one",
+      "track_id": "anthony_kiedis",
+      "stem": "vocals",
+      "timeline_start_bar": 31.625,
+      "timeline_duration_bars": 12.25,
+      "source_start_sec": 17.786,
+      "source_end_sec": 38.404,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.2,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 0.375,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.375,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 6.375,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9.375,
+          "gain_db": -0.2
+        },
+        {
+          "bar_offset": 11.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12.25,
+          "gain_db": -2
+        }
+      ],
+      "filter": {
+        "highpass_hz": 115
+      },
+      "eq": {
+        "high_db": 0.6
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.15
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "The opening chorus lands at bar 32. Its final fraction yields to Bruno's pickup without simultaneous dense vocal clips."
+    },
+    {
+      "clip_id": "ak_other_role_swap",
+      "track_id": "anthony_kiedis",
+      "stem": "other",
+      "timeline_start_bar": 42,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 48.721,
+      "source_end_sec": 89.118,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.8,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 22,
+          "gain_db": -4.5
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -6
+        }
+      ],
+      "filter": {
+        "highpass_hz": 180,
+        "lowpass_hz": 3900
+      },
+      "eq": {
+        "mid_db": -2.5,
+        "high_db": -0.5
+      },
+      "fx": {
+        "reverb_send": 0.18,
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "The incoming bed begins six bars before the bass exchange. Source bar 23 aligns with master bar 48 and the matching Remi bass. Its tail survives two bars into the climax."
+    },
+    {
+      "clip_id": "lo_vocal_role_swap",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "timeline_start_bar": 43.875,
+      "timeline_duration_bars": 16.125,
+      "source_start_sec": 136.653,
+      "source_end_sec": 162.958,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.8,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 0.125,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.125,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 8.125,
+          "gain_db": -0.7
+        },
+        {
+          "bar_offset": 12.125,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.625,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 16.125,
+          "gain_db": -2.5
+        }
+      ],
+      "filter": {
+        "highpass_hz": 110
+      },
+      "eq": {
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.21
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Bruno's measured chorus downbeat lands at bar 44. The uninterrupted sixteen-bar lead carries the listener through the instrumental role swap."
+    },
+    {
+      "clip_id": "ak_bass_incoming_texture",
+      "track_id": "anthony_kiedis",
+      "stem": "bass",
+      "timeline_start_bar": 45,
+      "timeline_duration_bars": 3,
+      "source_start_sec": 53.777,
+      "source_end_sec": 58.839,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        }
+      ],
+      "filter": {
+        "highpass_hz": 210,
+        "lowpass_hz": 1400
+      },
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Introduce only Remi's upper bass harmonics ahead of the sub handoff."
+    },
+    {
+      "clip_id": "lo_bass_outgoing_texture",
+      "track_id": "locked_out",
+      "stem": "bass",
+      "timeline_start_bar": 48,
+      "timeline_duration_bars": 3,
+      "source_start_sec": 86.216,
+      "source_end_sec": 91.127,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -6
+        }
+      ],
+      "filter": {
+        "highpass_hz": 220,
+        "lowpass_hz": 1250
+      },
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Carry Bruno's bass articulation past the handoff with all competing sub-bass removed."
+    },
+    {
+      "clip_id": "ak_bass_breakdown",
+      "track_id": "anthony_kiedis",
+      "stem": "bass",
+      "timeline_start_bar": 48,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 58.839,
+      "source_end_sec": 85.713,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.3,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -1
+        }
+      ],
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Remi owns the entire breakdown low end. A measured reduction through the middle creates contrast while keeping the final drum breath supported."
+    },
+    {
+      "clip_id": "ak_drums_breakdown_color",
+      "track_id": "anthony_kiedis",
+      "stem": "drums",
+      "timeline_start_bar": 46.5,
+      "timeline_duration_bars": 15,
+      "source_start_sec": 56.308,
+      "source_end_sec": 81.456,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 13,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 15,
+          "gain_db": -6
+        }
+      ],
+      "filter": {
+        "highpass_hz": 250,
+        "lowpass_hz": 8000
+      },
+      "eq": {
+        "low_db": -6,
+        "mid_db": -2
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Remi's upper percussion becomes more audible as Bruno's primary kit recedes. It clears ahead of the single pre-climax breath."
+    },
+    {
+      "clip_id": "lo_other_final_lift",
+      "track_id": "locked_out",
+      "stem": "other",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 28,
+      "source_start_sec": 130.305,
+      "source_end_sec": 175.025,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.3,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2.5
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -2.5
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 23,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 26,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": -5
+        }
+      ],
+      "filter": {
+        "highpass_hz": 165,
+        "lowpass_hz": 4800
+      },
+      "eq": {
+        "mid_db": -1.8,
+        "high_db": 0.4
+      },
+      "fx": {
+        "reverb_send": 0.17,
+        "sidechain_duck_db": -1.5
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "A four-bar incoming harmonic lift spans the drum breath and continues through the entire outro. The riff emerges as the vocals leave."
+    },
+    {
+      "clip_id": "lo_bass_final_preview",
+      "track_id": "locked_out",
+      "stem": "bass",
+      "timeline_start_bar": 61,
+      "timeline_duration_bars": 3,
+      "source_start_sec": 131.936,
+      "source_end_sec": 136.858,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -1
+        }
+      ],
+      "filter": {
+        "highpass_hz": 220,
+        "lowpass_hz": 1600
+      },
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Preview the incoming bass timbre above the active Remi sub-bass without compromising the drum breath."
+    },
+    {
+      "clip_id": "ak_vocal_final_hook",
+      "track_id": "anthony_kiedis",
+      "stem": "vocals",
+      "timeline_start_bar": 63.625,
+      "timeline_duration_bars": 12.25,
+      "source_start_sec": 96.061,
+      "source_end_sec": 116.725,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.3,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 0.375,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.375,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 6.375,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9.375,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 11.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12.25,
+          "gain_db": -2
+        }
+      ],
+      "filter": {
+        "highpass_hz": 120
+      },
+      "eq": {
+        "high_db": 0.8
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.15
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "The later Anthony Kiedis chorus pickup enters during the two-beat drum breath. Its measured section onset at 96.688 seconds targets the full bar-64 return."
+    },
+    {
+      "clip_id": "lo_drums_final_chorus",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 23,
+      "source_start_sec": 136.858,
+      "source_end_sec": 174.394,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0,
+      "fade_in_beats": 0.05,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 19,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 21,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 23,
+          "gain_db": -6
+        }
+      ],
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "The strongest measured chorus kit arrives on the climax downbeat after exactly two beats without drums. It continues seven bars into the outro."
+    },
+    {
+      "clip_id": "lo_bass_final_chorus",
+      "track_id": "locked_out",
+      "stem": "bass",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 22,
+      "source_start_sec": 136.858,
+      "source_end_sec": 172.762,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -2.5
+        },
+        {
+          "bar_offset": 22,
+          "gain_db": -5
+        }
+      ],
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "The final bass and kit share the same measured source downbeat. Bass withdraws ahead of the drums and harmonic tail."
+    },
+    {
+      "clip_id": "ak_bass_final_tail",
+      "track_id": "anthony_kiedis",
+      "stem": "bass",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 3,
+      "source_start_sec": 85.713,
+      "source_end_sec": 90.821,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -6
+        }
+      ],
+      "filter": {
+        "highpass_hz": 235,
+        "lowpass_hz": 1300
+      },
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Preserve the departing bass articulation for three bars above Bruno's newly established low end."
+    },
+    {
+      "clip_id": "ak_drums_final_response",
+      "track_id": "anthony_kiedis",
+      "stem": "drums",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 121.998,
+      "source_end_sec": 142.199,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -6
+        }
+      ],
+      "filter": {
+        "highpass_hz": 245,
+        "lowpass_hz": 9800
+      },
+      "eq": {
+        "low_db": -6,
+        "mid_db": -2.5
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Eight source bars of upper percussion connect Remi's hook, Bruno's response and the first four bars of the outro."
+    },
+    {
+      "clip_id": "lo_vocal_final_answer",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "timeline_start_bar": 75.875,
+      "timeline_duration_bars": 4.125,
+      "source_start_sec": 208.886,
+      "source_end_sec": 215.62,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 0.125,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.125,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.625,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 4.125,
+          "gain_db": -3
+        }
+      ],
+      "filter": {
+        "highpass_hz": 110
+      },
+      "eq": {
+        "high_db": 0.6
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 10,
+      "visual_mode": "split_screen",
+      "rationale": "A four-bar answer drawn from the end of Bruno's sustained vocal window closes the exchange. Its measured vocal-window ending provides a natural release into the outro."
+    },
+    {
+      "clip_id": "ak_other_outro_memory",
+      "track_id": "anthony_kiedis",
+      "stem": "other",
+      "timeline_start_bar": 78,
+      "timeline_duration_bars": 7.5,
+      "source_start_sec": 152.254,
+      "source_end_sec": 164.794,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -6
+        }
+      ],
+      "filter": {
+        "highpass_hz": 480,
+        "lowpass_hz": 1800
+      },
+      "fx": {
+        "reverb_send": 0.28,
+        "echo_out_beats": 2
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "A filtered fragment of Remi's actual outro enters beneath the final vocal answer and dissolves before Bruno's exposed closing riff."
+    }
+  ]
+}
