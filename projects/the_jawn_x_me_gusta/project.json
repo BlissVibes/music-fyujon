@@ -1,0 +1,35 @@
+{
+  "slug": "the_jawn_x_me_gusta",
+  "project_name": "The JAWN X Me Gusta",
+  "created_at": "2026-12-18T21:42:36.818081+00:00",
+  "updated_at": "2026-12-18T21:44:34.677789+00:00",
+  "tracks": [
+    {
+      "track_id": "the_jawn",
+      "title": "The JAWN",
+      "artist": "Jerri",
+      "source_url": "https://www.youtube.com/watch?v=xQTn7v-O8R4",
+      "youtube_id": "xQTn7v-O8R4",
+      "audio_path": "media/the_jawn.wav",
+      "video_path": "media/the_jawn.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 97.899,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T21:43:18.143279+00:00"
+    },
+    {
+      "track_id": "me_gusta",
+      "title": "Me Gusta",
+      "artist": "Eli Brown x GeezLy",
+      "source_url": "https://www.youtube.com/watch?v=u4yCERWNwo8",
+      "youtube_id": "u4yCERWNwo8",
+      "audio_path": "media/me_gusta.wav",
+      "video_path": "media/me_gusta.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 193.664,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T21:44:34.676788+00:00"
+    }
+  ],
+  "pinned_moments": []
+}

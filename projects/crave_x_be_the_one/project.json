@@ -1,0 +1,35 @@
+{
+  "slug": "crave_x_be_the_one",
+  "project_name": "Crave X Be The One",
+  "created_at": "2026-12-18T21:33:37.641839+00:00",
+  "updated_at": "2026-12-18T21:34:06.822745+00:00",
+  "tracks": [
+    {
+      "track_id": "crave",
+      "title": "Crave",
+      "artist": "Lilly Palmer",
+      "source_url": "https://www.youtube.com/watch?v=d1io8VM-jn4",
+      "youtube_id": "d1io8VM-jn4",
+      "audio_path": "media/crave.wav",
+      "video_path": "media/crave.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 262.299,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T21:33:50.982645+00:00"
+    },
+    {
+      "track_id": "be_the_one",
+      "title": "Be The One",
+      "artist": "Eli Brown",
+      "source_url": "https://www.youtube.com/watch?v=DBdz5m6qrK0",
+      "youtube_id": "DBdz5m6qrK0",
+      "audio_path": "media/be_the_one.wav",
+      "video_path": "media/be_the_one.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 169.831,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T21:34:06.822745+00:00"
+    }
+  ],
+  "pinned_moments": []
+}

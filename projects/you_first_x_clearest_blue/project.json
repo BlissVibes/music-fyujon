@@ -1,0 +1,35 @@
+{
+  "slug": "you_first_x_clearest_blue",
+  "project_name": "You First (Re: Remi Wolf) X Clearest Blue w/ Lyrics, instrumental",
+  "created_at": "2026-12-18T21:36:55.437109+00:00",
+  "updated_at": "2026-12-18T21:39:12.190212+00:00",
+  "tracks": [
+    {
+      "track_id": "you_first_re_remi_wolf",
+      "title": "You First (Re: Remi Wolf)",
+      "artist": "Paramore",
+      "source_url": "https://www.youtube.com/watch?v=RYt0ZyjyvQE",
+      "youtube_id": "RYt0ZyjyvQE",
+      "audio_path": "media/you_first_re_remi_wolf.wav",
+      "video_path": "media/you_first_re_remi_wolf.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 231.607,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T21:38:48.711160+00:00"
+    },
+    {
+      "track_id": "clearest_blue_w_lyrics_instrumental",
+      "title": "Clearest Blue w/ Lyrics, instrumental",
+      "artist": "[KARAOKE] CHVRCHES",
+      "source_url": "https://www.youtube.com/watch?v=JKa7ghZCcwo",
+      "youtube_id": "JKa7ghZCcwo",
+      "audio_path": "media/clearest_blue_w_lyrics_instrumental.wav",
+      "video_path": "media/clearest_blue_w_lyrics_instrumental.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 233.221,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T21:39:12.190212+00:00"
+    }
+  ],
+  "pinned_moments": []
+}

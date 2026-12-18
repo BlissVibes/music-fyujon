@@ -1,0 +1,35 @@
+{
+  "slug": "what_was_that_x_delilah",
+  "project_name": "What Was That X Delilah (pull me out of this)",
+  "created_at": "2026-12-18T21:28:19.611232+00:00",
+  "updated_at": "2026-12-18T21:30:46.403054+00:00",
+  "tracks": [
+    {
+      "track_id": "what_was_that",
+      "title": "What Was That",
+      "artist": "Lorde",
+      "source_url": "https://www.youtube.com/watch?v=1UpoZpMBM9Y",
+      "youtube_id": "1UpoZpMBM9Y",
+      "audio_path": "media/what_was_that.wav",
+      "video_path": "media/what_was_that.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 208.98,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T21:29:59.558706+00:00"
+    },
+    {
+      "track_id": "delilah_pull_me_out_of_this",
+      "title": "Delilah (pull me out of this)",
+      "artist": "Fred again..",
+      "source_url": "https://www.youtube.com/watch?v=Cl6Rz1Uvi2M",
+      "youtube_id": "Cl6Rz1Uvi2M",
+      "audio_path": "media/delilah_pull_me_out_of_this.wav",
+      "video_path": "media/delilah_pull_me_out_of_this.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 251.205,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T21:30:46.402032+00:00"
+    }
+  ],
+  "pinned_moments": []
+}
