@@ -1076,6 +1076,7 @@ const state = {
   arrangement: null,
   arrangementsCache: {}, // slot -> arrangement object
   selectedClipId: null,
+  stretchEditClipId: null,
   mixer: {}, // laneKey -> { mute, solo, hpf, volume }
   barWidthPx: 40,
   snapBars: 1,
@@ -2356,16 +2357,52 @@ function createClipElement(clip, style) {
   foot.textContent = clip.rationale || `${clip.clip_id} · Bar ${Number(clip.timeline_start_bar) + 1}`;
   el.appendChild(foot);
 
-  // Left & Right Edge Resize / Stretch Handles
+  // Left & Right Edge Trim/Expand (default) + Rate-Stretch (double-click edge) Handles
+  const isThisStretchMode = !clip.loop && norm(state.stretchEditClipId) === norm(clip.clip_id);
+  if (isThisStretchMode) {
+    el.classList.add("stretch-edit-mode");
+  }
+  const edgeTip = clip.loop
+    ? "Drag edge to resize loop duration"
+    : isThisStretchMode
+      ? "RATE-STRETCH: Drag to speed up/slow down · Double-click edge to return to Trim"
+      : "Drag edge to trim/expand source · Double-click edge for Rate-Stretch";
+
   const leftResizeHandle = document.createElement("div");
   leftResizeHandle.className = "clip-resize-handle left";
-  leftResizeHandle.title = "Drag left edge to trim/stretch start";
+  leftResizeHandle.title = edgeTip;
   el.appendChild(leftResizeHandle);
 
   const rightResizeHandle = document.createElement("div");
   rightResizeHandle.className = "clip-resize-handle right";
-  rightResizeHandle.title = clip.loop ? "Drag right edge to resize loop duration" : "Drag right edge to stretch/trim duration";
+  rightResizeHandle.title = edgeTip;
   el.appendChild(rightResizeHandle);
+
+  const toggleStretchMode = (ev) => {
+    ev.stopPropagation();
+    ev.preventDefault();
+    if (clip.loop) {
+      showToast("Disable Loop on this clip to use Rate-Stretch.", "info");
+      return;
+    }
+    const entering = norm(state.stretchEditClipId) !== norm(clip.clip_id);
+    document.querySelectorAll(".clip-block.stretch-edit-mode").forEach((n) => n.classList.remove("stretch-edit-mode"));
+    state.stretchEditClipId = entering ? clip.clip_id : null;
+    el.classList.toggle("stretch-edit-mode", entering);
+    const tip = entering
+      ? "RATE-STRETCH: Drag to speed up/slow down · Double-click edge to return to Trim"
+      : "Drag edge to trim/expand source · Double-click edge for Rate-Stretch";
+    leftResizeHandle.title = tip;
+    rightResizeHandle.title = tip;
+    showToast(
+      entering
+        ? "Rate-Stretch ON (amber edges) — drag edge to change speed. Double-click edge or pick another clip to return to Trim."
+        : "Trim / Expand mode restored.",
+      entering ? "warn" : "info"
+    );
+  };
+  leftResizeHandle.addEventListener("dblclick", toggleStretchMode);
+  rightResizeHandle.addEventListener("dblclick", toggleStretchMode);
 
   // Fade-In & Fade-Out Corner Handles
   const bindFadeDrag = (handleEl, isFadeIn) => {
@@ -2470,6 +2507,17 @@ function createClipElement(clip, style) {
     const totalBars = Number(state.arrangement?.master?.total_bars || 40);
     const preDragArrangement = state.arrangement ? deepClone(state.arrangement) : null;
 
+    const round3 = (n) => Math.round(n * 1000) / 1000;
+    const masterBpm = Number(state.arrangement?.master?.bpm || 128);
+    const secPerBar = (60 / masterBpm) * 4;
+    const origSrcStart = Number(clip.source_start_sec || 0);
+    const origSrcEnd = Number(clip.source_end_sec ?? (origSrcStart + origDur * secPerBar));
+    const origSrcSpan = Math.max(0.05, origSrcEnd - origSrcStart);
+    const srcSecPerTimelineBar = origSrcSpan / Math.max(0.25, origDur);
+    const rawMaxSrc = getStemDurationSec(clip.track_id, clip.stem);
+    const maxSrcSec = rawMaxSrc > 0 ? Math.max(rawMaxSrc, origSrcEnd) : Infinity;
+    const isStretchEdit = isResize && !clip.loop && norm(state.stretchEditClipId) === norm(clip.clip_id);
+
     el.classList.add("dragging");
     const onMove = (moveEv) => {
       const dx = moveEv.clientX - startX;
@@ -2480,11 +2528,28 @@ function createClipElement(clip, style) {
         const rawStart = origStart + deltaBars;
         const snappedStart = Math.round(rawStart / snap) * snap;
         const newStart = clamp(snappedStart, 0, Math.max(0, origEnd - 0.25));
-        const newDur = Math.max(0.25, origEnd - newStart);
-        clip.timeline_start_bar = Math.round(newStart * 1000) / 1000;
-        clip.timeline_duration_bars = Math.round(newDur * 1000) / 1000;
-        if (!clip.loop) {
+        if (isStretchEdit) {
+          const newDur = Math.max(0.25, origEnd - newStart);
+          clip.timeline_start_bar = round3(newStart);
+          clip.timeline_duration_bars = round3(newDur);
           clip.stretch_mode = "fit_to_clip";
+          const rate = computeClipPlaybackRate(clip, state.arrangement);
+          showFloatingReadout(moveEv.clientX, moveEv.clientY, `Stretch: ${rate.toFixed(2)}× (${clip.timeline_duration_bars}b)`);
+        } else if (!clip.loop) {
+          const desiredDelta = newStart - origStart;
+          const rawSrcStart = origSrcStart + desiredDelta * srcSecPerTimelineBar;
+          const clampedSrcStart = clamp(rawSrcStart, 0, origSrcEnd - 0.05);
+          const appliedDelta = (clampedSrcStart - origSrcStart) / srcSecPerTimelineBar;
+          const appliedStart = clamp(origStart + appliedDelta, 0, Math.max(0, origEnd - 0.25));
+          const appliedDur = Math.max(0.25, origEnd - appliedStart);
+          clip.timeline_start_bar = round3(appliedStart);
+          clip.timeline_duration_bars = round3(appliedDur);
+          clip.source_start_sec = round3(clampedSrcStart);
+          showFloatingReadout(moveEv.clientX, moveEv.clientY, `Trim In: ${clip.source_start_sec.toFixed(2)}s (${clip.timeline_duration_bars}b)`);
+        } else {
+          const newDur = Math.max(0.25, origEnd - newStart);
+          clip.timeline_start_bar = round3(newStart);
+          clip.timeline_duration_bars = round3(newDur);
         }
         if (origCurve) {
           const shift = clip.timeline_start_bar - origStart;
@@ -2504,9 +2569,23 @@ function createClipElement(clip, style) {
         const rawDur = origDur + deltaBars;
         const snappedDur = Math.round(rawDur / snap) * snap;
         const maxDur = Math.max(0.25, totalBars - origStart);
-        clip.timeline_duration_bars = Math.round(clamp(snappedDur, 0.25, maxDur) * 1000) / 1000;
-        if (!clip.loop) {
+        const newDur = clamp(snappedDur, 0.25, maxDur);
+        if (isStretchEdit) {
+          clip.timeline_duration_bars = round3(newDur);
           clip.stretch_mode = "fit_to_clip";
+          const rate = computeClipPlaybackRate(clip, state.arrangement);
+          showFloatingReadout(moveEv.clientX, moveEv.clientY, `Stretch: ${rate.toFixed(2)}× (${clip.timeline_duration_bars}b)`);
+        } else if (!clip.loop) {
+          const desiredDelta = newDur - origDur;
+          const rawSrcEnd = origSrcEnd + desiredDelta * srcSecPerTimelineBar;
+          const clampedSrcEnd = clamp(rawSrcEnd, origSrcStart + 0.05, maxSrcSec);
+          const appliedDelta = (clampedSrcEnd - origSrcEnd) / srcSecPerTimelineBar;
+          const appliedDur = clamp(origDur + appliedDelta, 0.25, maxDur);
+          clip.timeline_duration_bars = round3(appliedDur);
+          clip.source_end_sec = round3(clampedSrcEnd);
+          showFloatingReadout(moveEv.clientX, moveEv.clientY, `Trim Out: ${clip.source_end_sec.toFixed(2)}s (${clip.timeline_duration_bars}b)`);
+        } else {
+          clip.timeline_duration_bars = round3(newDur);
         }
         if (origCurve) {
           clip.gain_curve = origCurve.map((p) => ({
@@ -2534,15 +2613,18 @@ function createClipElement(clip, style) {
 
     const onUp = () => {
       el.classList.remove("dragging");
+      hideFloatingReadout();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       const hasChanged =
         Math.abs(clip.timeline_start_bar - origStart) > 0.001 ||
-        Math.abs(clip.timeline_duration_bars - origDur) > 0.001;
+        Math.abs(clip.timeline_duration_bars - origDur) > 0.001 ||
+        Math.abs(Number(clip.source_start_sec || 0) - origSrcStart) > 0.001 ||
+        Math.abs(Number(clip.source_end_sec ?? origSrcEnd) - origSrcEnd) > 0.001;
       if (hasChanged) {
         if (isResize) normalizeGainCurve(clip);
         if (preDragArrangement) {
-          pushUndoSnapshot(isResize ? "Resize clip" : "Move clip", preDragArrangement);
+          pushUndoSnapshot(isStretchEdit ? "Stretch clip" : (isResize ? "Trim clip" : "Move clip"), preDragArrangement);
         }
         engine.onArrangementSwapped();
         renderMixerAndTimeline();
@@ -2730,6 +2812,10 @@ function getSelectedClip() {
 }
 
 function selectClip(clipId) {
+  if (state.stretchEditClipId && norm(state.stretchEditClipId) !== norm(clipId)) {
+    state.stretchEditClipId = null;
+    document.querySelectorAll(".clip-block.stretch-edit-mode").forEach((el) => el.classList.remove("stretch-edit-mode"));
+  }
   state.selectedClipId = clipId;
   switchTab("clip");
   renderClipInspector();

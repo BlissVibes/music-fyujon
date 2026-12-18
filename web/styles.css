@@ -1305,6 +1305,20 @@ textarea {
   background: rgba(34, 211, 238, 0.45);
 }
 
+.clip-block.stretch-edit-mode .clip-resize-handle {
+  opacity: 1;
+  width: 9px;
+  background: rgba(245, 158, 11, 0.78);
+}
+
+.clip-block.stretch-edit-mode .clip-resize-handle:hover {
+  background: rgba(251, 191, 36, 0.95);
+}
+
+.clip-block.stretch-edit-mode {
+  box-shadow: inset 0 0 0 1.5px rgba(245, 158, 11, 0.85);
+}
+
 .clip-fade-handle {
   position: absolute;
   top: 2px;
