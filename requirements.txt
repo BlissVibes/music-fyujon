@@ -1,0 +1,33 @@
+# Music Fyujon — Python Audio & Video Pipeline Dependencies
+#
+# Environment Setup (Windows, Python 3.10 with existing global CUDA PyTorch):
+#   py -3.10 -m venv --system-site-packages ".venv"
+#   .\.venv\Scripts\python.exe -m pip install --no-deps torchaudio==2.6.0+cu124 --index-url https://download.pytorch.org/whl/cu124
+#   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+#
+# External CLI tools expected on PATH:
+#   - ffmpeg / ffprobe (with rubberband filter & h264_nvenc/libx264)
+#   - codex (optional, for automated ChatGPT subscription arrangement via `codex exec`)
+
+# Media acquisition & stem separation
+yt-dlp>=2024.12.0
+demucs>=4.0.1
+
+# DSP, MIR analysis & audio I/O
+numpy>=1.24.0
+scipy>=1.10.0
+librosa>=0.10.2
+soundfile>=0.12.1
+pydub>=0.25.1
+
+# Schema validation & local API backend
+jsonschema>=4.20.0
+fastapi>=0.115.0
+uvicorn>=0.30.0
+pydantic>=2.7.0
+
+# Optional enhancements (install only if native compilers/binaries are available;
+# Music Fyujon auto-detects and falls back cleanly when omitted):
+# pyrubberband
+# allin1
+# beat-this

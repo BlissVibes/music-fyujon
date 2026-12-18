@@ -1,0 +1,551 @@
+"""Music Fyujon — AI Arranger Prompt Packet Builder, Schema Validator & Runner.
+
+Combines `prompts/ARRANGER_PLAYBOOK.md` (if present), `schemas/arrangement.schema.json`,
+`projects/<slug>/analysis.json`, user creative notes / pinned moments, and optional
+Round-2+ multimodal audition audio + waveform/spectrogram PNG diagnostics into a
+self-contained prompt packet `projects/<slug>/prompts/brief_v<N>.md`.
+
+Supports:
+- `--provider export`: writes prompt packet for Gemini / ChatGPT Web / manual paste
+- `--provider chatgpt`: invokes `codex exec` cleanly (gracefully reporting if `codex login` is needed)
+- `--validate <file>`: validates any arrangement JSON against `arrangement.schema.json` + semantic checks
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+from typing import Any, Optional
+
+import jsonschema
+
+from src import (
+    PROMPTS_DIR,
+    SCHEMAS_DIR,
+    ci_equals,
+    ensure_project_dirs,
+    load_json,
+    resolve_project_slug,
+    save_json,
+    slugify,
+)
+
+DEFAULT_PLAYBOOK = """# Music Fyujon — AI Mashup Arranger Guidelines
+
+You are an expert DJ, mashup producer, and music director. Your job is to turn the
+provided multi-track `analysis.json` into a cohesive, musical, bar-aligned mashup
+or DJ-set remix strictly conforming to `arrangement.schema.json`.
+
+## Core Musical Rules
+1. **Harmonic Lock**: Keep pitch shifts within ±3 semitones whenever possible. Use the
+   `mashability_matrix` to pick a shared `master.key` and `master.camelot`.
+2. **Tempo Strategy**:
+   - `<= 8%` BPM gap: direct lock at midpoint or primary track BPM.
+   - `8%–16%`: midpoint stretch or formant-preserved vocals over groove.
+   - `> 16%`: use half-time/double-time (`stretch_mode`) or DJ-style breakdown/bridge transitions.
+3. **Never Clash Two Basslines or Two Busy Vocals**:
+   - Only one track should carry the primary low-end (`bass` / `instrumental`) per bar range
+     unless you explicitly apply `filter.highpass_hz >= 140` on the secondary track.
+   - Check `vocal_windows` and per-bar `vocal_activity`! Call-and-response vocal alternation
+     or layering one track's vocals over the other track's instrumental/drums works best.
+4. **Bar Alignment & Phrasing**:
+   - Place clips on clean musical bar boundaries (multiples of 4 or 8 bars for sections).
+   - Use `fade_in_beats`, `fade_out_beats`, and short `loop: true` vocal/instrumental hooks
+     for builds and transitions.
+5. **Music Video Sync (`visual_priority` & `visual_mode`)**:
+   - Give active lead `vocals` clips `visual_priority: 9` or `10` so lip-synced video takes focus.
+   - Use `visual_mode: "split_screen"` during deliberate dual-vocal hook overlaps.
+6. **Strict JSON Output**:
+   - Return ONLY valid JSON matching `arrangement.schema.json` (no surrounding prose).
+"""
+
+
+def _compact_analysis_for_prompt(analysis: dict[str, Any]) -> dict[str, Any]:
+    """Keep all musical signal (sections, bars, vocal windows, mashability) while trimming giant raw beat lists."""
+    compact = {
+        "schema_version": analysis.get("schema_version", "0.1.0"),
+        "project_slug": analysis.get("project_slug"),
+        "project_name": analysis.get("project_name"),
+        "mashability_matrix": analysis.get("mashability_matrix", []),
+        "pinned_moments": analysis.get("pinned_moments", []),
+        "tracks": [],
+    }
+    for t in analysis.get("tracks", []):
+        t_copy = dict(t)
+        beats = t_copy.get("beats_sec") or []
+        downbeats = t_copy.get("downbeats_sec") or []
+        t_copy["beat_count"] = len(beats)
+        t_copy["downbeat_count"] = len(downbeats)
+        # Keep first 16 downbeats as phase reference; full bar timestamps live in `bars`
+        t_copy["first_downbeats_sec"] = downbeats[:16]
+        t_copy.pop("beats_sec", None)
+        t_copy.pop("downbeats_sec", None)
+        compact["tracks"].append(t_copy)
+    return compact
+
+
+def validate_arrangement(
+    data_or_path: dict[str, Any] | Path | str,
+    schema_path: Optional[Path] = None,
+) -> dict[str, Any]:
+    """Validate an arrangement JSON against `arrangement.schema.json` + musical sanity checks."""
+    if isinstance(data_or_path, (str, Path)):
+        p = Path(data_or_path)
+        if not p.exists():
+            return {"valid": False, "errors": [f"File not found: {p}"], "warnings": []}
+        try:
+            data = load_json(p)
+        except Exception as exc:
+            return {"valid": False, "errors": [f"Invalid JSON: {exc}"], "warnings": []}
+    else:
+        data = data_or_path
+
+    sp = schema_path or (SCHEMAS_DIR / "arrangement.schema.json")
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    if sp.exists():
+        schema = load_json(sp)
+        validator = jsonschema.Draft202012Validator(schema)
+        for err in sorted(validator.iter_errors(data), key=lambda e: list(e.absolute_path)):
+            loc = ".".join(str(x) for x in err.absolute_path) or "<root>"
+            errors.append(f"[schema] {loc}: {err.message}")
+    else:
+        warnings.append(f"Schema file missing at {sp}; ran semantic checks only.")
+
+    # Semantic checks
+    track_ids = {str(t.get("track_id", "")).strip().lower() for t in data.get("tracks", []) if isinstance(t, dict)}
+    clips = data.get("clips", []) if isinstance(data, dict) else []
+    if not clips:
+        errors.append("[semantic] Arrangement has zero clips.")
+
+    for idx, c in enumerate(clips):
+        if not isinstance(c, dict):
+            continue
+        cid = c.get("clip_id", f"clip_{idx}")
+        tid = str(c.get("track_id", "")).strip().lower()
+        if track_ids and tid not in track_ids:
+            errors.append(f"[semantic] Clip '{cid}' references unknown track_id '{c.get('track_id')}'.")
+        s0 = float(c.get("source_start_sec", 0.0))
+        s1 = float(c.get("source_end_sec", 0.0))
+        if s1 <= s0:
+            errors.append(f"[semantic] Clip '{cid}' has source_end_sec ({s1}) <= source_start_sec ({s0}).")
+
+    # Warn on simultaneous un-filtered cross-track vocals
+    vocal_clips = [c for c in clips if isinstance(c, dict) and ci_equals(c.get("stem"), "vocals")]
+    for i in range(len(vocal_clips)):
+        for j in range(i + 1, len(vocal_clips)):
+            a, b = vocal_clips[i], vocal_clips[j]
+            if ci_equals(a.get("track_id"), b.get("track_id")):
+                continue
+            a0, a1 = float(a["timeline_start_bar"]), float(a["timeline_start_bar"]) + float(a["timeline_duration_bars"])
+            b0, b1 = float(b["timeline_start_bar"]), float(b["timeline_start_bar"]) + float(b["timeline_duration_bars"])
+            if min(a1, b1) > max(a0, b0):
+                warnings.append(
+                    f"[musical] Overlapping vocals from '{a['track_id']}' and '{b['track_id']}' "
+                    f"on bars {max(a0, b0):.1f}-{min(a1, b1):.1f} (ensure intentional duet / split_screen)."
+                )
+
+    return {"valid": len(errors) == 0, "errors": errors, "warnings": warnings}
+
+
+def _discover_audition_artifacts(project_root: Path) -> list[dict[str, str]]:
+    """Find rendered audition audio + waveform/spectrogram PNG diagnostics in `renders/auditions/`."""
+    aud_dir = project_root / "renders" / "auditions"
+    if not aud_dir.exists():
+        return []
+    grouped: dict[str, dict[str, str]] = {}
+    for f in sorted(aud_dir.iterdir()):
+        if not f.is_file():
+            continue
+        ext = f.suffix.lower()
+        if ext in (".wav", ".mp3", ".png"):
+            key = f.stem.lower()
+            entry = grouped.setdefault(key, {"name": f.stem})
+            entry[ext.lstrip(".")] = str(f)
+    return list(grouped.values())
+
+
+def build_prompt_packet(
+    slug: str,
+    version: int = 1,
+    provider_label: str = "gemini_or_chatgpt",
+    creative_notes: str = "",
+    pinned_moments: Optional[list[dict[str, Any]]] = None,
+    iterate_from: Optional[Path | str] = None,
+    feedback: str = "",
+    audition_artifacts: Optional[list[dict[str, str] | str]] = None,
+    auto_include_auditions: bool = True,
+) -> Path:
+    """Build `projects/<slug>/prompts/brief_v<N>.md` combining playbook, schema, analysis, and notes."""
+    clean_slug = resolve_project_slug(slug)
+    dirs = ensure_project_dirs(clean_slug)
+    root = dirs["root"]
+
+    analysis_path = root / "analysis.json"
+    if not analysis_path.exists():
+        raise FileNotFoundError(
+            f"analysis.json not found at {analysis_path}. Run `python -m src.analyze {clean_slug}` first."
+        )
+    analysis = load_json(analysis_path)
+    compact_analysis = _compact_analysis_for_prompt(analysis)
+
+    playbook_path = PROMPTS_DIR / "ARRANGER_PLAYBOOK.md"
+    playbook_text = playbook_path.read_text(encoding="utf-8") if playbook_path.exists() else DEFAULT_PLAYBOOK
+
+    schema_path = SCHEMAS_DIR / "arrangement.schema.json"
+    schema_text = schema_path.read_text(encoding="utf-8") if schema_path.exists() else "{}"
+
+    # Merge pinned moments from analysis + explicit args
+    all_pinned = list(analysis.get("pinned_moments") or [])
+    if pinned_moments:
+        all_pinned.extend(pinned_moments)
+
+    # Collect audition diagnostic artifacts (audio + waveform/spectrogram PNGs)
+    aud_items: list[dict[str, str]] = []
+    if audition_artifacts:
+        for item in audition_artifacts:
+            if isinstance(item, dict):
+                aud_items.append({k: str(v) for k, v in item.items() if v})
+            else:
+                p = Path(str(item))
+                ext = p.suffix.lower().lstrip(".") or "file"
+                aud_items.append({"name": p.stem, ext: str(p)})
+    elif auto_include_auditions and (iterate_from is not None or feedback):
+        aud_items = _discover_audition_artifacts(root)
+
+    sections: list[str] = [
+        f"# Music Fyujon — Arrangement Brief v{version} (`{clean_slug}`)",
+        "",
+        f"- **Project**: {analysis.get('project_name', clean_slug)}",
+        f"- **Iteration**: {version}",
+        f"- **Target Provider**: {provider_label}",
+        "",
+        "---",
+        "",
+        playbook_text.strip(),
+        "",
+        "---",
+        "",
+        "## User Creative Direction & Notes",
+        creative_notes.strip() if creative_notes.strip() else "_No extra creative constraints; propose your strongest musical mashup._",
+        "",
+    ]
+
+    if all_pinned:
+        sections.extend(
+            [
+                "## Pinned Moments & Signature Loops",
+                "```json",
+                json.dumps(all_pinned, indent=2, ensure_ascii=False),
+                "```",
+                "",
+            ]
+        )
+
+    if iterate_from is not None:
+        prev_p = Path(iterate_from)
+        if prev_p.exists():
+            sections.extend(
+                [
+                    "## Round-2+ Refinement Context (Previous Arrangement)",
+                    f"Source file: `{prev_p}`",
+                    "",
+                    "### User / Producer Critique & Requested Surgical Edits",
+                    feedback.strip() if feedback.strip() else "_Refine transitions, phrasing, and groove tightnesses while keeping standout hooks._",
+                    "",
+                    "### Previous Arrangement JSON",
+                    "```json",
+                    prev_p.read_text(encoding="utf-8").strip(),
+                    "```",
+                    "",
+                ]
+            )
+    elif feedback.strip():
+        sections.extend(["## Refinement Feedback", feedback.strip(), ""])
+
+    if aud_items:
+        sections.extend(
+            [
+                "## Multimodal Audition Diagnostics (Audio Previews + Waveform/Spectrogram PNGs)",
+                "Inspect these bar-range audition renders (listen to the audio clips and examine the stacked waveform + spectrogram PNGs) before applying surgical bar-level edits:",
+                "",
+            ]
+        )
+        for idx, item in enumerate(aud_items, start=1):
+            label = item.get("name", f"audition_{idx}")
+            parts_str = ", ".join(f"{k.upper()}: `{v}`" for k, v in item.items() if k != "name")
+            sections.append(f"{idx}. **{label}** — {parts_str}")
+        sections.append("")
+
+    sections.extend(
+        [
+            "---",
+            "",
+            "## Song Analysis Packet (`analysis.json`)",
+            "```json",
+            json.dumps(compact_analysis, indent=2, ensure_ascii=False),
+            "```",
+            "",
+            "---",
+            "",
+            "## Required Output Contract (`schemas/arrangement.schema.json`)",
+            "Return ONLY a single valid JSON object conforming strictly to this schema (no markdown commentary outside the JSON):",
+            "```json",
+            schema_text.strip(),
+            "```",
+            "",
+        ]
+    )
+
+    brief_path = dirs["prompts"] / f"brief_v{version}.md"
+    brief_path.write_text("\n".join(sections), encoding="utf-8")
+    return brief_path
+
+
+def _extract_json_from_text(raw: str) -> dict[str, Any]:
+    """Extract a JSON object from raw model output (handling markdown code fences)."""
+    text = (raw or "").strip()
+    if not text:
+        raise ValueError("Model returned empty output.")
+
+    # Try fenced ```json ... ``` blocks first (case-insensitive)
+    fenced = re.findall(r"```(?:json)?\s*(\{.*?\})\s*```", text, flags=re.DOTALL | re.IGNORECASE)
+    for candidate in reversed(fenced):
+        try:
+            return json.loads(candidate)
+        except Exception:
+            continue
+
+    # Try direct parse
+    try:
+        return json.loads(text)
+    except Exception:
+        pass
+
+    # Fallback: largest balanced outer {...}
+    first = text.find("{")
+    last = text.rfind("}")
+    if first != -1 and last > first:
+        return json.loads(text[first : last + 1])
+
+    raise ValueError("Could not extract valid JSON object from model output.")
+
+
+def check_codex_status() -> dict[str, Any]:
+    """Check whether `codex` CLI is installed and logged in."""
+    codex_bin = shutil.which("codex")
+    if not codex_bin:
+        return {
+            "installed": False,
+            "logged_in": False,
+            "message": "Codex CLI (`codex`) is not on PATH. Use `--provider export` or install `@openai/codex`.",
+        }
+    try:
+        proc = subprocess.run(
+            [codex_bin, "login", "status"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+        combined = (proc.stdout + "\n" + proc.stderr).strip()
+        lower = combined.lower()
+        logged_in = proc.returncode == 0 and (
+            "logged in" in lower or "authenticated" in lower or "chatgpt" in lower or "api key" in lower
+        ) and "not logged in" not in lower
+        return {
+            "installed": True,
+            "codex_bin": codex_bin,
+            "logged_in": logged_in,
+            "message": combined or ("Logged in" if logged_in else "Not logged in"),
+        }
+    except Exception as exc:
+        return {
+            "installed": True,
+            "codex_bin": codex_bin,
+            "logged_in": False,
+            "message": f"Failed to check codex login status: {exc}",
+        }
+
+
+def run_chatgpt_codex(
+    slug: str,
+    brief_path: Path,
+    version: int = 1,
+    model: Optional[str] = None,
+    image_paths: Optional[list[Path]] = None,
+    timeout_sec: int = 300,
+) -> dict[str, Any]:
+    """Invoke `codex exec` using the user's ChatGPT subscription and save validated arrangement JSON."""
+    status = check_codex_status()
+    if not status["installed"]:
+        return {"ok": False, "needs_login": False, "error": status["message"], "brief_path": str(brief_path)}
+    if not status["logged_in"]:
+        return {
+            "ok": False,
+            "needs_login": True,
+            "error": (
+                "Codex CLI is not authenticated with your ChatGPT subscription yet. "
+                "Run `codex login` in PowerShell, verify with `codex login status`, then re-run.\n"
+                f"Status output: {status['message']}\n"
+                f"Meanwhile, your prompt packet is ready for manual paste at: {brief_path}"
+            ),
+            "brief_path": str(brief_path),
+        }
+
+    clean_slug = resolve_project_slug(slug)
+    dirs = ensure_project_dirs(clean_slug)
+    codex_bin = status["codex_bin"]
+    prompt_text = brief_path.read_text(encoding="utf-8")
+
+    with tempfile.TemporaryDirectory(prefix="fyujon_codex_") as tmp:
+        out_msg_file = Path(tmp) / "last_message.txt"
+        cmd = [codex_bin, "exec", "--output-last-message", str(out_msg_file)]
+        if model:
+            cmd.extend(["-m", model])
+        for img in image_paths or []:
+            if Path(img).exists():
+                cmd.extend(["-i", str(img)])
+        # Pass prompt via stdin ("-") to avoid Windows command-line length limits
+        cmd.append("-")
+
+        proc = subprocess.run(
+            cmd,
+            input=prompt_text,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=timeout_sec,
+            check=False,
+        )
+
+        raw_response = ""
+        if out_msg_file.exists():
+            raw_response = out_msg_file.read_text(encoding="utf-8").strip()
+        if not raw_response:
+            raw_response = (proc.stdout or "").strip()
+
+        if proc.returncode != 0 and not raw_response:
+            stderr_lower = (proc.stderr or "").lower()
+            needs_login = "login" in stderr_lower or "auth" in stderr_lower or "unauthorized" in stderr_lower
+            return {
+                "ok": False,
+                "needs_login": needs_login,
+                "error": f"codex exec failed (exit {proc.returncode}): {(proc.stderr or proc.stdout).strip()[:800]}",
+                "brief_path": str(brief_path),
+            }
+
+    try:
+        arr_data = _extract_json_from_text(raw_response)
+    except Exception as exc:
+        raw_dump = dirs["arrangements"] / f"chatgpt_v{version}_raw.txt"
+        raw_dump.write_text(raw_response, encoding="utf-8")
+        return {
+            "ok": False,
+            "needs_login": False,
+            "error": f"Failed to parse JSON from Codex output ({exc}). Raw response saved to {raw_dump}",
+            "brief_path": str(brief_path),
+        }
+
+    arr_out = dirs["arrangements"] / f"chatgpt_v{version}.json"
+    save_json(arr_out, arr_data)
+    validation = validate_arrangement(arr_data)
+    return {
+        "ok": validation["valid"],
+        "needs_login": False,
+        "arrangement_path": str(arr_out),
+        "brief_path": str(brief_path),
+        "validation": validation,
+    }
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="Music Fyujon AI arranger prompt builder, validator & runner")
+    parser.add_argument("slug", nargs="?", help="Project slug inside projects/")
+    parser.add_argument(
+        "--provider",
+        choices=["export", "chatgpt"],
+        default="export",
+        help="'export' builds brief_vN.md for Gemini/manual paste; 'chatgpt' invokes `codex exec`",
+    )
+    parser.add_argument("--version", type=int, default=1, help="Iteration version number (default: 1)")
+    parser.add_argument("--notes", default="", help="Creative direction notes for the AI arranger")
+    parser.add_argument("--notes-file", help="Path to a text/markdown file with creative notes")
+    parser.add_argument("--iterate-from", help="Path to previous arrangement JSON for Round-2+ refinement")
+    parser.add_argument("--feedback", default="", help="Critique / surgical edit instructions for Round-2+")
+    parser.add_argument(
+        "--audition-files",
+        nargs="*",
+        help="Optional audition audio/PNG paths to include in the multimodal refinement brief",
+    )
+    parser.add_argument("--model", help="Optional model override for `codex exec` (e.g. gpt-5.4)")
+    parser.add_argument("--validate", help="Validate an existing arrangement JSON file against the schema and exit")
+    args = parser.parse_args(argv)
+
+    if args.validate:
+        res = validate_arrangement(Path(args.validate))
+        if res["valid"]:
+            print(f"VALID: {args.validate}")
+        else:
+            print(f"INVALID: {args.validate}")
+            for err in res["errors"]:
+                print(f"  ERROR: {err}")
+        for warn in res["warnings"]:
+            print(f"  WARN:  {warn}")
+        return 0 if res["valid"] else 2
+
+    if not args.slug:
+        parser.error("Provide `<slug>` unless using `--validate <path>`.")
+
+    notes = args.notes
+    if args.notes_file:
+        notes = (notes + "\n\n" + Path(args.notes_file).read_text(encoding="utf-8")).strip()
+
+    brief = build_prompt_packet(
+        slug=args.slug,
+        version=args.version,
+        provider_label=args.provider,
+        creative_notes=notes,
+        iterate_from=args.iterate_from,
+        feedback=args.feedback,
+        audition_artifacts=args.audition_files,
+    )
+    print(f"Wrote arrangement prompt packet: {brief}")
+
+    if args.provider == "export":
+        print(
+            "Paste this brief into Gemini or ChatGPT Web, save the returned JSON into "
+            f"`projects/{slugify(args.slug)}/arrangements/`, and verify with `--validate <path>`."
+        )
+        return 0
+
+    # Collect PNG diagnostics for multimodal Codex attachment if provided
+    pngs = [Path(p) for p in (args.audition_files or []) if Path(p).suffix.lower() == ".png" and Path(p).exists()]
+    res = run_chatgpt_codex(
+        slug=args.slug,
+        brief_path=brief,
+        version=args.version,
+        model=args.model,
+        image_paths=pngs,
+    )
+    if not res["ok"]:
+        print(f"[arrange_runner] {res.get('error')}")
+        if res.get("validation"):
+            for err in res["validation"]["errors"]:
+                print(f"  ERROR: {err}")
+        return 1
+
+    print(f"Saved validated ChatGPT arrangement: {res['arrangement_path']}")
+    for warn in res["validation"].get("warnings", []):
+        print(f"  WARN: {warn}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

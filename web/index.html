@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Fyujon — Live Stem Mixer &amp; AI Arrangement Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="studio-shell">
+    <!-- ==================== TOP TRANSPORT & MODE BAR ==================== -->
+    <header class="topbar">
+      <div class="topbar-group brand-group">
+        <div class="brand-logo" title="Music Fyujon Studio">
+          <span class="brand-dot" id="audioStatusLed"></span>
+          <span class="brand-title">MUSIC <strong>FYUJON</strong></span>
+          <span class="brand-tag">STUDIO</span>
+        </div>
+
+        <div class="project-picker">
+          <label class="sr-only" for="projectSelect">Project</label>
+          <select id="projectSelect" class="studio-select" title="Select Mashup Project"></select>
+        </div>
+      </div>
+
+      <!-- Master Musical Metadata + Transport -->
+      <div class="topbar-group transport-group">
+        <div class="master-badges">
+          <div class="meta-pill" title="Master Tempo">
+            <span class="meta-label">BPM</span>
+            <input id="masterBpmInput" class="meta-bpm-input" type="number" min="60" max="220" step="0.5" value="166" />
+          </div>
+          <div class="meta-pill key-pill" title="Master Key & Camelot Code">
+            <span class="meta-label">KEY</span>
+            <span id="masterKeyReadout" class="meta-val">B minor</span>
+            <span id="masterCamelotBadge" class="camelot-badge">10A</span>
+          </div>
+        </div>
+
+        <div class="transport-controls">
+          <button id="btnStop" class="icon-btn" title="Stop &amp; Rewind (Enter)">
+            <svg viewBox="0 0 24 24" width="15" height="15"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg>
+          </button>
+          <button id="btnPlay" class="icon-btn play-btn" title="Play / Pause (Space)">
+            <svg id="iconPlay" viewBox="0 0 24 24" width="16" height="16"><polygon points="7,5 19,12 7,19" fill="currentColor"/></svg>
+            <svg id="iconPause" class="hidden" viewBox="0 0 24 24" width="16" height="16"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+          </button>
+          <button id="btnLoop" class="pill-btn loop-btn active" title="Toggle Loop Region (L)">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 2 21 6 17 10"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 22 3 18 7 14"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <span id="loopRangeLabel">9–17</span>
+          </button>
+        </div>
+
+        <div class="lcd-display">
+          <div class="lcd-block">
+            <span class="lcd-label">BAR:BEAT</span>
+            <span id="readoutBarBeat" class="lcd-value">01:1</span>
+          </div>
+          <div class="lcd-divider"></div>
+          <div class="lcd-block">
+            <span class="lcd-label">TIME</span>
+            <span id="readoutTime" class="lcd-value">00:00.0</span>
+          </div>
+          <canvas id="masterMeterCanvas" class="vu-canvas" width="54" height="24" title="Master Output Level"></canvas>
+        </div>
+      </div>
+
+      <!-- Blind A/B Switcher & Calibration -->
+      <div class="topbar-group ab-group">
+        <div class="ab-switcher" role="group" aria-label="Blind A/B Mix Switcher">
+          <button id="btnMixA" class="ab-btn active" data-slot="mix_a" title="Switch instantly to Mix A (1)">
+            <span class="ab-dot"></span>
+            <span id="labelMixA">Mix A</span>
+          </button>
+          <button id="btnMixB" class="ab-btn" data-slot="mix_b" title="Switch instantly to Mix B (2)">
+            <span class="ab-dot"></span>
+            <span id="labelMixB">Mix B</span>
+          </button>
+        </div>
+
+        <button id="btnRevealModels" class="pill-btn reveal-btn" title="Reveal which AI model produced Mix A and Mix B">
+          <span id="revealLabel">Reveal Models</span>
+        </button>
+
+        <button id="btnOpenRate" class="pill-btn accent-btn" title="Score Mix A vs Mix B for Blind Epistemic Calibration">
+          Rate &amp; Calibrate
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN STUDIO BODY ==================== -->
+    <main class="studio-main">
+      <!-- LEFT / CENTER: INTERACTIVE BAR-GRID TIMELINE -->
+      <section class="timeline-stage">
+        <div class="timeline-toolbar">
+          <div class="toolbar-left">
+            <span id="audioModeBadge" class="engine-badge synth">SYNTH PREVIEW ENGINE</span>
+            <span id="activeMixSubtitle" class="mix-subtitle">Blind Mode Active · Comparing Mix A vs Mix B</span>
+          </div>
+
+          <div class="toolbar-right">
+            <button id="btnQuickPin" class="tool-btn pin-tool-btn" title="Pin the current loop bracket as a moment for AI refinement">
+              ★ Pin Current Loop
+            </button>
+            <button id="btnQuickAudition" class="tool-btn audition-tool-btn" title="Slice the active Loop Region &amp; queue a multimodal audio+visual AI DAW critique pass">
+              ⚡ Send Loop to AI DAW
+            </button>
+            <div class="tool-sep"></div>
+            <label class="tool-inline" title="Horizontal drag snap resolution">
+              <span>Snap</span>
+              <select id="snapSelect" class="mini-select">
+                <option value="1" selected>1 Bar</option>
+                <option value="0.5">1/2 Bar</option>
+                <option value="0.25">1 Beat</option>
+              </select>
+            </label>
+            <label class="tool-inline" title="Timeline zoom">
+              <span>Zoom</span>
+              <input id="zoomRange" type="range" min="22" max="76" step="2" value="40" />
+            </label>
+            <button id="btnMasterReset" class="tool-btn" title="Unmute &amp; unsolo all stems">Clear M/S</button>
+          </div>
+        </div>
+
+        <!-- Synchronized Mixer Headers + Scrollable Timeline Canvas -->
+        <div class="daw-grid">
+          <!-- Fixed Left Track/Stem Mixer Column -->
+          <aside class="mixer-column">
+            <div class="mixer-corner-header">
+              <span class="corner-title">STEM DECKS</span>
+              <span class="corner-sub">M · S · HPF · VOL</span>
+            </div>
+            <div class="mixer-section-header">
+              <span>SECTIONS</span>
+              <span class="hint-text">Click to cue</span>
+            </div>
+            <div id="mixerLanesList" class="mixer-lanes-list"></div>
+          </aside>
+
+          <!-- Scrollable Right Bar-Grid Viewport -->
+          <div id="timelineScroll" class="timeline-scroll">
+            <div id="timelineContent" class="timeline-content">
+              <!-- Bar Ruler + Draggable Loop Bracket -->
+              <div id="rulerRow" class="ruler-row">
+                <canvas id="rulerCanvas" class="ruler-canvas"></canvas>
+                <div id="loopBracket" class="loop-bracket" title="Drag bracket to move loop; drag edges to resize">
+                  <div class="loop-handle left" data-handle="left"></div>
+                  <div class="loop-body" data-handle="move">
+                    <span id="loopBracketText">LOOP 9–17</span>
+                  </div>
+                  <div class="loop-handle right" data-handle="right"></div>
+                </div>
+              </div>
+
+              <!-- Section Blocks Lane -->
+              <div id="sectionLane" class="section-lane"></div>
+
+              <!-- Multi-Track Stem Lanes Container -->
+              <div id="timelineLanes" class="timeline-lanes"></div>
+
+              <!-- Playhead Needle spanning Ruler + Sections + Stems -->
+              <div id="playhead" class="playhead">
+                <div class="playhead-cap"></div>
+                <div class="playhead-line"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Status / Render Player Bar -->
+        <div class="timeline-statusbar">
+          <div class="status-left">
+            <span id="statusHint">Space: Play/Pause · Drag clips to move · Drag right edge to resize/loop · Click ruler to scrub</span>
+          </div>
+          <div id="renderPlayerWrap" class="render-player-wrap hidden">
+            <span class="render-label">Offline Render:</span>
+            <audio id="renderAudioPlayer" controls preload="metadata"></audio>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: INSPECTOR & AI CO-PRODUCER PANEL -->
+      <aside class="inspector-panel">
+        <div class="panel-tabs" role="tablist">
+          <button class="panel-tab active" data-tab="clip" role="tab">Clip Inspector</button>
+          <button class="panel-tab" data-tab="pins" role="tab">
+            Pinned Loops <span id="pinCountBadge" class="tab-count">0</span>
+          </button>
+          <button class="panel-tab" data-tab="ai" role="tab">AI Co-Producer</button>
+        </div>
+
+        <div class="panel-body">
+          <!-- TAB 1: CLIP INSPECTOR -->
+          <div id="tabClip" class="tab-pane active">
+            <div id="clipEmptyState" class="empty-state">
+              <div class="empty-icon">◈</div>
+              <p>Select any stem clip on the timeline to inspect gain, loop, fades, EQ filter, video priority, and AI rationale.</p>
+            </div>
+
+            <div id="clipEditor" class="clip-editor hidden">
+              <div class="clip-editor-header">
+                <div>
+                  <div id="inspClipTitle" class="insp-title">Vocals Clip</div>
+                  <div id="inspClipMeta" class="insp-sub">Track A · clip_01</div>
+                </div>
+                <div class="insp-actions">
+                  <button id="btnDuplicateClip" class="mini-btn" title="Duplicate clip">Dup</button>
+                  <button id="btnDeleteClip" class="mini-btn danger" title="Delete clip">Del</button>
+                </div>
+              </div>
+
+              <div class="form-grid two-col">
+                <label class="field">
+                  <span>Start Bar</span>
+                  <input id="inspStartBar" type="number" min="0" step="0.5" />
+                </label>
+                <label class="field">
+                  <span>Duration (Bars)</span>
+                  <input id="inspDurationBars" type="number" min="0.5" step="0.5" />
+                </label>
+              </div>
+
+              <div class="field">
+                <div class="field-row">
+                  <span>Clip Gain</span>
+                  <strong id="inspGainVal" class="mono-val">0.0 dB</strong>
+                </div>
+                <input id="inspGainDb" type="range" min="-24" max="12" step="0.5" value="0" />
+              </div>
+
+              <div class="field-toggle-row">
+                <div>
+                  <span class="toggle-title">Loop Source Slice</span>
+                  <span class="toggle-sub">Repeat slice across clip duration</span>
+                </div>
+                <label class="switch">
+                  <input id="inspLoop" type="checkbox" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="form-grid two-col">
+                <label class="field">
+                  <span>Fade In (Beats)</span>
+                  <input id="inspFadeIn" type="number" min="0" max="32" step="0.5" />
+                </label>
+                <label class="field">
+                  <span>Fade Out (Beats)</span>
+                  <input id="inspFadeOut" type="number" min="0" max="32" step="0.5" />
+                </label>
+              </div>
+
+              <div class="field">
+                <div class="field-row">
+                  <span>High-Pass Filter (HPF)</span>
+                  <div class="inline-presets">
+                    <button type="button" class="chip-btn" data-hpf="0">Off</button>
+                    <button type="button" class="chip-btn" data-hpf="140">140Hz</button>
+                    <button type="button" class="chip-btn" data-hpf="300">300Hz</button>
+                    <strong id="inspHpfVal" class="mono-val">Off</strong>
+                  </div>
+                </div>
+                <input id="inspHighpass" type="range" min="0" max="1200" step="10" value="0" />
+              </div>
+
+              <div class="divider-line"></div>
+              <div class="section-kicker">PHASE 2 MUSIC VIDEO SYNC</div>
+
+              <div class="form-grid two-col">
+                <label class="field">
+                  <span>Visual Priority <strong id="inspVisPriVal" class="mono-val">8</strong></span>
+                  <input id="inspVisualPriority" type="range" min="0" max="10" step="1" value="5" />
+                </label>
+                <label class="field">
+                  <span>Visual Mode</span>
+                  <select id="inspVisualMode" class="studio-select">
+                    <option value="auto">Auto</option>
+                    <option value="fullscreen">Fullscreen</option>
+                    <option value="split_screen">Split Screen</option>
+                    <option value="pip">Picture-in-Picture</option>
+                    <option value="none">None</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Clip Musical Rationale</span>
+                <textarea id="inspRationale" rows="3" placeholder="Why this stem sits here..."></textarea>
+              </label>
+            </div>
+          </div>
+
+          <!-- TAB 2: PINNED MOMENTS / LOOP IDEAS -->
+          <div id="tabPins" class="tab-pane">
+            <div class="pin-composer">
+              <div class="pin-composer-head">
+                <span class="section-kicker">PIN ACTIVE LOOP FOR AI PASS</span>
+                <span id="pinLoopBarsBadge" class="mono-pill">Bars 9 – 17</span>
+              </div>
+              <label class="field">
+                <span>Moment Label</span>
+                <input id="pinLabelInput" type="text" placeholder="e.g. Rebel Yell guitar riff under Teen Titans chorus" />
+              </label>
+              <div class="field">
+                <span>Target Stems</span>
+                <div id="pinStemCheckboxes" class="stem-chip-group">
+                  <label class="stem-check"><input type="checkbox" value="vocals" checked /> Vocals</label>
+                  <label class="stem-check"><input type="checkbox" value="drums" /> Drums</label>
+                  <label class="stem-check"><input type="checkbox" value="bass" /> Bass</label>
+                  <label class="stem-check"><input type="checkbox" value="other" checked /> Other/Guitar</label>
+                </div>
+              </div>
+              <label class="field">
+                <span>Direction Notes for Gemini / ChatGPT</span>
+                <textarea id="pinNotesInput" rows="2" placeholder="Keep this 8-bar pocket, cut drums for 2 beats before drop..."></textarea>
+              </label>
+              <button id="btnSavePin" class="primary-btn full-width">★ Pin Current Loop</button>
+            </div>
+
+            <div class="divider-line"></div>
+            <div class="section-kicker">SAVED PINNED MOMENTS</div>
+            <div id="pinsList" class="pins-list"></div>
+          </div>
+
+          <!-- TAB 3: AI CO-PRODUCER & RATIONALE -->
+          <div id="tabAi" class="tab-pane">
+            <div class="ai-card ai-daw-card">
+              <div class="ai-card-header">
+                <span class="section-kicker">MULTIMODAL AI DAW LOOP</span>
+                <span id="auditionLoopBadge" class="mono-pill">Bars 9 – 17</span>
+              </div>
+              <p class="ai-sub-hint">Slice the active Loop Region (audio + spectrogram PNG) and send surgical direction to Gemini or Codex.</p>
+              <label class="field">
+                <span>Target AI Co-Producer</span>
+                <select id="auditionTargetModel" class="studio-select">
+                  <option value="both" selected>Both (Gemini + ChatGPT / Codex)</option>
+                  <option value="gemini">Gemini Only</option>
+                  <option value="chatgpt">ChatGPT / Codex Only</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Surgical Direction for this Loop</span>
+                <textarea id="auditionNoteInput" rows="2" placeholder="e.g. Drop drums for 2 beats before bar 17, boost Titans vocals +1.5dB, tighten guitar HPF..."></textarea>
+              </label>
+              <button id="btnSendAudition" class="primary-btn full-width">⚡ Render Audition Slice &amp; Queue</button>
+              <div id="auditionResultBox" class="audition-result hidden"></div>
+            </div>
+
+            <div class="ai-card">
+              <div class="ai-card-header">
+                <span class="section-kicker">ACTIVE ARRANGEMENT GENERATOR</span>
+                <span id="aiProviderBadge" class="provider-badge blind">BLIND MODE</span>
+              </div>
+              <div id="aiModelName" class="ai-model-name">Mix A (Model Hidden)</div>
+              <p id="aiGeneratorNotes" class="ai-notes"></p>
+            </div>
+
+            <div class="ai-card">
+              <div class="section-kicker">SOURCE TRACK ALIGNMENT</div>
+              <div id="trackAlignmentList" class="track-align-list"></div>
+            </div>
+
+            <div class="ai-card">
+              <div class="section-kicker">SECTION BLEND NOTES</div>
+              <div id="sectionNotesList" class="section-notes-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STICKY FOOTER ACTIONS -->
+        <div class="panel-footer">
+          <button id="btnSaveArrangement" class="secondary-btn" title="Save timeline edits to arrangement JSON">
+            Save Arrangement
+          </button>
+          <button id="btnRenderMix" class="primary-btn" title="Trigger offline render via src.render">
+            Render Offline Mix
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ==================== BLIND A/B RATE & CALIBRATE MODAL ==================== -->
+  <div id="rateModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rateModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="rateModalTitle">Blind A/B Rate &amp; Calibrate</h2>
+          <p class="modal-sub">Score Mix A vs Mix B before revealing models to build your unbiased preference calibration log.</p>
+        </div>
+        <button id="btnCloseRateModal" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="rate-columns">
+          <!-- Mix A Card -->
+          <div class="rate-mix-card mix-a-card">
+            <div class="rate-mix-head">
+              <span class="ab-pill a">MIX A</span>
+              <span id="rateMixAIdentity" class="identity-tag">Hidden (Blind)</span>
+            </div>
+            <div class="rate-slider-row">
+              <label>Smoothness &amp; Transitions <strong id="valASmooth">8</strong></label>
+              <input id="scoreASmooth" type="range" min="1" max="10" step="0.5" value="8" />
+            </div>
+            <div class="rate-slider-row">
+              <label>Hook Creativity <strong id="valAHook">8</strong></label>
+              <input id="scoreAHook" type="range" min="1" max="10" step="0.5" value="8" />
+            </div>
+            <div class="rate-slider-row">
+              <label>Energy Flow <strong id="valAEnergy">8</strong></label>
+              <input id="scoreAEnergy" type="range" min="1" max="10" step="0.5" value="8" />
+            </div>
+            <div class="rate-slider-row">
+              <label>Overall Musicality <strong id="valAOverall">8</strong></label>
+              <input id="scoreAOverall" type="range" min="1" max="10" step="0.5" value="8" />
+            </div>
+          </div>
+
+          <!-- Mix B Card -->
+          <div class="rate-mix-card mix-b-card">
+            <div class="rate-mix-head">
+              <span class="ab-pill b">MIX B</span>
+              <span id="rateMixBIdentity" class="identity-tag">Hidden (Blind)</span>
+            </div>
+            <div class="rate-slider-row">
+              <label>Smoothness &amp; Transitions <strong id="valBSmooth">7.5</strong></label>
+              <input id="scoreBSmooth" type="range" min="1" max="10" step="0.5" value="7.5" />
+            </div>
+            <div class="rate-slider-row">
+              <label>Hook Creativity <strong id="valBHook">8.5</strong></label>
+              <input id="scoreBHook" type="range" min="1" max="10" step="0.5" value="8.5" />
+            </div>
+            <div class="rate-slider-row">
+              <label>Energy Flow <strong id="valBEnergy">8</strong></label>
+              <input id="scoreBEnergy" type="range" min="1" max="10" step="0.5" value="8" />
+            </div>
+            <div class="rate-slider-row">
+              <label>Overall Musicality <strong id="valBOverall">8</strong></label>
+              <input id="scoreBOverall" type="range" min="1" max="10" step="0.5" value="8" />
+            </div>
+          </div>
+        </div>
+
+        <div class="winner-selector">
+          <span class="section-kicker">OVERALL WINNER</span>
+          <div class="winner-options">
+            <label class="winner-radio"><input type="radio" name="rateWinner" value="mix_a" checked /> <span>Mix A Wins</span></label>
+            <label class="winner-radio"><input type="radio" name="rateWinner" value="tie" /> <span>Dead Tie</span></label>
+            <label class="winner-radio"><input type="radio" name="rateWinner" value="mix_b" /> <span>Mix B Wins</span></label>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Critique / Calibration Notes</span>
+          <textarea id="rateNotesInput" rows="2" placeholder="e.g. Mix A's guitar loop lock in bars 9–17 felt tighter, Mix B's drop transition hit harder..."></textarea>
+        </label>
+
+        <div id="calibrationSummary" class="calibration-summary"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnCancelRate" class="secondary-btn">Cancel</button>
+        <button id="btnSubmitRating" class="primary-btn">Save Rating &amp; Reveal Winner</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

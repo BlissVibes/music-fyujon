@@ -1,0 +1,2403 @@
+/**
+ * Music Fyujon — Live Stem Mixer, Interactive Bar-Grid Timeline & Blind A/B Studio
+ * Zero-build modern ES Module (Web Audio API + HTML5 Canvas)
+ */
+
+const DEMO_SLUG = "__demo_teen_titans_rebel_yell__";
+const DEFAULT_STEMS = ["vocals", "drums", "bass", "other"];
+
+const STEM_META = {
+  vocals: { label: "Vocals", color: "#22d3ee", bg: "rgba(34, 211, 238, 0.22)" },
+  drums: { label: "Drums", color: "#f43f8e", bg: "rgba(244, 63, 142, 0.22)" },
+  bass: { label: "Bass", color: "#f59e0b", bg: "rgba(245, 158, 11, 0.22)" },
+  other: { label: "Other / Gtr", color: "#10b981", bg: "rgba(16, 185, 129, 0.22)" },
+  guitar: { label: "Guitar", color: "#10b981", bg: "rgba(16, 185, 129, 0.22)" },
+  piano: { label: "Piano", color: "#a78bfa", bg: "rgba(167, 139, 250, 0.22)" },
+  instrumental: { label: "Inst", color: "#38bdf8", bg: "rgba(56, 189, 248, 0.22)" },
+  full: { label: "Full", color: "#94a3b8", bg: "rgba(148, 163, 184, 0.22)" },
+};
+
+const SECTION_COLORS = [
+  { match: "intro", bg: "rgba(56, 189, 248, 0.22)", border: "#38bdf8", text: "#bae6fd" },
+  { match: "verse", bg: "rgba(167, 139, 250, 0.22)", border: "#a78bfa", text: "#ddd6fe" },
+  { match: "hook", bg: "rgba(245, 158, 11, 0.26)", border: "#f59e0b", text: "#fde68a" },
+  { match: "chorus", bg: "rgba(245, 158, 11, 0.26)", border: "#f59e0b", text: "#fde68a" },
+  { match: "break", bg: "rgba(16, 185, 129, 0.22)", border: "#10b981", text: "#a7f3d0" },
+  { match: "drop", bg: "rgba(244, 63, 142, 0.28)", border: "#f43f8e", text: "#fbcfe8" },
+  { match: "outro", bg: "rgba(148, 163, 184, 0.2)", border: "#94a3b8", text: "#e2e8f0" },
+];
+
+// ===========================================================================
+// Helpers (strict case-insensitive normalization)
+// ===========================================================================
+
+function norm(val) {
+  return String(val ?? "").trim().toLowerCase();
+}
+
+function clamp(val, min, max) {
+  return Math.max(min, Math.min(max, val));
+}
+
+function dbToGain(db) {
+  return Math.pow(10, Number(db || 0) / 20);
+}
+
+function gainToDb(g) {
+  if (g <= 0.0001) return "-∞ dB";
+  const db = 20 * Math.log10(g);
+  return `${db >= 0 ? "+" : ""}${db.toFixed(1)} dB`;
+}
+
+function laneKey(trackId, stem) {
+  return `${norm(trackId)}::${norm(stem)}`;
+}
+
+function getStemStyle(stem) {
+  return STEM_META[norm(stem)] || { label: stem, color: "#38bdf8", bg: "rgba(56,189,248,0.22)" };
+}
+
+function getSectionStyle(name) {
+  const lower = norm(name);
+  for (const entry of SECTION_COLORS) {
+    if (lower.includes(entry.match)) return entry;
+  }
+  return { bg: "rgba(34, 211, 238, 0.18)", border: "#22d3ee", text: "#cffafe" };
+}
+
+function scrubModelMentions(text) {
+  if (!text) return "";
+  return text.replace(/\b(gemini|chatgpt|openai|gpt-[0-9a-z.-]+|claude|codex)\b/gi, "[AI Model]");
+}
+
+function formatTime(sec) {
+  const safe = Math.max(0, sec);
+  const mins = Math.floor(safe / 60);
+  const rem = safe - mins * 60;
+  const whole = Math.floor(rem);
+  const tenths = Math.floor((rem - whole) * 10);
+  return `${String(mins).padStart(2, "0")}:${String(whole).padStart(2, "0")}.${tenths}`;
+}
+
+function formatBarBeat(barFloat) {
+  const safe = Math.max(0, barFloat);
+  const bar = Math.floor(safe) + 1;
+  const beat = Math.floor((safe - Math.floor(safe)) * 4) + 1;
+  return `${String(bar).padStart(2, "0")}:${beat}`;
+}
+
+function midiToFreq(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function deepClone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+// ===========================================================================
+// Built-In Interactive Demo Data: Teen Titans × Rebel Yell (166 BPM, B minor / 10A)
+// ===========================================================================
+
+function createDemoProject() {
+  const tracks = [
+    {
+      track_id: "track_a",
+      title: "Teen Titans Theme",
+      artist: "Puffy AmiYumi",
+      source_bpm: 166,
+      source_key: "B minor",
+      source_camelot: "10A",
+      pitch_shift_semitones: 0,
+      stretch_mode: "normal",
+    },
+    {
+      track_id: "track_b",
+      title: "Rebel Yell",
+      artist: "Billy Idol",
+      source_bpm: 166,
+      source_key: "B minor",
+      source_camelot: "10A",
+      pitch_shift_semitones: 0,
+      stretch_mode: "normal",
+    },
+  ];
+
+  const mixA = {
+    schema_version: "0.1.0",
+    project_name: "Teen Titans × Rebel Yell (Demo)",
+    iteration: 1,
+    generator: {
+      provider: "gemini",
+      model: "gemini-2.5-pro",
+      notes:
+        "Built around the shared 166 BPM B-minor (10A) energy pocket. Opens with Rebel Yell's iconic chugging guitar riff to establish tension, drops Teen Titans vocals cleanly over Billy Idol's driving bass & drums (with 140Hz HPF on overlapping guitars), peaks with a dual-vocal Hook Blend at bars 17–25, and resets via a 4-bar looped guitar breakdown before the final Drop.",
+    },
+    master: { bpm: 166, key: "B minor", camelot: "10A", time_signature: "4/4", total_bars: 40 },
+    tracks,
+    sections: [
+      { name: "Intro · Riff Lock", start_bar: 0, end_bar: 8, energy: 0.48, blend_note: "Rebel Yell guitar riff + Titans drum fill pickup at bar 7." },
+      { name: "Verse · Titans over Idol", start_bar: 8, end_bar: 16, energy: 0.74, blend_note: "Teen Titans lead vocals ride Rebel Yell's rock rhythm section." },
+      { name: "Hook Blend · Anthem Clash", start_bar: 16, end_bar: 24, energy: 0.94, blend_note: "Call-and-response vocal hooks with stacked power chords and snare punch." },
+      { name: "Breakdown · Guitar Loop", start_bar: 24, end_bar: 28, energy: 0.52, blend_note: "Drums drop out; 2-bar Rebel Yell riff loops under filtered Titans chant." },
+      { name: "Final Drop · Full Ignition", start_bar: 28, end_bar: 36, energy: 1.0, blend_note: "Maximum energy: dual vocals, Titans kick/snare snap + Idol bass drive." },
+      { name: "Outro · Tag", start_bar: 36, end_bar: 40, energy: 0.42, blend_note: "Clean 4-bar riff ride-out with gentle fade." },
+    ],
+    clips: [
+      // Track A: Teen Titans
+      { clip_id: "a_voc_1", track_id: "track_a", stem: "vocals", timeline_start_bar: 8, timeline_duration_bars: 8, source_start_sec: 11.5, source_end_sec: 23.0, loop: false, gain_db: 1.5, fade_in_beats: 1, fade_out_beats: 1, filter: { highpass_hz: 140 }, visual_priority: 9, visual_mode: "fullscreen", rationale: "Titans chorus lead sits right above Rebel Yell's bass & guitar pocket." },
+      { clip_id: "a_voc_2", track_id: "track_a", stem: "vocals", timeline_start_bar: 16, timeline_duration_bars: 8, source_start_sec: 23.0, source_end_sec: 34.5, loop: true, gain_db: 2.0, fade_in_beats: 0.5, fade_out_beats: 1, filter: { highpass_hz: 180 }, visual_priority: 10, visual_mode: "split_screen", rationale: "Anthem hook trades bars with Rebel Yell chorus shout." },
+      { clip_id: "a_voc_3", track_id: "track_a", stem: "vocals", timeline_start_bar: 28, timeline_duration_bars: 8, source_start_sec: 23.0, source_end_sec: 34.5, loop: false, gain_db: 2.5, fade_in_beats: 0, fade_out_beats: 2, filter: { highpass_hz: 140 }, visual_priority: 9, visual_mode: "split_screen", rationale: "Full-throttle finale hook." },
+      { clip_id: "a_drm_1", track_id: "track_a", stem: "drums", timeline_start_bar: 4, timeline_duration_bars: 4, source_start_sec: 5.8, source_end_sec: 11.5, loop: false, gain_db: -2.0, fade_in_beats: 4, fade_out_beats: 0, filter: { highpass_hz: 240 }, visual_priority: 4, visual_mode: "auto", rationale: "High-passed punk hi-hat & snare build into Verse." },
+      { clip_id: "a_drm_2", track_id: "track_a", stem: "drums", timeline_start_bar: 16, timeline_duration_bars: 8, source_start_sec: 23.0, source_end_sec: 34.5, loop: false, gain_db: 0.5, fade_in_beats: 0, fade_out_beats: 1, filter: {}, visual_priority: 5, visual_mode: "auto", rationale: "Swap to crisp pop-punk drum punch for the Hook Blend." },
+      { clip_id: "a_drm_3", track_id: "track_a", stem: "drums", timeline_start_bar: 28, timeline_duration_bars: 8, source_start_sec: 23.0, source_end_sec: 34.5, loop: false, gain_db: 1.0, fade_in_beats: 0, fade_out_beats: 2, filter: {}, visual_priority: 5, visual_mode: "auto", rationale: "Energetic punk kit anchors the Final Drop." },
+      { clip_id: "a_bas_1", track_id: "track_a", stem: "bass", timeline_start_bar: 16, timeline_duration_bars: 8, source_start_sec: 23.0, source_end_sec: 34.5, loop: false, gain_db: -1.0, fade_in_beats: 1, fade_out_beats: 1, filter: {}, visual_priority: 3, visual_mode: "auto", rationale: "B-G-D-A pop-punk bass lift lifts the hook harmony." },
+      { clip_id: "a_oth_1", track_id: "track_a", stem: "other", timeline_start_bar: 16, timeline_duration_bars: 8, source_start_sec: 23.0, source_end_sec: 34.5, loop: false, gain_db: -1.5, fade_in_beats: 1, fade_out_beats: 1, filter: { highpass_hz: 180 }, visual_priority: 6, visual_mode: "auto", rationale: "Bright power chords widen the stereo hook." },
+      { clip_id: "a_oth_2", track_id: "track_a", stem: "other", timeline_start_bar: 28, timeline_duration_bars: 8, source_start_sec: 23.0, source_end_sec: 34.5, loop: false, gain_db: -0.5, fade_in_beats: 0, fade_out_beats: 4, filter: { highpass_hz: 160 }, visual_priority: 6, visual_mode: "auto", rationale: "Layered power chords in the climax." },
+
+      // Track B: Rebel Yell
+      { clip_id: "b_voc_1", track_id: "track_b", stem: "vocals", timeline_start_bar: 18, timeline_duration_bars: 6, source_start_sec: 46.0, source_end_sec: 54.6, loop: false, gain_db: 0.5, fade_in_beats: 1, fade_out_beats: 1, filter: { highpass_hz: 160 }, visual_priority: 9, visual_mode: "pip", rationale: "Billy Idol chorus replies in the pocket between Titans lines." },
+      { clip_id: "b_voc_2", track_id: "track_b", stem: "vocals", timeline_start_bar: 24, timeline_duration_bars: 4, source_start_sec: 46.0, source_end_sec: 51.8, loop: true, gain_db: -0.5, fade_in_beats: 1, fade_out_beats: 2, filter: { highpass_hz: 320 }, visual_priority: 8, visual_mode: "fullscreen", rationale: "Filtered 'More! More! More!' chant builds tension before bar 29." },
+      { clip_id: "b_voc_3", track_id: "track_b", stem: "vocals", timeline_start_bar: 30, timeline_duration_bars: 6, source_start_sec: 46.0, source_end_sec: 54.6, loop: false, gain_db: 1.0, fade_in_beats: 0.5, fade_out_beats: 2, filter: { highpass_hz: 160 }, visual_priority: 9, visual_mode: "split_screen", rationale: "Dual-anthem vocal climax." },
+      { clip_id: "b_drm_1", track_id: "track_b", stem: "drums", timeline_start_bar: 0, timeline_duration_bars: 16, source_start_sec: 0.0, source_end_sec: 23.0, loop: false, gain_db: 0.0, fade_in_beats: 2, fade_out_beats: 1, filter: {}, visual_priority: 5, visual_mode: "auto", rationale: "80s arena drums lock the first 16 bars." },
+      { clip_id: "b_bas_1", track_id: "track_b", stem: "bass", timeline_start_bar: 8, timeline_duration_bars: 8, source_start_sec: 11.5, source_end_sec: 23.0, loop: false, gain_db: 0.5, fade_in_beats: 1, fade_out_beats: 1, filter: {}, visual_priority: 3, visual_mode: "auto", rationale: "Relentless octave rock bass under Titans verse." },
+      { clip_id: "b_bas_2", track_id: "track_b", stem: "bass", timeline_start_bar: 28, timeline_duration_bars: 8, source_start_sec: 11.5, source_end_sec: 23.0, loop: false, gain_db: 1.0, fade_in_beats: 0, fade_out_beats: 2, filter: {}, visual_priority: 3, visual_mode: "auto", rationale: "Single bass source in drop avoids low-end phase mud." },
+      { clip_id: "b_oth_1", track_id: "track_b", stem: "other", timeline_start_bar: 0, timeline_duration_bars: 16, source_start_sec: 0.0, source_end_sec: 23.0, loop: true, gain_db: 0.5, fade_in_beats: 1, fade_out_beats: 1, filter: {}, visual_priority: 8, visual_mode: "fullscreen", rationale: "Signature chugging Rebel Yell guitar riff opens the mashup." },
+      { clip_id: "b_oth_2", track_id: "track_b", stem: "other", timeline_start_bar: 24, timeline_duration_bars: 16, source_start_sec: 0.0, source_end_sec: 11.5, loop: true, gain_db: 1.0, fade_in_beats: 0.5, fade_out_beats: 6, filter: { highpass_hz: 120 }, visual_priority: 7, visual_mode: "auto", rationale: "Looped guitar riff carries breakdown through finale and outro." },
+    ],
+  };
+
+  const mixB = {
+    schema_version: "0.1.0",
+    project_name: "Teen Titans × Rebel Yell (Demo)",
+    iteration: 1,
+    generator: {
+      provider: "chatgpt",
+      model: "gpt-5-codex",
+      notes:
+        "High-velocity club/festival flip. Flips the lead perspective early: Teen Titans drums & power chords hit at bar 1 while Billy Idol's gritty vocal verse cuts straight over the punk groove (bars 9–17), followed by rapid 4-bar vocal handoffs in the Hook Blend and an explosive double-layered Super Drop.",
+    },
+    master: { bpm: 166, key: "B minor", camelot: "10A", time_signature: "4/4", total_bars: 40 },
+    tracks,
+    sections: [
+      { name: "Intro · Punk Launch", start_bar: 0, end_bar: 8, energy: 0.65, blend_note: "Teen Titans punk kit + Rebel Yell guitar stabs right out of the gate." },
+      { name: "Verse · Idol over Titans", start_bar: 8, end_bar: 16, energy: 0.82, blend_note: "Flipped vocal polarity: Rebel Yell vocals ride Titans bass & drums." },
+      { name: "Hook Blend · Rapid Cuts", start_bar: 16, end_bar: 24, energy: 0.95, blend_note: "4-bar alternating lead hooks with alternating drum fills." },
+      { name: "Build · Filter Tension", start_bar: 24, end_bar: 28, energy: 0.6, blend_note: "High-passed percussion + looping Titans riff build." },
+      { name: "Super Drop · Maximum Clash", start_bar: 28, end_bar: 36, energy: 1.0, blend_note: "Both hooks stacked over Idol arena drums and Titans chords." },
+      { name: "Outro · Hard Cut", start_bar: 36, end_bar: 40, energy: 0.38, blend_note: "Stripped back drums + vocal echo out." },
+    ],
+    clips: [
+      // Track A
+      { clip_id: "b_a_voc_1", track_id: "track_a", stem: "vocals", timeline_start_bar: 16, timeline_duration_bars: 4, source_start_sec: 11.5, source_end_sec: 17.3, loop: false, gain_db: 2.0, fade_in_beats: 0, fade_out_beats: 0.5, filter: { highpass_hz: 150 }, visual_priority: 10, visual_mode: "fullscreen", rationale: "Tight 4-bar Titans hook burst." },
+      { clip_id: "b_a_voc_2", track_id: "track_a", stem: "vocals", timeline_start_bar: 24, timeline_duration_bars: 12, source_start_sec: 23.0, source_end_sec: 34.5, loop: true, gain_db: 2.0, fade_in_beats: 2, fade_out_beats: 2, filter: { highpass_hz: 160 }, visual_priority: 9, visual_mode: "split_screen", rationale: "Builds through bar 25 into full drop payoff." },
+      { clip_id: "b_a_drm_1", track_id: "track_a", stem: "drums", timeline_start_bar: 0, timeline_duration_bars: 16, source_start_sec: 0.0, source_end_sec: 23.0, loop: false, gain_db: 0.5, fade_in_beats: 0, fade_out_beats: 1, filter: {}, visual_priority: 6, visual_mode: "auto", rationale: "Immediate high-energy punk drum intro." },
+      { clip_id: "b_a_drm_2", track_id: "track_a", stem: "drums", timeline_start_bar: 24, timeline_duration_bars: 4, source_start_sec: 5.8, source_end_sec: 11.5, loop: true, gain_db: -1.5, fade_in_beats: 1, fade_out_beats: 0, filter: { highpass_hz: 280 }, visual_priority: 4, visual_mode: "auto", rationale: "High-passed build drums before drop." },
+      { clip_id: "b_a_bas_1", track_id: "track_a", stem: "bass", timeline_start_bar: 8, timeline_duration_bars: 16, source_start_sec: 11.5, source_end_sec: 34.5, loop: false, gain_db: 0.5, fade_in_beats: 0.5, fade_out_beats: 1, filter: {}, visual_priority: 3, visual_mode: "auto", rationale: "Bouncy Titans bassline drives Idol's vocal." },
+      { clip_id: "b_a_oth_1", track_id: "track_a", stem: "other", timeline_start_bar: 0, timeline_duration_bars: 8, source_start_sec: 0.0, source_end_sec: 11.5, loop: true, gain_db: -0.5, fade_in_beats: 0, fade_out_beats: 1, filter: { highpass_hz: 140 }, visual_priority: 7, visual_mode: "fullscreen", rationale: "Instant cartoon-punk chord hook." },
+      { clip_id: "b_a_oth_2", track_id: "track_a", stem: "other", timeline_start_bar: 28, timeline_duration_bars: 8, source_start_sec: 23.0, source_end_sec: 34.5, loop: false, gain_db: 0.0, fade_in_beats: 0, fade_out_beats: 2, filter: { highpass_hz: 140 }, visual_priority: 6, visual_mode: "auto", rationale: "Power-chord wall in the Super Drop." },
+
+      // Track B
+      { clip_id: "b_b_voc_1", track_id: "track_b", stem: "vocals", timeline_start_bar: 8, timeline_duration_bars: 8, source_start_sec: 11.5, source_end_sec: 23.0, loop: false, gain_db: 1.5, fade_in_beats: 0.5, fade_out_beats: 1, filter: { highpass_hz: 150 }, visual_priority: 10, visual_mode: "fullscreen", rationale: "Rebel Yell verse vocal flipped onto Titans backing." },
+      { clip_id: "b_b_voc_2", track_id: "track_b", stem: "vocals", timeline_start_bar: 20, timeline_duration_bars: 4, source_start_sec: 46.0, source_end_sec: 51.8, loop: false, gain_db: 1.5, fade_in_beats: 0, fade_out_beats: 1, filter: { highpass_hz: 150 }, visual_priority: 10, visual_mode: "fullscreen", rationale: "Answers the Titans 4-bar burst cleanly." },
+      { clip_id: "b_b_voc_3", track_id: "track_b", stem: "vocals", timeline_start_bar: 28, timeline_duration_bars: 10, source_start_sec: 46.0, source_end_sec: 57.5, loop: false, gain_db: 1.5, fade_in_beats: 0, fade_out_beats: 4, filter: { highpass_hz: 150 }, visual_priority: 9, visual_mode: "split_screen", rationale: "Sustained rock chorus carries drop into outro echo." },
+      { clip_id: "b_b_drm_1", track_id: "track_b", stem: "drums", timeline_start_bar: 16, timeline_duration_bars: 8, source_start_sec: 23.0, source_end_sec: 34.5, loop: false, gain_db: 0.5, fade_in_beats: 0, fade_out_beats: 1, filter: {}, visual_priority: 5, visual_mode: "auto", rationale: "Heavy 80s gated snare anchors the hook." },
+      { clip_id: "b_b_drm_2", track_id: "track_b", stem: "drums", timeline_start_bar: 28, timeline_duration_bars: 12, source_start_sec: 23.0, source_end_sec: 40.3, loop: false, gain_db: 1.0, fade_in_beats: 0, fade_out_beats: 6, filter: {}, visual_priority: 5, visual_mode: "auto", rationale: "Arena drum drive through the finale." },
+      { clip_id: "b_b_bas_1", track_id: "track_b", stem: "bass", timeline_start_bar: 28, timeline_duration_bars: 8, source_start_sec: 11.5, source_end_sec: 23.0, loop: false, gain_db: 1.5, fade_in_beats: 0, fade_out_beats: 2, filter: {}, visual_priority: 3, visual_mode: "auto", rationale: "Deep octave bass hits on bar 29 drop." },
+      { clip_id: "b_b_oth_1", track_id: "track_b", stem: "other", timeline_start_bar: 4, timeline_duration_bars: 12, source_start_sec: 0.0, source_end_sec: 17.3, loop: true, gain_db: -0.5, fade_in_beats: 2, fade_out_beats: 1, filter: { highpass_hz: 160 }, visual_priority: 7, visual_mode: "pip", rationale: "Chugging riff weaves under the flipped verse." },
+      { clip_id: "b_b_oth_2", track_id: "track_b", stem: "other", timeline_start_bar: 20, timeline_duration_bars: 16, source_start_sec: 0.0, source_end_sec: 11.5, loop: true, gain_db: 0.5, fade_in_beats: 0.5, fade_out_beats: 4, filter: { highpass_hz: 120 }, visual_priority: 7, visual_mode: "auto", rationale: "Guitar riff returns at bar 21 and rides to the end." },
+    ],
+  };
+
+  return {
+    slug: DEMO_SLUG,
+    name: "Interactive Demo: Teen Titans × Rebel Yell (Synth Preview)",
+    isDemo: true,
+    stems: {},
+    stems_list: [],
+    blind_ab: [
+      { blind_id: "mix_a", label: "Mix A", arrangement_id: "demo_gemini_v1", provider: "gemini", model: "gemini-2.5-pro", iteration: 1 },
+      { blind_id: "mix_b", label: "Mix B", arrangement_id: "demo_chatgpt_v1", provider: "chatgpt", model: "gpt-5-codex", iteration: 1 },
+    ],
+    arrangementsMap: {
+      mix_a: mixA,
+      mix_b: mixB,
+    },
+    pinned_moments: [
+      {
+        moment_id: "pin_demo_1",
+        track_id: "track_b",
+        label: "Loop Rebel Yell guitar riff under Titans chorus",
+        stems: ["vocals", "other"],
+        start_bar: 8,
+        end_bar: 16,
+        source_start_sec: 11.5,
+        source_end_sec: 23.0,
+        pinned_by: "user",
+        notes: "Love the tension here — keep Idol guitar chug locked tightly under Teen Titans lead.",
+      },
+    ],
+  };
+}
+
+// ===========================================================================
+// Web Audio Live Stem Mixer + Procedural Musical Synth Engine
+// ===========================================================================
+
+class FyujonAudioEngine {
+  constructor(getState) {
+    this.getState = getState;
+    this.ctx = null;
+    this.masterGain = null;
+    this.compressor = null;
+    this.analyser = null;
+    this.meterData = null;
+
+    this.laneNodes = new Map(); // laneKey -> { input, hpf, gain }
+    this.stemBuffers = new Map(); // laneKey -> AudioBuffer (for real audio stems)
+    this.activeSources = new Set();
+
+    this.isPlaying = false;
+    this.playheadBar = 0; // 0-indexed bar float
+    this.lastStepBar = -1;
+    this.schedulerTimer = null;
+    this.lastTickTime = 0;
+    this.noiseBuffer = null;
+  }
+
+  ensureContext() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioCtx();
+
+      this.compressor = this.ctx.createDynamicsCompressor();
+      this.compressor.threshold.value = -10;
+      this.compressor.knee.value = 12;
+      this.compressor.ratio.value = 4;
+      this.compressor.attack.value = 0.004;
+      this.compressor.release.value = 0.14;
+
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = 0.85;
+
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 256;
+      this.meterData = new Uint8Array(this.analyser.frequencyBinCount);
+
+      this.compressor.connect(this.masterGain);
+      this.masterGain.connect(this.analyser);
+      this.analyser.connect(this.ctx.destination);
+
+      this.noiseBuffer = this._createNoiseBuffer();
+    }
+    if (this.ctx.state === "suspended") {
+      this.ctx.resume();
+    }
+  }
+
+  _createNoiseBuffer() {
+    const length = this.ctx.sampleRate * 0.5;
+    const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    return buffer;
+  }
+
+  ensureLane(key) {
+    this.ensureContext();
+    const k = norm(key);
+    if (!this.laneNodes.has(k)) {
+      const hpf = this.ctx.createBiquadFilter();
+      hpf.type = "highpass";
+      hpf.frequency.value = 18; // effectively bypassed until HPF enabled
+      hpf.Q.value = 0.707;
+
+      const gain = this.ctx.createGain();
+      gain.gain.value = 1.0;
+
+      hpf.connect(gain);
+      gain.connect(this.compressor);
+
+      this.laneNodes.set(k, { input: hpf, hpf, gain });
+    }
+    return this.laneNodes.get(k);
+  }
+
+  syncMixerNodes() {
+    if (!this.ctx) return;
+    const state = this.getState();
+    const lanes = state.mixer;
+    const anySolo = Object.values(lanes).some((m) => m.solo);
+    const now = this.ctx.currentTime;
+
+    for (const [key, cfg] of Object.entries(lanes)) {
+      const node = this.ensureLane(key);
+      const audible = anySolo ? cfg.solo && !cfg.mute : !cfg.mute;
+      const targetGain = audible ? cfg.volume : 0;
+      const targetFreq = cfg.hpf ? 140 : 18;
+      node.gain.gain.setTargetAtTime(targetGain, now, 0.015);
+      node.hpf.frequency.setTargetAtTime(targetFreq, now, 0.015);
+    }
+  }
+
+  async loadRealStems(stemsGrouped) {
+    this.stemBuffers.clear();
+    if (!stemsGrouped || typeof stemsGrouped !== "object") return 0;
+    this.ensureContext();
+    let loaded = 0;
+    const tasks = [];
+    for (const [trackId, stemMap] of Object.entries(stemsGrouped)) {
+      for (const [stemName, info] of Object.entries(stemMap || {})) {
+        if (!info || !info.url) continue;
+        const key = laneKey(trackId, stemName);
+        tasks.push(
+          fetch(info.url)
+            .then((r) => (r.ok ? r.arrayBuffer() : null))
+            .then((buf) => (buf ? this.ctx.decodeAudioData(buf) : null))
+            .then((decoded) => {
+              if (decoded) {
+                this.stemBuffers.set(key, decoded);
+                loaded += 1;
+              }
+            })
+            .catch(() => {})
+        );
+      }
+    }
+    await Promise.all(tasks);
+    return loaded;
+  }
+
+  hasRealStems() {
+    return this.stemBuffers.size > 0;
+  }
+
+  start() {
+    this.ensureContext();
+    this.syncMixerNodes();
+    if (this.isPlaying) return;
+    this.isPlaying = true;
+    this.lastTickTime = this.ctx.currentTime;
+    this.lastStepBar = -1;
+
+    // Trigger real stem buffers if available
+    if (this.hasRealStems()) {
+      this._scheduleRealClipsFromPlayhead();
+    }
+
+    this.schedulerTimer = window.setInterval(() => this._tick(), 25);
+  }
+
+  pause() {
+    this.isPlaying = false;
+    if (this.schedulerTimer) {
+      clearInterval(this.schedulerTimer);
+      this.schedulerTimer = null;
+    }
+    this._stopAllActiveSources();
+  }
+
+  stop() {
+    this.pause();
+    const state = this.getState();
+    this.playheadBar = state.loopEnabled ? state.loopStartBar : 0;
+    this.lastStepBar = -1;
+  }
+
+  seek(barFloat) {
+    const state = this.getState();
+    const totalBars = state.arrangement?.master?.total_bars || 40;
+    this.playheadBar = clamp(barFloat, 0, totalBars);
+    this.lastStepBar = -1;
+    if (this.isPlaying && this.hasRealStems()) {
+      this._stopAllActiveSources();
+      this._scheduleRealClipsFromPlayhead();
+    }
+  }
+
+  onArrangementSwapped() {
+    if (this.isPlaying && this.hasRealStems()) {
+      this._stopAllActiveSources();
+      this._scheduleRealClipsFromPlayhead();
+    }
+  }
+
+  _stopAllActiveSources() {
+    for (const src of this.activeSources) {
+      try {
+        src.stop();
+        src.disconnect();
+      } catch {
+        // already stopped
+      }
+    }
+    this.activeSources.clear();
+  }
+
+  _tick() {
+    if (!this.isPlaying || !this.ctx) return;
+    const state = this.getState();
+    const arr = state.arrangement;
+    if (!arr) return;
+
+    const bpm = Number(arr.master?.bpm || 128);
+    const secPerBar = (60 / bpm) * 4;
+    const now = this.ctx.currentTime;
+    const dt = Math.min(0.1, Math.max(0, now - this.lastTickTime));
+    this.lastTickTime = now;
+
+    const prevBar = this.playheadBar;
+    this.playheadBar += dt / secPerBar;
+
+    const totalBars = Number(arr.master?.total_bars || 40);
+    if (state.loopEnabled && state.loopEndBar > state.loopStartBar) {
+      if (this.playheadBar >= state.loopEndBar) {
+        this.playheadBar = state.loopStartBar + (this.playheadBar - state.loopEndBar);
+        this.lastStepBar = -1;
+        if (this.hasRealStems()) {
+          this._stopAllActiveSources();
+          this._scheduleRealClipsFromPlayhead();
+        }
+      }
+    } else if (this.playheadBar >= totalBars) {
+      this.playheadBar = 0;
+      this.lastStepBar = -1;
+      if (this.hasRealStems()) {
+        this._stopAllActiveSources();
+        this._scheduleRealClipsFromPlayhead();
+      }
+    }
+
+    // Drive musical synth preview on every 16th-note step when real stems aren't loaded
+    if (!this.hasRealStems()) {
+      const prevStep = Math.floor(prevBar * 16);
+      const currStep = Math.floor(this.playheadBar * 16);
+      if (currStep !== this.lastStepBar) {
+        const stepsToRun = currStep > prevStep && currStep - prevStep <= 4 ? currStep - prevStep : 1;
+        for (let s = currStep - stepsToRun + 1; s <= currStep; s++) {
+          if (s >= 0) {
+            this._triggerSynthStep(s, now + 0.015, bpm, arr);
+          }
+        }
+        this.lastStepBar = currStep;
+      }
+    }
+  }
+
+  _scheduleRealClipsFromPlayhead() {
+    const state = this.getState();
+    const arr = state.arrangement;
+    if (!arr || !this.ctx) return;
+
+    const bpm = Number(arr.master?.bpm || 128);
+    const secPerBar = (60 / bpm) * 4;
+    const secPerBeat = 60 / bpm;
+    const now = this.ctx.currentTime + 0.02;
+    const currentBar = this.playheadBar;
+
+    for (const clip of arr.clips || []) {
+      const key = laneKey(clip.track_id, clip.stem);
+      const buffer = this.stemBuffers.get(key);
+      if (!buffer) continue;
+
+      const clipStart = Number(clip.timeline_start_bar || 0);
+      const clipDur = Number(clip.timeline_duration_bars || 4);
+      const clipEnd = clipStart + clipDur;
+      if (clipEnd <= currentBar) continue;
+
+      const laneNode = this.ensureLane(key);
+      const src = this.ctx.createBufferSource();
+      src.buffer = buffer;
+
+      const srcStart = Math.max(0, Number(clip.source_start_sec || 0));
+      const srcEnd = Math.min(buffer.duration, Number(clip.source_end_sec || buffer.duration));
+      if (clip.loop && srcEnd > srcStart + 0.05) {
+        src.loop = true;
+        src.loopStart = srcStart;
+        src.loopEnd = srcEnd;
+      }
+
+      const clipHpf = this.ctx.createBiquadFilter();
+      clipHpf.type = "highpass";
+      clipHpf.frequency.value = Math.max(18, Number(clip.filter?.highpass_hz || 0));
+
+      const clipGain = this.ctx.createGain();
+      const baseGain = dbToGain(clip.gain_db || 0);
+
+      const when = clipStart >= currentBar ? now + (clipStart - currentBar) * secPerBar : now;
+      const offsetIntoClipSec = clipStart < currentBar ? (currentBar - clipStart) * secPerBar : 0;
+      const remainingSec = Math.max(0.05, (clipEnd - Math.max(currentBar, clipStart)) * secPerBar);
+
+      const loopLen = Math.max(0.1, srcEnd - srcStart);
+      const playOffset = clip.loop ? srcStart + (offsetIntoClipSec % loopLen) : srcStart + offsetIntoClipSec;
+
+      const fadeInSec = Math.max(0, Number(clip.fade_in_beats || 0)) * secPerBeat;
+      const fadeOutSec = Math.max(0, Number(clip.fade_out_beats || 0)) * secPerBeat;
+
+      if (fadeInSec > 0.01 && offsetIntoClipSec < fadeInSec) {
+        clipGain.gain.setValueAtTime(0.0001, when);
+        clipGain.gain.linearRampToValueAtTime(baseGain, when + (fadeInSec - offsetIntoClipSec));
+      } else {
+        clipGain.gain.setValueAtTime(baseGain, when);
+      }
+
+      if (fadeOutSec > 0.01 && remainingSec > fadeOutSec) {
+        clipGain.gain.setValueAtTime(baseGain, when + remainingSec - fadeOutSec);
+        clipGain.gain.linearRampToValueAtTime(0.0001, when + remainingSec);
+      }
+
+      src.connect(clipHpf);
+      clipHpf.connect(clipGain);
+      clipGain.connect(laneNode.input);
+
+      src.start(when, Math.min(playOffset, Math.max(0, buffer.duration - 0.05)), remainingSec);
+      this.activeSources.add(src);
+      src.onended = () => this.activeSources.delete(src);
+    }
+  }
+
+  _triggerSynthStep(step16, when, bpm, arr) {
+    const barPos = step16 / 16;
+    const stepInBar = step16 % 16;
+    const barIndex = Math.floor(barPos);
+    const stepDur = (60 / bpm) / 4;
+
+    // Determine which clips are active right now
+    for (const clip of arr.clips || []) {
+      const start = Number(clip.timeline_start_bar || 0);
+      const dur = Number(clip.timeline_duration_bars || 4);
+      if (barPos < start || barPos >= start + dur) continue;
+
+      const key = laneKey(clip.track_id, clip.stem);
+      const lane = this.ensureLane(key);
+
+      // Compute clip gain envelope (gain_db + fade_in / fade_out)
+      let env = dbToGain(clip.gain_db || 0);
+      const beatsFromStart = (barPos - start) * 4;
+      const beatsToEnd = (start + dur - barPos) * 4;
+      const fadeIn = Number(clip.fade_in_beats || 0);
+      const fadeOut = Number(clip.fade_out_beats || 0);
+      if (fadeIn > 0 && beatsFromStart < fadeIn) env *= clamp(beatsFromStart / fadeIn, 0.05, 1);
+      if (fadeOut > 0 && beatsToEnd < fadeOut) env *= clamp(beatsToEnd / fadeOut, 0.05, 1);
+
+      const clipHpfHz = Number(clip.filter?.highpass_hz || 0);
+      const trackIsA = norm(clip.track_id).includes("a") || norm(clip.track_id) === norm(arr.tracks?.[0]?.track_id);
+      const stem = norm(clip.stem);
+
+      // If clip has its own HPF, route through a lightweight per-note filter
+      let dest = lane.input;
+      if (clipHpfHz > 30) {
+        const f = this.ctx.createBiquadFilter();
+        f.type = "highpass";
+        f.frequency.value = clipHpfHz;
+        f.connect(lane.input);
+        dest = f;
+      }
+
+      if (stem === "drums") {
+        this._synthDrums(dest, when, stepInBar, trackIsA, env);
+      } else if (stem === "bass") {
+        this._synthBass(dest, when, barIndex, stepInBar, stepDur, trackIsA, env);
+      } else if (stem === "vocals") {
+        this._synthVocals(dest, when, barIndex, stepInBar, stepDur, trackIsA, env);
+      } else {
+        this._synthOther(dest, when, barIndex, stepInBar, stepDur, trackIsA, env);
+      }
+    }
+  }
+
+  _synthDrums(dest, when, step16, isTrackA, env) {
+    // Kick
+    const kickSteps = isTrackA ? [0, 6, 8, 10] : [0, 8, 14];
+    if (kickSteps.includes(step16)) {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(isTrackA ? 145 : 122, when);
+      osc.frequency.exponentialRampToValueAtTime(42, when + 0.09);
+      g.gain.setValueAtTime(0.45 * env, when);
+      g.gain.exponentialRampToValueAtTime(0.001, when + 0.14);
+      osc.connect(g);
+      g.connect(dest);
+      osc.start(when);
+      osc.stop(when + 0.15);
+    }
+
+    // Snare on 2 & 4
+    if (step16 === 4 || step16 === 12) {
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = this.noiseBuffer;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = isTrackA ? 2100 : 1450;
+      bp.Q.value = 0.8;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime((isTrackA ? 0.24 : 0.30) * env, when);
+      g.gain.exponentialRampToValueAtTime(0.001, when + (isTrackA ? 0.11 : 0.19));
+      noise.connect(bp);
+      bp.connect(g);
+      g.connect(dest);
+      noise.start(when);
+      noise.stop(when + 0.2);
+    }
+
+    // Hi-Hat 8ths
+    if (step16 % 2 === 0) {
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = this.noiseBuffer;
+      const hp = this.ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = isTrackA ? 7600 : 6200;
+      const g = this.ctx.createGain();
+      const accent = step16 % 4 === 0 ? 0.09 : 0.055;
+      g.gain.setValueAtTime(accent * env, when);
+      g.gain.exponentialRampToValueAtTime(0.001, when + 0.045);
+      noise.connect(hp);
+      hp.connect(g);
+      g.connect(dest);
+      noise.start(when);
+      noise.stop(when + 0.05);
+    }
+  }
+
+  _synthBass(dest, when, barIndex, step16, stepDur, isTrackA, env) {
+    if (step16 % 2 !== 0) return;
+    // B minor progression: Bm (35) - G (31) - D (38) - A (33)
+    const progA = [35, 31, 38, 33];
+    const progB = [35, 35, 33, 31];
+    const root = (isTrackA ? progA : progB)[barIndex % 4];
+    const midi = !isTrackA && step16 % 4 === 2 ? root + 12 : root;
+
+    const osc = this.ctx.createOscillator();
+    const lp = this.ctx.createBiquadFilter();
+    const g = this.ctx.createGain();
+    osc.type = isTrackA ? "sawtooth" : "triangle";
+    osc.frequency.setValueAtTime(midiToFreq(midi), when);
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(isTrackA ? 520 : 390, when);
+
+    g.gain.setValueAtTime(0.24 * env, when);
+    g.gain.exponentialRampToValueAtTime(0.001, when + stepDur * 1.85);
+    osc.connect(lp);
+    lp.connect(g);
+    g.connect(dest);
+    osc.start(when);
+    osc.stop(when + stepDur * 1.9);
+  }
+
+  _synthVocals(dest, when, barIndex, step16, stepDur, isTrackA, env) {
+    // Track A: upbeat Teen Titans anthemic melody (B minor pentatonic high)
+    const melodyA = [
+      { s: 0, m: 71, l: 2 }, { s: 2, m: 74, l: 2 }, { s: 4, m: 76, l: 2 }, { s: 6, m: 74, l: 2 },
+      { s: 8, m: 71, l: 2 }, { s: 10, m: 69, l: 2 }, { s: 12, m: 71, l: 3 },
+    ];
+    // Track B: gritty Rebel Yell chorus shout contour
+    const melodyB = [
+      { s: 0, m: 66, l: 3 }, { s: 4, m: 69, l: 2 }, { s: 6, m: 71, l: 3 },
+      { s: 10, m: 69, l: 2 }, { s: 12, m: 66, l: 3 },
+    ];
+    const list = isTrackA ? melodyA : melodyB;
+    const hit = list.find((n) => n.s === step16);
+    if (!hit) return;
+
+    const phraseShift = barIndex % 4 === 3 ? (isTrackA ? 2 : -2) : 0;
+    const osc = this.ctx.createOscillator();
+    const bp = this.ctx.createBiquadFilter();
+    const g = this.ctx.createGain();
+    osc.type = isTrackA ? "triangle" : "sawtooth";
+    osc.frequency.setValueAtTime(midiToFreq(hit.m + phraseShift), when);
+
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(isTrackA ? 1650 : 1050, when);
+    bp.Q.value = isTrackA ? 1.4 : 2.1;
+
+    const dur = stepDur * hit.l * 0.92;
+    g.gain.setValueAtTime(0.001, when);
+    g.gain.linearRampToValueAtTime((isTrackA ? 0.25 : 0.22) * env, when + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, when + dur);
+
+    osc.connect(bp);
+    bp.connect(g);
+    g.connect(dest);
+    osc.start(when);
+    osc.stop(when + dur + 0.02);
+  }
+
+  _synthOther(dest, when, barIndex, step16, stepDur, isTrackA, env) {
+    if (isTrackA) {
+      // Bright pop-punk power chord stabs on beats 1 and 3
+      if (step16 !== 0 && step16 !== 8 && step16 !== 14) return;
+      const roots = [59, 55, 62, 57]; // B3, G3, D4, A3
+      const root = roots[barIndex % 4];
+      for (const semi of [0, 7]) {
+        const osc = this.ctx.createOscillator();
+        const lp = this.ctx.createBiquadFilter();
+        const g = this.ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(midiToFreq(root + semi), when);
+        lp.type = "lowpass";
+        lp.frequency.value = 2400;
+        g.gain.setValueAtTime(0.095 * env, when);
+        g.gain.exponentialRampToValueAtTime(0.001, when + stepDur * 2.5);
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(dest);
+        osc.start(when);
+        osc.stop(when + stepDur * 2.6);
+      }
+    } else {
+      // Iconic 16th-note chugging Rebel Yell guitar riff!
+      const riff = [59, 59, 59, 62, 64, 59, 59, 62, 59, 59, 57, 59, 62, 59, 57, 54];
+      const midi = riff[step16 % riff.length];
+      const accent = step16 % 4 === 0 || step16 === 3 || step16 === 4;
+      const osc = this.ctx.createOscillator();
+      const bp = this.ctx.createBiquadFilter();
+      const g = this.ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(midiToFreq(midi), when);
+      bp.type = "bandpass";
+      bp.frequency.value = accent ? 1950 : 1200;
+      bp.Q.value = 1.1;
+
+      g.gain.setValueAtTime((accent ? 0.14 : 0.085) * env, when);
+      g.gain.exponentialRampToValueAtTime(0.001, when + stepDur * 0.88);
+      osc.connect(bp);
+      bp.connect(g);
+      g.connect(dest);
+      osc.start(when);
+      osc.stop(when + stepDur * 0.92);
+    }
+  }
+
+  getMeterLevel() {
+    if (!this.analyser || !this.meterData || !this.isPlaying) return 0;
+    this.analyser.getByteTimeDomainData(this.meterData);
+    let sum = 0;
+    for (let i = 0; i < this.meterData.length; i++) {
+      const v = (this.meterData[i] - 128) / 128;
+      sum += v * v;
+    }
+    return Math.min(1, Math.sqrt(sum / this.meterData.length) * 3.1);
+  }
+}
+
+// ===========================================================================
+// Main Application State
+// ===========================================================================
+
+const state = {
+  projects: [],
+  currentSlug: DEMO_SLUG,
+  projectData: null,
+  activeSlot: "mix_a", // "mix_a" | "mix_b"
+  blindMode: true,
+  revealed: false,
+  arrangement: null,
+  arrangementsCache: {}, // slot -> arrangement object
+  selectedClipId: null,
+  mixer: {}, // laneKey -> { mute, solo, hpf, volume }
+  barWidthPx: 40,
+  snapBars: 1,
+  loopEnabled: true,
+  loopStartBar: 8, // 0-indexed (displays as Bar 9)
+  loopEndBar: 16, // 0-indexed (displays as Bar 17)
+  pins: [],
+  dirty: false,
+};
+
+const engine = new FyujonAudioEngine(() => state);
+
+// ===========================================================================
+// DOM References
+// ===========================================================================
+
+const dom = {
+  projectSelect: document.getElementById("projectSelect"),
+  audioStatusLed: document.getElementById("audioStatusLed"),
+  masterBpmInput: document.getElementById("masterBpmInput"),
+  masterKeyReadout: document.getElementById("masterKeyReadout"),
+  masterCamelotBadge: document.getElementById("masterCamelotBadge"),
+  btnStop: document.getElementById("btnStop"),
+  btnPlay: document.getElementById("btnPlay"),
+  iconPlay: document.getElementById("iconPlay"),
+  iconPause: document.getElementById("iconPause"),
+  btnLoop: document.getElementById("btnLoop"),
+  loopRangeLabel: document.getElementById("loopRangeLabel"),
+  readoutBarBeat: document.getElementById("readoutBarBeat"),
+  readoutTime: document.getElementById("readoutTime"),
+  masterMeterCanvas: document.getElementById("masterMeterCanvas"),
+  btnMixA: document.getElementById("btnMixA"),
+  btnMixB: document.getElementById("btnMixB"),
+  labelMixA: document.getElementById("labelMixA"),
+  labelMixB: document.getElementById("labelMixB"),
+  btnRevealModels: document.getElementById("btnRevealModels"),
+  revealLabel: document.getElementById("revealLabel"),
+  btnOpenRate: document.getElementById("btnOpenRate"),
+  audioModeBadge: document.getElementById("audioModeBadge"),
+  activeMixSubtitle: document.getElementById("activeMixSubtitle"),
+  btnQuickPin: document.getElementById("btnQuickPin"),
+  btnQuickAudition: document.getElementById("btnQuickAudition"),
+  snapSelect: document.getElementById("snapSelect"),
+  zoomRange: document.getElementById("zoomRange"),
+  btnMasterReset: document.getElementById("btnMasterReset"),
+  mixerLanesList: document.getElementById("mixerLanesList"),
+  timelineScroll: document.getElementById("timelineScroll"),
+  timelineContent: document.getElementById("timelineContent"),
+  rulerRow: document.getElementById("rulerRow"),
+  rulerCanvas: document.getElementById("rulerCanvas"),
+  loopBracket: document.getElementById("loopBracket"),
+  loopBracketText: document.getElementById("loopBracketText"),
+  sectionLane: document.getElementById("sectionLane"),
+  timelineLanes: document.getElementById("timelineLanes"),
+  playhead: document.getElementById("playhead"),
+  renderPlayerWrap: document.getElementById("renderPlayerWrap"),
+  renderAudioPlayer: document.getElementById("renderAudioPlayer"),
+
+  // Right Panel Tabs & Inspector
+  panelTabs: document.querySelectorAll(".panel-tab"),
+  tabClip: document.getElementById("tabClip"),
+  tabPins: document.getElementById("tabPins"),
+  tabAi: document.getElementById("tabAi"),
+  pinCountBadge: document.getElementById("pinCountBadge"),
+  clipEmptyState: document.getElementById("clipEmptyState"),
+  clipEditor: document.getElementById("clipEditor"),
+  inspClipTitle: document.getElementById("inspClipTitle"),
+  inspClipMeta: document.getElementById("inspClipMeta"),
+  btnDuplicateClip: document.getElementById("btnDuplicateClip"),
+  btnDeleteClip: document.getElementById("btnDeleteClip"),
+  inspStartBar: document.getElementById("inspStartBar"),
+  inspDurationBars: document.getElementById("inspDurationBars"),
+  inspGainDb: document.getElementById("inspGainDb"),
+  inspGainVal: document.getElementById("inspGainVal"),
+  inspLoop: document.getElementById("inspLoop"),
+  inspFadeIn: document.getElementById("inspFadeIn"),
+  inspFadeOut: document.getElementById("inspFadeOut"),
+  inspHighpass: document.getElementById("inspHighpass"),
+  inspHpfVal: document.getElementById("inspHpfVal"),
+  inspVisualPriority: document.getElementById("inspVisualPriority"),
+  inspVisPriVal: document.getElementById("inspVisPriVal"),
+  inspVisualMode: document.getElementById("inspVisualMode"),
+  inspRationale: document.getElementById("inspRationale"),
+
+  // Pins Tab
+  pinLoopBarsBadge: document.getElementById("pinLoopBarsBadge"),
+  pinLabelInput: document.getElementById("pinLabelInput"),
+  pinStemCheckboxes: document.getElementById("pinStemCheckboxes"),
+  pinNotesInput: document.getElementById("pinNotesInput"),
+  btnSavePin: document.getElementById("btnSavePin"),
+  pinsList: document.getElementById("pinsList"),
+
+  // AI Tab
+  auditionLoopBadge: document.getElementById("auditionLoopBadge"),
+  auditionTargetModel: document.getElementById("auditionTargetModel"),
+  auditionNoteInput: document.getElementById("auditionNoteInput"),
+  btnSendAudition: document.getElementById("btnSendAudition"),
+  auditionResultBox: document.getElementById("auditionResultBox"),
+  aiProviderBadge: document.getElementById("aiProviderBadge"),
+  aiModelName: document.getElementById("aiModelName"),
+  aiGeneratorNotes: document.getElementById("aiGeneratorNotes"),
+  trackAlignmentList: document.getElementById("trackAlignmentList"),
+  sectionNotesList: document.getElementById("sectionNotesList"),
+
+  // Footer
+  btnSaveArrangement: document.getElementById("btnSaveArrangement"),
+  btnRenderMix: document.getElementById("btnRenderMix"),
+
+  // Rate Modal
+  rateModalBackdrop: document.getElementById("rateModalBackdrop"),
+  btnCloseRateModal: document.getElementById("btnCloseRateModal"),
+  btnCancelRate: document.getElementById("btnCancelRate"),
+  btnSubmitRating: document.getElementById("btnSubmitRating"),
+  rateMixAIdentity: document.getElementById("rateMixAIdentity"),
+  rateMixBIdentity: document.getElementById("rateMixBIdentity"),
+  rateNotesInput: document.getElementById("rateNotesInput"),
+  calibrationSummary: document.getElementById("calibrationSummary"),
+  toastContainer: document.getElementById("toastContainer"),
+};
+
+// ===========================================================================
+// Toasts & UI Utilities
+// ===========================================================================
+
+function showToast(message, kind = "info") {
+  const el = document.createElement("div");
+  el.className = `toast ${kind}`;
+  el.textContent = message;
+  dom.toastContainer.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = "0";
+    el.style.transition = "opacity 0.25s ease";
+    setTimeout(() => el.remove(), 260);
+  }, 3200);
+}
+
+function switchTab(tabName) {
+  const lower = norm(tabName);
+  dom.panelTabs.forEach((btn) => btn.classList.toggle("active", norm(btn.dataset.tab) === lower));
+  dom.tabClip.classList.toggle("active", lower === "clip");
+  dom.tabPins.classList.toggle("active", lower === "pins");
+  dom.tabAi.classList.toggle("active", lower === "ai");
+}
+
+// ===========================================================================
+// Project & Arrangement Loading
+// ===========================================================================
+
+async function initProjects() {
+  let apiProjects = [];
+  try {
+    const res = await fetch("/api/projects");
+    if (res.ok) {
+      const json = await res.json();
+      apiProjects = Array.isArray(json.projects) ? json.projects : [];
+    }
+  } catch {
+    // Offline/static fallback still runs Demo cleanly
+  }
+
+  state.projects = apiProjects;
+  dom.projectSelect.innerHTML = "";
+
+  const demoOpt = document.createElement("option");
+  demoOpt.value = DEMO_SLUG;
+  demoOpt.textContent = "Interactive Demo: Teen Titans × Rebel Yell (Synth Preview)";
+  dom.projectSelect.appendChild(demoOpt);
+
+  for (const proj of apiProjects) {
+    const opt = document.createElement("option");
+    opt.value = proj.slug;
+    const arrCount = proj.arrangements?.length || 0;
+    const stemCount = proj.stem_count || 0;
+    opt.textContent = `${proj.name} (${arrCount} mix${arrCount === 1 ? "" : "es"}, ${stemCount} stems)`;
+    dom.projectSelect.appendChild(opt);
+  }
+
+  // Auto-select first real project if it has arrangements, otherwise Demo
+  const firstReady = apiProjects.find((p) => (p.arrangements?.length || 0) > 0);
+  const initialSlug = firstReady ? firstReady.slug : DEMO_SLUG;
+  dom.projectSelect.value = initialSlug;
+  await loadProject(initialSlug);
+}
+
+async function loadProject(slug) {
+  engine.stop();
+  state.currentSlug = slug;
+  state.selectedClipId = null;
+  state.revealed = false;
+  state.blindMode = true;
+  state.arrangementsCache = {};
+  state.activeSlot = "mix_a";
+  dom.renderPlayerWrap.classList.add("hidden");
+
+  if (norm(slug) === norm(DEMO_SLUG)) {
+    const demo = createDemoProject();
+    state.projectData = demo;
+    state.arrangementsCache = {
+      mix_a: deepClone(demo.arrangementsMap.mix_a),
+      mix_b: deepClone(demo.arrangementsMap.mix_b),
+    };
+    state.pins = deepClone(demo.pinned_moments);
+    engine.stemBuffers.clear();
+    updateAudioModeBadge();
+    await selectSlot("mix_a", { silent: true });
+    showToast("Loaded Interactive Demo: Teen Titans × Rebel Yell — press Space to play!", "info");
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/projects/${encodeURIComponent(slug)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    state.projectData = data;
+    state.pins = Array.isArray(data.pinned_moments) ? data.pinned_moments : [];
+
+    // Load real stems if present
+    const loadedStems = await engine.loadRealStems(data.stems);
+    updateAudioModeBadge(loadedStems);
+
+    // Preload Mix A and Mix B if available
+    const slots = data.blind_ab || [];
+    if (slots.length > 0) {
+      for (const slot of slots.slice(0, 2)) {
+        const arrRes = await fetch(`/api/projects/${encodeURIComponent(slug)}/arrangements/${encodeURIComponent(slot.arrangement_id)}`);
+        if (arrRes.ok) {
+          const arrJson = await arrRes.json();
+          state.arrangementsCache[norm(slot.blind_id)] = arrJson.arrangement;
+        }
+      }
+      await selectSlot(norm(slots[0].blind_id), { silent: true });
+    } else {
+      // Create an empty editable template from analysis.json if no arrangements exist yet
+      state.arrangementsCache.mix_a = buildEmptyArrangementFromProject(data);
+      await selectSlot("mix_a", { silent: true });
+      showToast("No arrangements found yet — opened blank editable timeline.", "warn");
+    }
+
+    if (data.renders && data.renders.length > 0) {
+      dom.renderAudioPlayer.src = data.renders[data.renders.length - 1].url;
+      dom.renderPlayerWrap.classList.remove("hidden");
+    }
+  } catch (err) {
+    showToast(`Failed to load project: ${err.message}`, "error");
+  }
+}
+
+function buildEmptyArrangementFromProject(projectData) {
+  const analysisTracks = projectData.analysis?.tracks || [];
+  const tracks = analysisTracks.length
+    ? analysisTracks.map((t, idx) => ({
+        track_id: t.track_id || `track_${idx === 0 ? "a" : "b"}`,
+        title: t.title || `Track ${idx + 1}`,
+        artist: t.artist || "Unknown",
+        source_bpm: t.bpm || t.source_bpm || 128,
+        source_key: t.key || t.source_key || "C minor",
+        source_camelot: t.camelot || t.source_camelot || "5A",
+        pitch_shift_semitones: 0,
+      }))
+    : [
+        { track_id: "track_a", title: "Track A", artist: "Artist A", source_bpm: 128, source_key: "A minor", source_camelot: "8A", pitch_shift_semitones: 0 },
+        { track_id: "track_b", title: "Track B", artist: "Artist B", source_bpm: 128, source_key: "A minor", source_camelot: "8A", pitch_shift_semitones: 0 },
+      ];
+  return {
+    schema_version: "0.1.0",
+    project_name: projectData.name || projectData.slug,
+    iteration: 1,
+    generator: { provider: "human", model: "studio-editor", notes: "New workspace arrangement." },
+    master: { bpm: tracks[0].source_bpm || 128, key: tracks[0].source_key || "A minor", camelot: tracks[0].source_camelot || "8A", time_signature: "4/4", total_bars: 32 },
+    tracks,
+    sections: [
+      { name: "Intro", start_bar: 0, end_bar: 8, energy: 0.4, blend_note: "" },
+      { name: "Main Blend", start_bar: 8, end_bar: 24, energy: 0.85, blend_note: "" },
+      { name: "Outro", start_bar: 24, end_bar: 32, energy: 0.4, blend_note: "" },
+    ],
+    clips: [],
+  };
+}
+
+function updateAudioModeBadge(loadedCount = 0) {
+  if (engine.hasRealStems()) {
+    dom.audioModeBadge.textContent = `LIVE STEM DECK (${loadedCount || engine.stemBuffers.size} STEMS)`;
+    dom.audioModeBadge.className = "engine-badge stems";
+  } else {
+    dom.audioModeBadge.textContent = "WEB AUDIO SYNTH PREVIEW";
+    dom.audioModeBadge.className = "engine-badge synth";
+  }
+}
+
+async function selectSlot(slotId, { silent = false } = {}) {
+  const slot = norm(slotId);
+  const candidate = state.arrangementsCache[slot];
+  if (!candidate) {
+    if (!silent) showToast(`No arrangement loaded in ${slot.toUpperCase()}`, "warn");
+    return;
+  }
+
+  state.activeSlot = slot;
+  state.arrangement = candidate;
+  state.selectedClipId = null;
+
+  ensureMixerLanesForArrangement(candidate);
+  engine.syncMixerNodes();
+  engine.onArrangementSwapped();
+
+  // Clamp loop region inside total_bars
+  const totalBars = Number(candidate.master?.total_bars || 40);
+  if (state.loopEndBar > totalBars) {
+    state.loopStartBar = Math.min(8, Math.max(0, totalBars - 8));
+    state.loopEndBar = Math.min(totalBars, state.loopStartBar + 8);
+  }
+
+  renderAll();
+  if (!silent) {
+    const label = getSlotDisplayLabel(slot);
+    showToast(`Switched live to ${label}`);
+  }
+}
+
+function getSlotMeta(slotId) {
+  const slots = state.projectData?.blind_ab || [];
+  return slots.find((s) => norm(s.blind_id) === norm(slotId)) || null;
+}
+
+function getSlotDisplayLabel(slotId) {
+  const meta = getSlotMeta(slotId);
+  const base = norm(slotId) === "mix_b" ? "Mix B" : "Mix A";
+  if (!state.revealed || !meta) return base;
+  return `${base} · ${meta.provider.toUpperCase()}`;
+}
+
+function ensureMixerLanesForArrangement(arr) {
+  const tracks = arr.tracks || [];
+  for (const track of tracks) {
+    const stems = getStemsForTrack(arr, track.track_id);
+    for (const stem of stems) {
+      const key = laneKey(track.track_id, stem);
+      if (!state.mixer[key]) {
+        state.mixer[key] = { mute: false, solo: false, hpf: false, volume: 0.9 };
+      }
+    }
+  }
+}
+
+function getStemsForTrack(arr, trackId) {
+  const tid = norm(trackId);
+  const seen = new Set(DEFAULT_STEMS);
+  for (const clip of arr.clips || []) {
+    if (norm(clip.track_id) === tid && clip.stem) {
+      seen.add(norm(clip.stem));
+    }
+  }
+  const ordered = [...DEFAULT_STEMS];
+  for (const s of seen) {
+    if (!ordered.includes(s)) ordered.push(s);
+  }
+  return ordered;
+}
+
+// ===========================================================================
+// Rendering: Topbar, Mixer, Ruler, Loop Bracket, Sections, Stem Lanes, Inspector
+// ===========================================================================
+
+function renderAll() {
+  renderTopbar();
+  renderMixerAndTimeline();
+  renderRuler();
+  renderLoopBracket();
+  renderSections();
+  renderClipInspector();
+  renderPinsList();
+  renderAiCoProducer();
+  updatePlayheadVisual();
+}
+
+function renderTopbar() {
+  const arr = state.arrangement;
+  if (!arr) return;
+  dom.masterBpmInput.value = arr.master?.bpm ?? 128;
+  dom.masterKeyReadout.textContent = arr.master?.key || "—";
+  dom.masterCamelotBadge.textContent = arr.master?.camelot || "—";
+
+  const hasB = Boolean(state.arrangementsCache.mix_b);
+  dom.btnMixA.classList.toggle("active", state.activeSlot === "mix_a");
+  dom.btnMixB.classList.toggle("active", state.activeSlot === "mix_b");
+  dom.btnMixB.disabled = !hasB;
+  dom.btnMixB.style.opacity = hasB ? "1" : "0.45";
+
+  dom.labelMixA.textContent = getSlotDisplayLabel("mix_a");
+  dom.labelMixB.textContent = getSlotDisplayLabel("mix_b");
+
+  dom.btnRevealModels.classList.toggle("revealed", state.revealed);
+  dom.revealLabel.textContent = state.revealed ? "Hide Models (Blind)" : "Reveal Models";
+
+  const meta = getSlotMeta(state.activeSlot);
+  if (state.revealed && meta) {
+    dom.activeMixSubtitle.textContent = `Revealed: ${meta.label} = ${meta.provider} (${meta.model})`;
+  } else {
+    dom.activeMixSubtitle.textContent = `Blind Mode Active · Auditioning ${state.activeSlot === "mix_b" ? "Mix B" : "Mix A"} (press 1 / 2 to hot-swap)`;
+  }
+
+  dom.btnLoop.classList.toggle("active", state.loopEnabled);
+  dom.loopRangeLabel.textContent = `${state.loopStartBar + 1}–${state.loopEndBar + 1}`;
+  dom.pinLoopBarsBadge.textContent = `Bars ${state.loopStartBar + 1} – ${state.loopEndBar + 1}`;
+  if (dom.auditionLoopBadge) {
+    dom.auditionLoopBadge.textContent = `Bars ${state.loopStartBar + 1} – ${state.loopEndBar + 1}`;
+  }
+}
+
+function renderMixerAndTimeline() {
+  const arr = state.arrangement;
+  if (!arr) return;
+
+  const totalBars = Number(arr.master?.total_bars || 40);
+  const timelineWidth = Math.max(800, totalBars * state.barWidthPx);
+  dom.timelineContent.style.width = `${timelineWidth}px`;
+  dom.timelineContent.style.setProperty("--bar-px", `${state.barWidthPx}px`);
+
+  dom.mixerLanesList.innerHTML = "";
+  dom.timelineLanes.innerHTML = "";
+
+  const anySolo = Object.values(state.mixer).some((m) => m.solo);
+
+  for (const track of arr.tracks || []) {
+    const tid = track.track_id;
+    const stems = getStemsForTrack(arr, tid);
+
+    // Mixer Track Group Header
+    const groupHead = document.createElement("div");
+    groupHead.className = "mixer-track-group-header";
+    groupHead.innerHTML = `
+      <span title="${track.artist} — ${track.title}">${track.title}</span>
+      <span class="track-badge">${track.source_bpm} BPM · ${track.source_camelot || track.source_key || ""}</span>
+    `;
+    dom.mixerLanesList.appendChild(groupHead);
+
+    // Timeline Track Group Spacer
+    const groupSpacer = document.createElement("div");
+    groupSpacer.className = "timeline-track-group-spacer";
+    groupSpacer.textContent = `${track.artist} — ${track.title} (${track.pitch_shift_semitones >= 0 ? "+" : ""}${track.pitch_shift_semitones || 0} st)`;
+    dom.timelineLanes.appendChild(groupSpacer);
+
+    for (const stem of stems) {
+      const key = laneKey(tid, stem);
+      const style = getStemStyle(stem);
+      const mCfg = state.mixer[key] || { mute: false, solo: false, hpf: false, volume: 0.9 };
+      const isEffectivelyMuted = mCfg.mute || (anySolo && !mCfg.solo);
+
+      // Left Mixer Channel Strip
+      const mRow = document.createElement("div");
+      mRow.className = `mixer-lane-row${isEffectivelyMuted ? " is-muted" : ""}`;
+      mRow.dataset.laneKey = key;
+      mRow.innerHTML = `
+        <div class="lane-accent-bar" style="background:${style.color}"></div>
+        <div class="lane-info">
+          <span class="lane-stem-name" style="color:${style.color}">${style.label}</span>
+          <span class="lane-activity">${mCfg.hpf ? "HPF 140Hz" : "Full Band"}</span>
+        </div>
+        <div class="lane-buttons">
+          <button class="ms-btn mute${mCfg.mute ? " active" : ""}" data-action="mute" title="Mute ${style.label}">M</button>
+          <button class="ms-btn solo${mCfg.solo ? " active" : ""}" data-action="solo" title="Solo ${style.label}">S</button>
+          <button class="ms-btn hpf${mCfg.hpf ? " active" : ""}" data-action="hpf" title="Toggle 140Hz Bass-Cut HPF">HPF</button>
+        </div>
+        <div class="lane-vol-wrap">
+          <input class="lane-vol-slider" type="range" min="0" max="1.25" step="0.01" value="${mCfg.volume}" title="Channel Gain" />
+          <span class="lane-vol-db">${gainToDb(mCfg.volume)}</span>
+        </div>
+      `;
+
+      mRow.querySelector('[data-action="mute"]').addEventListener("click", () => {
+        state.mixer[key].mute = !state.mixer[key].mute;
+        engine.syncMixerNodes();
+        renderMixerAndTimeline();
+      });
+      mRow.querySelector('[data-action="solo"]').addEventListener("click", () => {
+        state.mixer[key].solo = !state.mixer[key].solo;
+        engine.syncMixerNodes();
+        renderMixerAndTimeline();
+      });
+      mRow.querySelector('[data-action="hpf"]').addEventListener("click", () => {
+        state.mixer[key].hpf = !state.mixer[key].hpf;
+        engine.syncMixerNodes();
+        renderMixerAndTimeline();
+      });
+      const volSlider = mRow.querySelector(".lane-vol-slider");
+      const volDb = mRow.querySelector(".lane-vol-db");
+      volSlider.addEventListener("input", () => {
+        const val = parseFloat(volSlider.value);
+        state.mixer[key].volume = val;
+        volDb.textContent = gainToDb(val);
+        engine.syncMixerNodes();
+      });
+
+      dom.mixerLanesList.appendChild(mRow);
+
+      // Right Timeline Stem Lane Row
+      const tRow = document.createElement("div");
+      tRow.className = `timeline-lane-row${isEffectivelyMuted ? " is-muted" : ""}`;
+      tRow.dataset.trackId = tid;
+      tRow.dataset.stem = stem;
+
+      // Render Clips on this Lane
+      const laneClips = (arr.clips || []).filter((c) => norm(c.track_id) === norm(tid) && norm(c.stem) === norm(stem));
+      for (const clip of laneClips) {
+        tRow.appendChild(createClipElement(clip, style));
+      }
+
+      dom.timelineLanes.appendChild(tRow);
+    }
+  }
+
+  // Loop zone overlay shade across timeline lanes
+  const shade = document.createElement("div");
+  shade.id = "loopRegionShade";
+  shade.className = "loop-region-shade";
+  shade.style.display = state.loopEnabled ? "block" : "none";
+  shade.style.left = `${state.loopStartBar * state.barWidthPx}px`;
+  shade.style.width = `${Math.max(4, (state.loopEndBar - state.loopStartBar) * state.barWidthPx)}px`;
+  dom.timelineLanes.appendChild(shade);
+}
+
+function createClipElement(clip, style) {
+  const el = document.createElement("div");
+  const isSelected = norm(clip.clip_id) === norm(state.selectedClipId);
+  el.className = `clip-block${isSelected ? " selected" : ""}`;
+  el.dataset.clipId = clip.clip_id;
+
+  const leftPx = Number(clip.timeline_start_bar || 0) * state.barWidthPx;
+  const widthPx = Math.max(20, Number(clip.timeline_duration_bars || 1) * state.barWidthPx);
+
+  el.style.left = `${leftPx}px`;
+  el.style.width = `${widthPx}px`;
+  el.style.background = `linear-gradient(180deg, ${style.bg} 0%, rgba(10, 14, 22, 0.78) 100%)`;
+  el.style.borderColor = isSelected ? "#ffffff" : `${style.color}99`;
+
+  // Mini Waveform Canvas
+  const canvas = document.createElement("canvas");
+  canvas.className = "clip-wave-canvas";
+  canvas.width = Math.max(40, Math.round(widthPx));
+  canvas.height = 44;
+  drawClipWaveform(canvas, clip, style.color);
+  el.appendChild(canvas);
+
+  // Header & Badges
+  const hpfHz = Number(clip.filter?.highpass_hz || 0);
+  const gainDb = Number(clip.gain_db || 0);
+  const badges = [];
+  if (clip.loop) badges.push(`<span class="clip-pill loop-tag">↻ LOOP</span>`);
+  if (hpfHz > 0) badges.push(`<span class="clip-pill">HPF ${hpfHz}</span>`);
+  if (Math.abs(gainDb) >= 0.5) badges.push(`<span class="clip-pill">${gainDb > 0 ? "+" : ""}${gainDb}dB</span>`);
+
+  const head = document.createElement("div");
+  head.className = "clip-header";
+  head.innerHTML = `<span>${style.label} · ${clip.timeline_duration_bars}b</span><div class="clip-badges">${badges.join("")}</div>`;
+  el.appendChild(head);
+
+  const foot = document.createElement("div");
+  foot.className = "clip-footer";
+  foot.textContent = clip.rationale || `${clip.clip_id} · Bar ${Number(clip.timeline_start_bar) + 1}`;
+  el.appendChild(foot);
+
+  // Right-edge Resize Handle
+  const resizeHandle = document.createElement("div");
+  resizeHandle.className = "clip-resize-handle";
+  resizeHandle.title = "Drag right edge to resize / extend loop duration";
+  el.appendChild(resizeHandle);
+
+  // Pointer interactions: Select, Move Horizontal, Resize Right Edge
+  el.addEventListener("pointerdown", (ev) => {
+    ev.stopPropagation();
+    selectClip(clip.clip_id);
+
+    const isResize = ev.target.classList.contains("clip-resize-handle");
+    const startX = ev.clientX;
+    const origStart = Number(clip.timeline_start_bar || 0);
+    const origDur = Number(clip.timeline_duration_bars || 1);
+    const totalBars = Number(state.arrangement?.master?.total_bars || 40);
+
+    el.classList.add("dragging");
+    const onMove = (moveEv) => {
+      const dx = moveEv.clientX - startX;
+      const deltaBars = dx / state.barWidthPx;
+      const snap = state.snapBars;
+
+      if (isResize) {
+        const rawDur = Math.max(snap, origDur + deltaBars);
+        const snappedDur = Math.max(snap, Math.round(rawDur / snap) * snap);
+        const maxDur = Math.max(snap, totalBars - origStart);
+        clip.timeline_duration_bars = clamp(snappedDur, snap, maxDur);
+        if (clip.timeline_duration_bars > origDur + 0.01) {
+          clip.loop = true;
+        }
+        el.style.width = `${Math.max(20, clip.timeline_duration_bars * state.barWidthPx)}px`;
+        head.querySelector("span").textContent = `${style.label} · ${clip.timeline_duration_bars}b`;
+      } else {
+        const rawStart = origStart + deltaBars;
+        const snappedStart = Math.max(0, Math.round(rawStart / snap) * snap);
+        clip.timeline_start_bar = clamp(snappedStart, 0, Math.max(0, totalBars - origDur));
+        el.style.left = `${clip.timeline_start_bar * state.barWidthPx}px`;
+      }
+      state.dirty = true;
+      renderClipInspector();
+    };
+
+    const onUp = () => {
+      el.classList.remove("dragging");
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      engine.onArrangementSwapped();
+      renderMixerAndTimeline();
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  });
+
+  return el;
+}
+
+function drawClipWaveform(canvas, clip, color) {
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // If real decoded AudioBuffer exists, draw actual peak envelope
+  const buf = engine.stemBuffers.get(laneKey(clip.track_id, clip.stem));
+  ctx.fillStyle = `${color}55`;
+
+  const barsCount = Math.max(12, Math.floor(w / 3));
+  const midY = h * 0.56;
+
+  if (buf) {
+    const ch = buf.getChannelData(0);
+    const sr = buf.sampleRate;
+    const startSample = Math.floor(clamp(Number(clip.source_start_sec || 0) * sr, 0, ch.length - 1));
+    const endSample = Math.floor(clamp(Number(clip.source_end_sec || buf.duration) * sr, startSample + 1, ch.length));
+    const span = Math.max(1, endSample - startSample);
+    const step = Math.max(1, Math.floor(span / barsCount));
+
+    for (let i = 0; i < barsCount; i++) {
+      const idx = startSample + ((i * step) % span);
+      let peak = 0;
+      for (let j = 0; j < Math.min(step, 256); j += 8) {
+        const v = Math.abs(ch[Math.min(ch.length - 1, idx + j)] || 0);
+        if (v > peak) peak = v;
+      }
+      const barH = Math.max(2, peak * h * 0.72);
+      ctx.fillRect(i * 3, midY - barH / 2, 2, barH);
+    }
+    return;
+  }
+
+  // Deterministic procedural stem-textured waveform for Synth Preview
+  let seed = 0;
+  const idStr = String(clip.clip_id || "clip");
+  for (let i = 0; i < idStr.length; i++) seed = (seed * 31 + idStr.charCodeAt(i)) % 9973;
+
+  const stemLower = norm(clip.stem);
+  for (let i = 0; i < barsCount; i++) {
+    const t = i / barsCount;
+    const beatPhase = (i * 3) / Math.max(8, state.barWidthPx / 4);
+    const pseudo = Math.abs(Math.sin(seed + i * 0.65) * Math.cos(i * 0.23 + seed));
+    let amp = 0.28 + pseudo * 0.55;
+    if (stemLower === "drums") amp = (i % 4 === 0 ? 0.88 : 0.22) + pseudo * 0.2;
+    if (stemLower === "bass") amp = 0.45 + Math.abs(Math.sin(beatPhase * Math.PI)) * 0.4;
+    if (stemLower === "vocals") amp = 0.15 + Math.abs(Math.sin(t * Math.PI * 5 + seed)) * 0.72;
+    const barH = Math.max(2, amp * h * 0.68);
+    ctx.fillRect(i * 3, midY - barH / 2, 2, barH);
+  }
+}
+
+function renderRuler() {
+  const arr = state.arrangement;
+  if (!arr) return;
+  const totalBars = Number(arr.master?.total_bars || 40);
+  const width = Math.max(800, totalBars * state.barWidthPx);
+  const height = 38;
+  const dpr = window.devicePixelRatio || 1;
+
+  dom.rulerCanvas.width = Math.round(width * dpr);
+  dom.rulerCanvas.height = Math.round(height * dpr);
+  dom.rulerCanvas.style.width = `${width}px`;
+  dom.rulerCanvas.style.height = `${height}px`;
+
+  const ctx = dom.rulerCanvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+
+  ctx.font = "600 10px 'JetBrains Mono', Consolas, monospace";
+  ctx.textBaseline = "bottom";
+
+  for (let bar = 0; bar <= totalBars; bar++) {
+    const x = Math.round(bar * state.barWidthPx) + 0.5;
+    const isPhrase = bar % 4 === 0;
+
+    // Bar tick
+    ctx.strokeStyle = isPhrase ? "rgba(148, 163, 184, 0.48)" : "rgba(148, 163, 184, 0.22)";
+    ctx.beginPath();
+    ctx.moveTo(x, isPhrase ? 16 : 24);
+    ctx.lineTo(x, height);
+    ctx.stroke();
+
+    // Beat sub-ticks
+    if (state.barWidthPx >= 32 && bar < totalBars) {
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.11)";
+      for (let b = 1; b < 4; b++) {
+        const bx = Math.round(bar * state.barWidthPx + (b * state.barWidthPx) / 4) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(bx, 31);
+        ctx.lineTo(bx, height);
+        ctx.stroke();
+      }
+    }
+
+    // Bar number label (1-indexed musical bar)
+    if (bar < totalBars && (state.barWidthPx >= 28 || bar % 2 === 0)) {
+      ctx.fillStyle = isPhrase ? "#e2e8f0" : "#64748b";
+      ctx.fillText(String(bar + 1), x + 4, height - 4);
+    }
+  }
+}
+
+function renderLoopBracket() {
+  const left = state.loopStartBar * state.barWidthPx;
+  const width = Math.max(24, (state.loopEndBar - state.loopStartBar) * state.barWidthPx);
+  dom.loopBracket.style.left = `${left}px`;
+  dom.loopBracket.style.width = `${width}px`;
+  dom.loopBracket.classList.toggle("inactive", !state.loopEnabled);
+  dom.loopBracketText.textContent = `LOOP ${state.loopStartBar + 1}–${state.loopEndBar + 1}`;
+  dom.loopRangeLabel.textContent = `${state.loopStartBar + 1}–${state.loopEndBar + 1}`;
+  dom.pinLoopBarsBadge.textContent = `Bars ${state.loopStartBar + 1} – ${state.loopEndBar + 1}`;
+  if (dom.auditionLoopBadge) {
+    dom.auditionLoopBadge.textContent = `Bars ${state.loopStartBar + 1} – ${state.loopEndBar + 1}`;
+  }
+
+  const shade = document.getElementById("loopRegionShade");
+  if (shade) {
+    shade.style.display = state.loopEnabled ? "block" : "none";
+    shade.style.left = `${left}px`;
+    shade.style.width = `${width}px`;
+  }
+}
+
+function renderSections() {
+  const arr = state.arrangement;
+  dom.sectionLane.innerHTML = "";
+  if (!arr || !Array.isArray(arr.sections)) return;
+
+  for (const sec of arr.sections) {
+    const style = getSectionStyle(sec.name);
+    const el = document.createElement("div");
+    el.className = "section-block";
+    el.style.left = `${sec.start_bar * state.barWidthPx + 1}px`;
+    el.style.width = `${Math.max(24, (sec.end_bar - sec.start_bar) * state.barWidthPx - 2)}px`;
+    el.style.background = style.bg;
+    el.style.borderColor = style.border;
+    el.style.color = style.text;
+    el.title = `${sec.name} (Bars ${sec.start_bar + 1}–${sec.end_bar + 1})\n${sec.blend_note || ""}\nClick: cue playhead · Double-click: loop section`;
+
+    const energyPct = sec.energy != null ? `${Math.round(sec.energy * 100)}%` : "";
+    el.innerHTML = `<span>${sec.name}</span><span class="section-energy">${energyPct}</span>`;
+
+    el.addEventListener("click", () => {
+      engine.seek(sec.start_bar);
+      updatePlayheadVisual();
+    });
+
+    el.addEventListener("dblclick", () => {
+      state.loopStartBar = sec.start_bar;
+      state.loopEndBar = sec.end_bar;
+      state.loopEnabled = true;
+      engine.seek(sec.start_bar);
+      renderTopbar();
+      renderLoopBracket();
+      updatePlayheadVisual();
+      showToast(`Looping section "${sec.name}" (Bars ${sec.start_bar + 1}–${sec.end_bar + 1})`);
+    });
+
+    dom.sectionLane.appendChild(el);
+  }
+}
+
+// ===========================================================================
+// Clip Inspector (Two-Way Live Binding)
+// ===========================================================================
+
+function getSelectedClip() {
+  if (!state.arrangement || !state.selectedClipId) return null;
+  return (state.arrangement.clips || []).find((c) => norm(c.clip_id) === norm(state.selectedClipId)) || null;
+}
+
+function selectClip(clipId) {
+  state.selectedClipId = clipId;
+  switchTab("clip");
+  renderClipInspector();
+  document.querySelectorAll(".clip-block").forEach((el) => {
+    el.classList.toggle("selected", norm(el.dataset.clipId) === norm(clipId));
+  });
+}
+
+function renderClipInspector() {
+  const clip = getSelectedClip();
+  if (!clip) {
+    dom.clipEmptyState.classList.remove("hidden");
+    dom.clipEditor.classList.add("hidden");
+    return;
+  }
+
+  dom.clipEmptyState.classList.add("hidden");
+  dom.clipEditor.classList.remove("hidden");
+
+  const track = (state.arrangement.tracks || []).find((t) => norm(t.track_id) === norm(clip.track_id));
+  const style = getStemStyle(clip.stem);
+
+  dom.inspClipTitle.textContent = `${style.label} Clip`;
+  dom.inspClipTitle.style.color = style.color;
+  dom.inspClipMeta.textContent = `${track ? track.title : clip.track_id} · ${clip.clip_id}`;
+
+  dom.inspStartBar.value = Number(clip.timeline_start_bar || 0) + 1;
+  dom.inspDurationBars.value = Number(clip.timeline_duration_bars || 4);
+
+  const gainDb = Number(clip.gain_db || 0);
+  dom.inspGainDb.value = gainDb;
+  dom.inspGainVal.textContent = `${gainDb >= 0 ? "+" : ""}${gainDb.toFixed(1)} dB`;
+
+  dom.inspLoop.checked = Boolean(clip.loop);
+  dom.inspFadeIn.value = Number(clip.fade_in_beats || 0);
+  dom.inspFadeOut.value = Number(clip.fade_out_beats || 0);
+
+  const hpf = Number(clip.filter?.highpass_hz || 0);
+  dom.inspHighpass.value = hpf;
+  dom.inspHpfVal.textContent = hpf > 0 ? `${hpf} Hz` : "Off";
+
+  const visPri = Number(clip.visual_priority ?? 5);
+  dom.inspVisualPriority.value = visPri;
+  dom.inspVisPriVal.textContent = String(visPri);
+  dom.inspVisualMode.value = clip.visual_mode || "auto";
+  dom.inspRationale.value = clip.rationale || "";
+}
+
+function bindInspectorControls() {
+  const updateSelected = (mutator, rerenderTimeline = true) => {
+    const clip = getSelectedClip();
+    if (!clip) return;
+    mutator(clip);
+    state.dirty = true;
+    engine.onArrangementSwapped();
+    if (rerenderTimeline) renderMixerAndTimeline();
+  };
+
+  dom.inspStartBar.addEventListener("change", () => {
+    const bar1 = parseFloat(dom.inspStartBar.value);
+    if (!Number.isNaN(bar1)) {
+      updateSelected((c) => {
+        c.timeline_start_bar = Math.max(0, bar1 - 1);
+      });
+    }
+  });
+
+  dom.inspDurationBars.addEventListener("change", () => {
+    const dur = parseFloat(dom.inspDurationBars.value);
+    if (!Number.isNaN(dur) && dur > 0) {
+      updateSelected((c) => {
+        c.timeline_duration_bars = dur;
+      });
+    }
+  });
+
+  dom.inspGainDb.addEventListener("input", () => {
+    const db = parseFloat(dom.inspGainDb.value);
+    dom.inspGainVal.textContent = `${db >= 0 ? "+" : ""}${db.toFixed(1)} dB`;
+    updateSelected((c) => {
+      c.gain_db = db;
+    });
+  });
+
+  dom.inspLoop.addEventListener("change", () => {
+    updateSelected((c) => {
+      c.loop = dom.inspLoop.checked;
+    });
+  });
+
+  dom.inspFadeIn.addEventListener("change", () => {
+    updateSelected((c) => {
+      c.fade_in_beats = Math.max(0, parseFloat(dom.inspFadeIn.value) || 0);
+    }, false);
+  });
+
+  dom.inspFadeOut.addEventListener("change", () => {
+    updateSelected((c) => {
+      c.fade_out_beats = Math.max(0, parseFloat(dom.inspFadeOut.value) || 0);
+    }, false);
+  });
+
+  dom.inspHighpass.addEventListener("input", () => {
+    const hz = parseInt(dom.inspHighpass.value, 10) || 0;
+    dom.inspHpfVal.textContent = hz > 0 ? `${hz} Hz` : "Off";
+    updateSelected((c) => {
+      c.filter = c.filter || {};
+      if (hz > 0) c.filter.highpass_hz = hz;
+      else delete c.filter.highpass_hz;
+    });
+  });
+
+  document.querySelectorAll("[data-hpf]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const hz = parseInt(btn.dataset.hpf, 10) || 0;
+      dom.inspHighpass.value = hz;
+      dom.inspHpfVal.textContent = hz > 0 ? `${hz} Hz` : "Off";
+      updateSelected((c) => {
+        c.filter = c.filter || {};
+        if (hz > 0) c.filter.highpass_hz = hz;
+        else delete c.filter.highpass_hz;
+      });
+    });
+  });
+
+  dom.inspVisualPriority.addEventListener("input", () => {
+    const v = parseInt(dom.inspVisualPriority.value, 10);
+    dom.inspVisPriVal.textContent = String(v);
+    updateSelected((c) => {
+      c.visual_priority = v;
+    }, false);
+  });
+
+  dom.inspVisualMode.addEventListener("change", () => {
+    updateSelected((c) => {
+      c.visual_mode = dom.inspVisualMode.value;
+    }, false);
+  });
+
+  dom.inspRationale.addEventListener("input", () => {
+    updateSelected((c) => {
+      c.rationale = dom.inspRationale.value;
+    }, false);
+  });
+
+  dom.btnDuplicateClip.addEventListener("click", () => {
+    const clip = getSelectedClip();
+    if (!clip || !state.arrangement) return;
+    const copy = deepClone(clip);
+    copy.clip_id = `${clip.clip_id}_copy_${Math.floor(Math.random() * 900 + 100)}`;
+    const totalBars = Number(state.arrangement.master?.total_bars || 40);
+    copy.timeline_start_bar = Math.min(totalBars - copy.timeline_duration_bars, clip.timeline_start_bar + clip.timeline_duration_bars);
+    state.arrangement.clips.push(copy);
+    state.selectedClipId = copy.clip_id;
+    state.dirty = true;
+    renderMixerAndTimeline();
+    renderClipInspector();
+    showToast(`Duplicated clip to Bar ${copy.timeline_start_bar + 1}`);
+  });
+
+  dom.btnDeleteClip.addEventListener("click", () => {
+    const clip = getSelectedClip();
+    if (!clip || !state.arrangement) return;
+    state.arrangement.clips = state.arrangement.clips.filter((c) => norm(c.clip_id) !== norm(clip.clip_id));
+    state.selectedClipId = null;
+    state.dirty = true;
+    engine.onArrangementSwapped();
+    renderMixerAndTimeline();
+    renderClipInspector();
+    showToast("Removed clip from timeline");
+  });
+}
+
+// ===========================================================================
+// Pinned Moments & AI Co-Producer Panel
+// ===========================================================================
+
+function renderPinsList() {
+  dom.pinCountBadge.textContent = String(state.pins.length);
+  dom.pinsList.innerHTML = "";
+
+  if (state.pins.length === 0) {
+    dom.pinsList.innerHTML = `<div class="empty-state"><p>No pinned moments yet. Set the amber Loop Bracket and click <strong>Pin Current Loop</strong> to guide the next AI pass.</p></div>`;
+    return;
+  }
+
+  for (const pin of state.pins) {
+    const el = document.createElement("div");
+    el.className = "pin-item";
+    const startB = pin.start_bar != null ? pin.start_bar + 1 : 1;
+    const endB = pin.end_bar != null ? pin.end_bar + 1 : startB + 4;
+    const stemsHtml = (pin.stems || []).map((s) => `<span class="pin-stem-tag">${s}</span>`).join("");
+
+    el.innerHTML = `
+      <div class="pin-item-top">
+        <span class="pin-item-label">${pin.label}</span>
+        <span class="pin-item-bars">Bars ${startB}–${endB}</span>
+      </div>
+      <div class="pin-item-meta">${stemsHtml}</div>
+      ${pin.notes ? `<p class="pin-item-notes">${pin.notes}</p>` : ""}
+    `;
+
+    el.addEventListener("click", () => {
+      if (pin.start_bar != null && pin.end_bar != null && pin.end_bar > pin.start_bar) {
+        state.loopStartBar = pin.start_bar;
+        state.loopEndBar = pin.end_bar;
+        state.loopEnabled = true;
+        engine.seek(pin.start_bar);
+        renderTopbar();
+        renderLoopBracket();
+        updatePlayheadVisual();
+        showToast(`Cued pinned loop: "${pin.label}"`);
+      }
+    });
+
+    dom.pinsList.appendChild(el);
+  }
+}
+
+async function saveCurrentLoopPin() {
+  const label = dom.pinLabelInput.value.trim() || `Loop Bars ${state.loopStartBar + 1}–${state.loopEndBar + 1}`;
+  const notes = dom.pinNotesInput.value.trim();
+  const checkedStems = Array.from(dom.pinStemCheckboxes.querySelectorAll("input:checked")).map((cb) => norm(cb.value));
+
+  const bpm = Number(state.arrangement?.master?.bpm || 128);
+  const secPerBar = (60 / bpm) * 4;
+  const payload = {
+    track_id: getSelectedClip()?.track_id || "mix",
+    label,
+    stems: checkedStems.length ? checkedStems : ["vocals", "other"],
+    start_bar: state.loopStartBar,
+    end_bar: state.loopEndBar,
+    source_start_sec: Number((state.loopStartBar * secPerBar).toFixed(2)),
+    source_end_sec: Number((state.loopEndBar * secPerBar).toFixed(2)),
+    pinned_by: "user",
+    notes,
+    arrangement_name: getSlotMeta(state.activeSlot)?.arrangement_id || state.activeSlot,
+  };
+
+  if (state.projectData?.isDemo) {
+    payload.moment_id = `pin_${Date.now().toString(36)}`;
+    state.pins.unshift(payload);
+    dom.pinLabelInput.value = "";
+    dom.pinNotesInput.value = "";
+    renderPinsList();
+    showToast(`Pinned "${label}" for next AI pass (Demo session)`);
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/projects/${encodeURIComponent(state.currentSlug)}/pins`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    state.pins.unshift(data.pin);
+    dom.pinLabelInput.value = "";
+    dom.pinNotesInput.value = "";
+    renderPinsList();
+    showToast(`Pinned "${label}" to project for Gemini/ChatGPT refinement!`);
+  } catch (err) {
+    showToast(`Could not save pin: ${err.message}`, "error");
+  }
+}
+
+function renderAiCoProducer() {
+  const arr = state.arrangement;
+  if (!arr) return;
+  const gen = arr.generator || {};
+  const slotLabel = state.activeSlot === "mix_b" ? "Mix B" : "Mix A";
+
+  if (!state.revealed) {
+    dom.aiProviderBadge.textContent = "BLIND MODE";
+    dom.aiProviderBadge.className = "provider-badge blind";
+    dom.aiModelName.textContent = `${slotLabel} · Identity Masked`;
+    dom.aiGeneratorNotes.textContent = scrubModelMentions(gen.notes || "No arrangement notes provided.");
+  } else {
+    const prov = norm(gen.provider || "unknown");
+    dom.aiProviderBadge.textContent = prov.toUpperCase();
+    dom.aiProviderBadge.className = `provider-badge ${prov === "gemini" || prov === "chatgpt" ? prov : "blind"}`;
+    dom.aiModelName.textContent = `${slotLabel} · ${gen.model || "Unknown Model"} (v${arr.iteration || 1})`;
+    dom.aiGeneratorNotes.textContent = gen.notes || "No arrangement notes provided.";
+  }
+
+  // Source Track Alignment
+  dom.trackAlignmentList.innerHTML = "";
+  for (const t of arr.tracks || []) {
+    const el = document.createElement("div");
+    el.className = "track-align-item";
+    const shift = Number(t.pitch_shift_semitones || 0);
+    el.innerHTML = `
+      <div class="track-align-title">${t.artist} — ${t.title}</div>
+      <div class="track-align-meta">Source: ${t.source_bpm} BPM · ${t.source_key} (${t.source_camelot || "—"}) · Pitch: ${shift >= 0 ? "+" : ""}${shift} st</div>
+    `;
+    dom.trackAlignmentList.appendChild(el);
+  }
+
+  // Section Blend Notes
+  dom.sectionNotesList.innerHTML = "";
+  for (const sec of arr.sections || []) {
+    const el = document.createElement("div");
+    el.className = "section-note-item";
+    el.innerHTML = `
+      <div class="section-note-head">
+        <span>${sec.name}</span>
+        <span class="mono-val">Bars ${sec.start_bar + 1}–${sec.end_bar + 1}</span>
+      </div>
+      <div class="section-note-text">${state.revealed ? sec.blend_note || "—" : scrubModelMentions(sec.blend_note || "—")}</div>
+    `;
+    el.addEventListener("click", () => {
+      engine.seek(sec.start_bar);
+      updatePlayheadVisual();
+    });
+    dom.sectionNotesList.appendChild(el);
+  }
+}
+
+// ===========================================================================
+// Save Arrangement & Trigger Offline Render
+// ===========================================================================
+
+async function saveCurrentArrangement() {
+  if (!state.arrangement) return;
+  const meta = getSlotMeta(state.activeSlot);
+  const arrName = meta?.arrangement_id || state.activeSlot;
+
+  if (state.projectData?.isDemo) {
+    // Download JSON snapshot in Demo mode so user can inspect their timeline edits
+    const blob = new Blob([JSON.stringify(state.arrangement, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `teen_titans_rebel_yell_${state.activeSlot}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    state.dirty = false;
+    showToast("Saved Demo arrangement edits & exported JSON snapshot!");
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/projects/${encodeURIComponent(state.currentSlug)}/arrangements/${encodeURIComponent(arrName)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(state.arrangement),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+    state.dirty = false;
+    showToast(`Saved ${data.name} (${data.clip_count} clips) to disk!`);
+  } catch (err) {
+    showToast(`Save failed: ${err.message}`, "error");
+  }
+}
+
+async function sendLoopToAiDaw() {
+  if (!state.arrangement) return;
+  const meta = getSlotMeta(state.activeSlot);
+  const arrName = meta?.arrangement_id || state.activeSlot;
+  const note = dom.auditionNoteInput.value.trim() || `Refine blend pocket across Bars ${state.loopStartBar + 1}–${state.loopEndBar + 1}`;
+  const targetModel = norm(dom.auditionTargetModel.value || "both");
+
+  // Collect stems that are active inside the loop bracket
+  const activeStems = new Set();
+  for (const c of state.arrangement.clips || []) {
+    const cStart = Number(c.timeline_start_bar || 0);
+    const cEnd = cStart + Number(c.timeline_duration_bars || 0);
+    if (cEnd > state.loopStartBar && cStart < state.loopEndBar && c.stem) {
+      activeStems.add(norm(c.stem));
+    }
+  }
+
+  dom.btnSendAudition.disabled = true;
+  dom.btnSendAudition.textContent = "Slicing & Queuing...";
+  try {
+    const res = await fetch(`/api/projects/${encodeURIComponent(state.currentSlug)}/audition`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        start_bar: state.loopStartBar,
+        end_bar: state.loopEndBar,
+        arrangement_name: arrName,
+        note,
+        target_model: targetModel,
+        stems: Array.from(activeStems),
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+
+    dom.auditionResultBox.classList.remove("hidden");
+    const parts = [
+      `<div><strong>${data.status === "rendered_and_queued" ? "✓ Rendered & Queued" : "✓ Feedback Queued"}</strong> · Bars ${state.loopStartBar + 1}–${state.loopEndBar + 1} → <code>${data.queue_path}</code></div>`,
+      `<div>${data.message}</div>`,
+    ];
+    if (data.spectrogram_url) {
+      parts.push(`<img src="${data.spectrogram_url}?t=${Date.now()}" alt="Audition waveform & spectrogram" />`);
+    }
+    if (data.audio_url) {
+      parts.push(`<audio controls src="${data.audio_url}?t=${Date.now()}"></audio>`);
+    }
+    dom.auditionResultBox.innerHTML = parts.join("");
+    dom.auditionNoteInput.value = "";
+    showToast(data.status === "rendered_and_queued" ? "Audition slice rendered & queued for AI DAW!" : "Loop feedback queued for AI DAW pass!");
+  } catch (err) {
+    showToast(`Audition request failed: ${err.message}`, "error");
+  } finally {
+    dom.btnSendAudition.disabled = false;
+    dom.btnSendAudition.textContent = "⚡ Render Audition Slice & Queue";
+  }
+}
+
+async function triggerOfflineRender() {
+  if (!state.arrangement) return;
+  if (state.projectData?.isDemo) {
+    showToast("Demo mode uses live Web Audio Synth Preview. Load a real project with separated stems to render an offline WAV/MP3.", "warn");
+    return;
+  }
+
+  const meta = getSlotMeta(state.activeSlot);
+  const arrName = meta?.arrangement_id || state.activeSlot;
+
+  // Save edits first if dirty
+  if (state.dirty) {
+    await saveCurrentArrangement();
+  }
+
+  dom.btnRenderMix.disabled = true;
+  dom.btnRenderMix.textContent = "Rendering...";
+  try {
+    const res = await fetch(`/api/projects/${encodeURIComponent(state.currentSlug)}/render/${encodeURIComponent(arrName)}`, {
+      method: "POST",
+    });
+    const data = await res.json();
+    if (res.ok && data.audio_url) {
+      dom.renderAudioPlayer.src = `${data.audio_url}?t=${Date.now()}`;
+      dom.renderPlayerWrap.classList.remove("hidden");
+      showToast(`Offline render complete: ${data.filename || arrName}`);
+    } else {
+      showToast(data.message || data.detail || `Render returned status ${res.status}`, "warn");
+    }
+  } catch (err) {
+    showToast(`Render error: ${err.message}`, "error");
+  } finally {
+    dom.btnRenderMix.disabled = false;
+    dom.btnRenderMix.textContent = "Render Offline Mix";
+  }
+}
+
+// ===========================================================================
+// Blind A/B Rating & Calibration Modal
+// ===========================================================================
+
+function bindRateModal() {
+  const sliderPairs = [
+    ["scoreASmooth", "valASmooth"],
+    ["scoreAHook", "valAHook"],
+    ["scoreAEnergy", "valAEnergy"],
+    ["scoreAOverall", "valAOverall"],
+    ["scoreBSmooth", "valBSmooth"],
+    ["scoreBHook", "valBHook"],
+    ["scoreBEnergy", "valBEnergy"],
+    ["scoreBOverall", "valBOverall"],
+  ];
+
+  for (const [inputId, labelId] of sliderPairs) {
+    const inp = document.getElementById(inputId);
+    const lbl = document.getElementById(labelId);
+    inp.addEventListener("input", () => {
+      lbl.textContent = inp.value;
+    });
+  }
+
+  const openModal = async () => {
+    const metaA = getSlotMeta("mix_a");
+    const metaB = getSlotMeta("mix_b");
+    dom.rateMixAIdentity.textContent = state.revealed && metaA ? `${metaA.provider} · ${metaA.model}` : "Hidden (Blind)";
+    dom.rateMixBIdentity.textContent = state.revealed && metaB ? `${metaB.provider} · ${metaB.model}` : "Hidden (Blind)";
+    dom.rateModalBackdrop.classList.remove("hidden");
+    await refreshCalibrationSummary();
+  };
+
+  const closeModal = () => dom.rateModalBackdrop.classList.add("hidden");
+
+  dom.btnOpenRate.addEventListener("click", openModal);
+  dom.btnCloseRateModal.addEventListener("click", closeModal);
+  dom.btnCancelRate.addEventListener("click", closeModal);
+  dom.rateModalBackdrop.addEventListener("click", (e) => {
+    if (e.target === dom.rateModalBackdrop) closeModal();
+  });
+
+  dom.btnSubmitRating.addEventListener("click", async () => {
+    const metaA = getSlotMeta("mix_a") || { arrangement_id: "mix_a", provider: "unknown", model: "unknown" };
+    const metaB = getSlotMeta("mix_b") || { arrangement_id: "mix_b", provider: "unknown", model: "unknown" };
+    const winner = document.querySelector('input[name="rateWinner"]:checked')?.value || "tie";
+
+    const payload = {
+      project_slug: state.currentSlug,
+      mix_a_id: metaA.arrangement_id,
+      mix_b_id: metaB.arrangement_id,
+      mix_a_provider: metaA.provider,
+      mix_b_provider: metaB.provider,
+      mix_a_model: metaA.model,
+      mix_b_model: metaB.model,
+      revealed_before_rating: state.revealed,
+      scores_a: {
+        smoothness: parseFloat(document.getElementById("scoreASmooth").value),
+        hook_creativity: parseFloat(document.getElementById("scoreAHook").value),
+        energy_flow: parseFloat(document.getElementById("scoreAEnergy").value),
+        overall: parseFloat(document.getElementById("scoreAOverall").value),
+      },
+      scores_b: {
+        smoothness: parseFloat(document.getElementById("scoreBSmooth").value),
+        hook_creativity: parseFloat(document.getElementById("scoreBHook").value),
+        energy_flow: parseFloat(document.getElementById("scoreBEnergy").value),
+        overall: parseFloat(document.getElementById("scoreBOverall").value),
+      },
+      winner,
+      notes: dom.rateNotesInput.value.trim(),
+    };
+
+    try {
+      const res = await fetch("/api/benchmarks/rate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      // Reveal models right after submitting blind rating!
+      state.revealed = true;
+      renderTopbar();
+      renderAiCoProducer();
+      dom.rateMixAIdentity.textContent = `${metaA.provider} · ${metaA.model}`;
+      dom.rateMixBIdentity.textContent = `${metaB.provider} · ${metaB.model}`;
+      dom.rateNotesInput.value = "";
+      await refreshCalibrationSummary();
+
+      const winModel = data.rating?.winner_model || winner;
+      showToast(`Rating saved to benchmarks/ratings.jsonl! Winner: ${winModel}`);
+    } catch (err) {
+      showToast(`Failed to record rating: ${err.message}`, "error");
+    }
+  });
+}
+
+async function refreshCalibrationSummary() {
+  try {
+    const res = await fetch("/api/benchmarks/ratings");
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    const wins = Object.entries(data.wins_by_provider || {})
+      .map(([k, v]) => `${k.toUpperCase()}: ${v}`)
+      .join("  |  ");
+    dom.calibrationSummary.textContent = `Logged Blind Ratings: ${data.total}  ${wins ? `—  Scoreboard: ${wins}` : "(Submit your first rating!)"}`;
+  } catch {
+    dom.calibrationSummary.textContent = "Calibration log ready (benchmarks/ratings.jsonl).";
+  }
+}
+
+// ===========================================================================
+// Ruler Scrubbing & Draggable Loop Bracket Interactions
+// ===========================================================================
+
+function bindTimelineInteractions() {
+  // Synchronize vertical scroll between timeline lanes and left mixer column
+  dom.timelineScroll.addEventListener("scroll", () => {
+    dom.mixerLanesList.scrollTop = dom.timelineScroll.scrollTop;
+  });
+
+  // Click / Drag on Ruler to scrub playhead
+  dom.rulerRow.addEventListener("pointerdown", (ev) => {
+    if (ev.target.closest("#loopBracket")) return;
+    const scrubTo = (clientX) => {
+      const rect = dom.rulerRow.getBoundingClientRect();
+      const x = Math.max(0, clientX - rect.left);
+      const bar = x / state.barWidthPx;
+      engine.seek(bar);
+      updatePlayheadVisual();
+    };
+    scrubTo(ev.clientX);
+    const onMove = (m) => scrubTo(m.clientX);
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  });
+
+  // Draggable Loop Bracket (left handle, right handle, or body slide)
+  dom.loopBracket.addEventListener("pointerdown", (ev) => {
+    ev.stopPropagation();
+    const handle = ev.target.dataset.handle || "move";
+    const startX = ev.clientX;
+    const origStart = state.loopStartBar;
+    const origEnd = state.loopEndBar;
+    const span = origEnd - origStart;
+    const totalBars = Number(state.arrangement?.master?.total_bars || 40);
+
+    const onMove = (moveEv) => {
+      const deltaBars = Math.round((moveEv.clientX - startX) / state.barWidthPx);
+      if (handle === "left") {
+        state.loopStartBar = clamp(origStart + deltaBars, 0, origEnd - 1);
+      } else if (handle === "right") {
+        state.loopEndBar = clamp(origEnd + deltaBars, origStart + 1, totalBars);
+      } else {
+        const nextStart = clamp(origStart + deltaBars, 0, totalBars - span);
+        state.loopStartBar = nextStart;
+        state.loopEndBar = nextStart + span;
+      }
+      state.loopEnabled = true;
+      dom.btnLoop.classList.add("active");
+      renderLoopBracket();
+    };
+
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  });
+}
+
+// ===========================================================================
+// Playhead & Master VU Meter 60fps Loop
+// ===========================================================================
+
+function updatePlayheadVisual() {
+  const bar = engine.playheadBar;
+  const bpm = Number(state.arrangement?.master?.bpm || 128);
+  const sec = bar * ((60 / bpm) * 4);
+
+  dom.playhead.style.transform = `translateX(${bar * state.barWidthPx}px)`;
+  dom.readoutBarBeat.textContent = formatBarBeat(bar);
+  dom.readoutTime.textContent = formatTime(sec);
+}
+
+function drawMasterMeter() {
+  const canvas = dom.masterMeterCanvas;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const level = engine.getMeterLevel();
+  const segments = 12;
+  const segW = Math.floor((w - 6) / segments) - 1;
+  const activeCount = Math.round(level * segments);
+
+  for (let i = 0; i < segments; i++) {
+    const x = 3 + i * (segW + 1);
+    const on = i < activeCount;
+    let color = "#10b981";
+    if (i >= 9) color = "#f43f8e";
+    else if (i >= 7) color = "#f59e0b";
+    ctx.fillStyle = on ? color : "#162030";
+    ctx.fillRect(x, 4, segW, 7);
+    ctx.fillRect(x, 13, segW, 7);
+  }
+}
+
+function startAnimationLoop() {
+  const frame = () => {
+    if (engine.isPlaying) {
+      updatePlayheadVisual();
+    }
+    drawMasterMeter();
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+function updatePlayButtonState() {
+  const playing = engine.isPlaying;
+  dom.btnPlay.classList.toggle("playing", playing);
+  dom.audioStatusLed.classList.toggle("playing", playing);
+  dom.iconPlay.classList.toggle("hidden", playing);
+  dom.iconPause.classList.toggle("hidden", !playing);
+}
+
+// ===========================================================================
+// Global Event Wiring & Keyboard Shortcuts
+// ===========================================================================
+
+function bindGlobalControls() {
+  dom.projectSelect.addEventListener("change", () => loadProject(dom.projectSelect.value));
+
+  dom.btnPlay.addEventListener("click", () => {
+    if (engine.isPlaying) engine.pause();
+    else engine.start();
+    updatePlayButtonState();
+  });
+
+  dom.btnStop.addEventListener("click", () => {
+    engine.stop();
+    updatePlayButtonState();
+    updatePlayheadVisual();
+  });
+
+  dom.btnLoop.addEventListener("click", () => {
+    state.loopEnabled = !state.loopEnabled;
+    renderTopbar();
+    renderLoopBracket();
+  });
+
+  dom.masterBpmInput.addEventListener("change", () => {
+    const val = clamp(parseFloat(dom.masterBpmInput.value) || 128, 60, 220);
+    dom.masterBpmInput.value = val;
+    if (state.arrangement?.master) {
+      state.arrangement.master.bpm = val;
+      state.dirty = true;
+    }
+  });
+
+  dom.btnMixA.addEventListener("click", () => selectSlot("mix_a"));
+  dom.btnMixB.addEventListener("click", () => selectSlot("mix_b"));
+
+  dom.btnRevealModels.addEventListener("click", () => {
+    state.revealed = !state.revealed;
+    renderTopbar();
+    renderAiCoProducer();
+    showToast(state.revealed ? "Model identities revealed!" : "Returned to Blind Mode");
+  });
+
+  dom.snapSelect.addEventListener("change", () => {
+    state.snapBars = parseFloat(dom.snapSelect.value) || 1;
+  });
+
+  dom.zoomRange.addEventListener("input", () => {
+    state.barWidthPx = parseInt(dom.zoomRange.value, 10) || 40;
+    renderMixerAndTimeline();
+    renderRuler();
+    renderLoopBracket();
+    renderSections();
+    updatePlayheadVisual();
+  });
+
+  dom.btnMasterReset.addEventListener("click", () => {
+    for (const cfg of Object.values(state.mixer)) {
+      cfg.mute = false;
+      cfg.solo = false;
+    }
+    engine.syncMixerNodes();
+    renderMixerAndTimeline();
+    showToast("Cleared all Mute & Solo states");
+  });
+
+  dom.btnQuickPin.addEventListener("click", () => {
+    switchTab("pins");
+    dom.pinLabelInput.focus();
+  });
+
+  dom.btnQuickAudition.addEventListener("click", () => {
+    switchTab("ai");
+    dom.auditionNoteInput.focus();
+  });
+
+  dom.btnSendAudition.addEventListener("click", sendLoopToAiDaw);
+  dom.btnSavePin.addEventListener("click", saveCurrentLoopPin);
+  dom.btnSaveArrangement.addEventListener("click", saveCurrentArrangement);
+  dom.btnRenderMix.addEventListener("click", triggerOfflineRender);
+
+  dom.panelTabs.forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  // Keyboard shortcuts (ignored when typing in inputs/textareas)
+  window.addEventListener("keydown", (ev) => {
+    const tag = norm(ev.target?.tagName);
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+
+    if (ev.code === "Space") {
+      ev.preventDefault();
+      if (engine.isPlaying) engine.pause();
+      else engine.start();
+      updatePlayButtonState();
+    } else if (ev.key === "1") {
+      selectSlot("mix_a");
+    } else if (ev.key === "2") {
+      selectSlot("mix_b");
+    } else if (norm(ev.key) === "l") {
+      state.loopEnabled = !state.loopEnabled;
+      renderTopbar();
+      renderLoopBracket();
+    } else if (ev.key === "Enter") {
+      engine.stop();
+      updatePlayButtonState();
+      updatePlayheadVisual();
+    }
+  });
+}
+
+// ===========================================================================
+// Bootstrap
+// ===========================================================================
+
+async function boot() {
+  bindGlobalControls();
+  bindTimelineInteractions();
+  bindInspectorControls();
+  bindRateModal();
+  startAnimationLoop();
+  await initProjects();
+}
+
+boot();

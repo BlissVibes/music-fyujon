@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://music-fyujon.local/schemas/arrangement.schema.json",
   "title": "Music Fyujon Arrangement",
-  "description": "Shared timeline schema produced by Gemini or ChatGPT and consumed by the live mixer, audio renderer, and synced music video assembler.",
+  "description": "Shared timeline schema (v0.2.0, backward-readable with v0.1.0) produced by Gemini or ChatGPT and consumed by the live mixer, deterministic audio renderer, epistemic calibration store, and frame-locked music video compiler.",
   "type": "object",
   "required": [
     "schema_version",
@@ -15,10 +15,18 @@
   "properties": {
     "schema_version": {
       "type": "string",
-      "const": "0.1.0"
+      "enum": ["0.2.0", "0.1.0"],
+      "default": "0.2.0",
+      "description": "Arrangement schema version. New arrangements should emit '0.2.0'; '0.1.0' remains accepted for backward readability."
     },
     "project_name": {
       "type": "string"
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["mashup", "dj_set", "hybrid"],
+      "default": "mashup",
+      "description": "Arrangement paradigm: dense stem-layered 'mashup', sequential multi-track 'dj_set' with phrase/tempo transitions, or 'hybrid' combining both."
     },
     "iteration": {
       "type": "integer",
@@ -49,7 +57,36 @@
         "bpm": {
           "type": "number",
           "minimum": 40,
-          "maximum": 240
+          "maximum": 240,
+          "description": "Baseline master tempo in BPM (used across the whole timeline when tempo_automation is omitted, or prior to the first tempo_automation keyframe)."
+        },
+        "tempo_automation": {
+          "type": "array",
+          "description": "Optional bar-indexed tempo keyframes for DJ-set tempo ramps and BPM jumps (e.g., 105 -> 144 BPM). Keyframes should be ordered by ascending bar.",
+          "items": {
+            "type": "object",
+            "required": ["bar", "bpm", "curve"],
+            "properties": {
+              "bar": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Timeline bar where this tempo keyframe lands."
+              },
+              "bpm": {
+                "type": "number",
+                "minimum": 40,
+                "maximum": 240,
+                "description": "Target tempo in BPM at this bar."
+              },
+              "curve": {
+                "type": "string",
+                "enum": ["step", "linear"],
+                "default": "linear",
+                "description": "'step' jumps instantaneously to bpm at this bar; 'linear' ramps smoothly from the preceding keyframe (or master.bpm at bar 0) to this bar."
+              }
+            },
+            "additionalProperties": false
+          }
         },
         "key": {
           "type": "string",
@@ -69,9 +106,103 @@
         }
       }
     },
+    "compatibility_scores": {
+      "type": "object",
+      "description": "Optional epistemic / AutoMashUpper compatibility and quality scores (0.0 to 1.0) computed pre-render and calibrated via user A/B ratings.",
+      "properties": {
+        "harmonic": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Camelot wheel / chroma harmonic compatibility score after target pitch shifts."
+        },
+        "rhythmic": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Tempo proximity, downbeat alignment, and rhythmic onset groove compatibility score."
+        },
+        "spectral_balance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Frequency separation and clash-avoidance score (higher when sub-bass mud and vocal/mid masking are avoided)."
+        },
+        "overall": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Weighted composite mashability score calibrated by the user's TasteStore."
+        },
+        "camelot_distance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6,
+          "description": "Shortest step distance on the Camelot wheel between active tracks after pitch shifting."
+        },
+        "predicted_user_rating": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Pre-audition epistemic prediction resolved against actual user A/B ratings via Brier scoring."
+        },
+        "sub_bass_clash_guard_applied": {
+          "type": "boolean",
+          "default": false,
+          "description": "Indicates whether automatic sub-bass high-pass clash prevention was applied to overlapping low-end stems."
+        }
+      },
+      "additionalProperties": false
+    },
+    "video_plan": {
+      "type": "object",
+      "description": "Optional top-level settings for the frame-locked, beat-synced music video compiler.",
+      "properties": {
+        "fps": {
+          "type": "number",
+          "enum": [24, 25, 29.97, 30, 50, 59.94, 60],
+          "default": 30,
+          "description": "Target output frame rate used for exact integer frame quantization."
+        },
+        "resolution": {
+          "type": "string",
+          "pattern": "^[0-9]+x[0-9]+$",
+          "default": "1920x1080",
+          "description": "Output video dimensions as WIDTHxHEIGHT (e.g., '1920x1080', '1080x1920', '3840x2160')."
+        },
+        "cut_density_mode": {
+          "type": "string",
+          "enum": ["energy_wave", "phrase_locked", "beat_locked", "minimal", "rapid"],
+          "default": "energy_wave",
+          "description": "Pacing strategy: 'energy_wave' holds shots longer during verses/breakdowns and accelerates beat-cuts on drops/impacts."
+        },
+        "split_screen_on_dual_vocals": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically compose a split-screen layout when vocal clips from 2+ tracks overlap simultaneously."
+        },
+        "frame_locked": {
+          "type": "boolean",
+          "default": true,
+          "description": "Quantize all timeline cut boundaries to exact integer output frames and clamp against native shot cuts to eliminate drift and 1-frame flashes."
+        },
+        "lip_sync_vocal_priority": {
+          "type": "boolean",
+          "default": true,
+          "description": "Lock active lead-vocal video footage to exact vocal clip timestamps with matching speed-ramping for lip-synced playback."
+        },
+        "encoder": {
+          "type": "string",
+          "enum": ["auto", "h264_nvenc", "hevc_nvenc", "libx264"],
+          "default": "auto",
+          "description": "FFmpeg output encoder preference ('auto' selects NVIDIA NVENC when available)."
+        }
+      },
+      "additionalProperties": false
+    },
     "tracks": {
       "type": "array",
-      "description": "Source songs participating in the mashup and their global tempo/pitch alignment.",
+      "description": "Source songs participating in the mashup or DJ set and their global tempo/pitch alignment.",
       "items": {
         "type": "object",
         "required": ["track_id", "title", "artist", "source_bpm", "source_key"],
@@ -131,7 +262,7 @@
     },
     "sections": {
       "type": "array",
-      "description": "Named sections on the master remix timeline for easy navigation and live cueing.",
+      "description": "Named sections on the master remix timeline for easy navigation, energy-wave video pacing, and live cueing.",
       "items": {
         "type": "object",
         "required": ["name", "start_bar", "end_bar"],
@@ -195,17 +326,102 @@
           },
           "filter": {
             "type": "object",
+            "description": "Legacy v0.1.0 filter object retained for backward compatibility; prefer 'eq' in v0.2.0.",
             "properties": {
               "highpass_hz": { "type": "number" },
               "lowpass_hz": { "type": "number" }
             }
+          },
+          "eq": {
+            "type": "object",
+            "description": "Per-clip 3-band EQ and high-pass/low-pass filters (supports automatic sub-bass high-pass clash prevention when layering stems from 2+ tracks). Takes precedence over legacy 'filter' when both are set.",
+            "properties": {
+              "low_db": {
+                "type": "number",
+                "minimum": -48,
+                "maximum": 12,
+                "default": 0,
+                "description": "Low-shelf / bass band gain in dB."
+              },
+              "mid_db": {
+                "type": "number",
+                "minimum": -48,
+                "maximum": 12,
+                "default": 0,
+                "description": "Mid-range band gain in dB (useful for carving space around lead vocals)."
+              },
+              "high_db": {
+                "type": "number",
+                "minimum": -48,
+                "maximum": 12,
+                "default": 0,
+                "description": "High-shelf / treble band gain in dB."
+              },
+              "highpass_hz": {
+                "type": "number",
+                "minimum": 20,
+                "maximum": 20000,
+                "description": "High-pass cutoff frequency in Hz (e.g., 120-180 Hz to prevent sub-bass mud on overlaid secondary tracks)."
+              },
+              "lowpass_hz": {
+                "type": "number",
+                "minimum": 20,
+                "maximum": 20000,
+                "description": "Low-pass cutoff frequency in Hz for warm sweeps or background beds."
+              }
+            },
+            "additionalProperties": false
+          },
+          "fx": {
+            "type": "object",
+            "description": "Per-clip DJ transition, delay, reverb, stutter-roll, and sidechain ducking effects.",
+            "properties": {
+              "echo_out_beats": {
+                "type": "number",
+                "minimum": 0,
+                "default": 0,
+                "description": "Beat-synced delay/echo tail duration in beats triggered at the clip's out-point for smooth DJ transitions."
+              },
+              "reverb_send": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 0,
+                "description": "Wet reverb send amount (0.0 = dry, 1.0 = full wash)."
+              },
+              "loop_roll_division": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": ["none", "1/1", "1/2", "1/4", "1/8", "1/16"]
+                  },
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": "none",
+                "description": "Beat division for stutter / loop-roll builds (preferred string format e.g. '1/4', '1/8', or numeric beat fraction e.g. 0.25)."
+              },
+              "sidechain_duck_db": {
+                "type": "number",
+                "minimum": -24,
+                "maximum": 0,
+                "default": 0,
+                "description": "Negative gain reduction in dB ducked by the active kick/drums or lead vocal bus (e.g., -4.0)."
+              }
+            },
+            "additionalProperties": false
           },
           "visual_priority": {
             "type": "integer",
             "minimum": 0,
             "maximum": 10,
             "default": 5,
-            "description": "Priority for Phase 2 music video cutting (higher = prefer this track's music video during this clip; vocals usually 8-10)."
+            "description": "Priority for Phase 2 music video cutting (higher = prefer this track's music video during this clip; lead vocals usually 8-10)."
           },
           "visual_mode": {
             "type": "string",
