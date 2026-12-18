@@ -130,10 +130,10 @@ class AuditionSliceRequest(BaseModel):
     stems: list[str] = Field(default_factory=list)
 
 
-TRAINING_SENTIMENTS = {"good", "interesting_good", "interesting", "interesting_bad", "bad"}
+TRAINING_SENTIMENTS = {"cooked_gold", "good", "interesting_good", "interesting", "interesting_bad", "bad"}
 TRAINING_VERDICTS = {"horrible", "bad", "meh", "good", "fire"}
 VALID_REASONING_EFFORTS = {"low", "medium", "high", "xhigh"}
-VALID_RECOOK_SCOPES = {"full", "region"}
+VALID_RECOOK_SCOPES = {"full", "region", "new_from_cooked", "rework_around_cooked"}
 VALID_REGION_STRATEGIES = {"freestyle_bridge", "improve_existing"}
 
 REASON_LABELS: dict[str, str] = {
@@ -226,6 +226,15 @@ class RecookRequest(TrainingAnnotationRequest):
             allowed = ", ".join(sorted(VALID_REGION_STRATEGIES))
             raise ValueError(f"region_strategy must be one of: {allowed}")
         return norm
+
+
+class GoldExemplarRequest(BaseModel):
+    start_bar: float = Field(ge=0)
+    end_bar: float = Field(ge=0)
+    note: str = ""
+    active_clips: list[dict[str, Any]] = Field(default_factory=list)
+    mixer_snapshot: dict[str, Any] = Field(default_factory=dict)
+    region_id: Optional[str] = None
 
 
 # ---------------------------------------------------------------------------
@@ -1341,6 +1350,7 @@ _TRAINING_JOBS_LOCK = threading.Lock()
 _TRAINING_IO_LOCK = threading.Lock()
 
 _SENTIMENT_HEADINGS: list[tuple[str, str]] = [
+    ("cooked_gold", "🔥 OMG I COOKED — GOLD EXEMPLAR (LONG-TERM NORTH-STAR / HIGHEST WEIGHT)"),
     ("good", "WHAT WORKED (KEEP / PRESERVE)"),
     ("interesting_good", "ALMOST RIGHT — LEAN INTO THIS"),
     ("interesting", "MIDDLE / INTERESTING (EXPLORE CAREFULLY)"),
@@ -1378,10 +1388,11 @@ def _compile_recook_feedback(arr_id: str, req: TrainingAnnotationRequest) -> str
 
     if (
         isinstance(req, RecookRequest)
-        and (req.scope or "full").strip().lower() == "region"
+        and (req.scope or "full").strip().lower() in {"region", "rework_around_cooked", "new_from_cooked"}
         and req.target_start_bar is not None
         and req.target_end_bar is not None
     ):
+        scope_norm = (req.scope or "full").strip().lower()
         s = min(float(req.target_start_bar), float(req.target_end_bar))
         e = max(float(req.target_start_bar), float(req.target_end_bar))
         s_str = _fmt_bar_num(s)
@@ -1390,24 +1401,44 @@ def _compile_recook_feedback(arr_id: str, req: TrainingAnnotationRequest) -> str
         e_disp = _fmt_bar_num(e + 1)
         before_str = _fmt_bar_num(max(0.0, s - 4.0))
         after_str = _fmt_bar_num(e + 4.0)
-        strategy = (req.region_strategy or "improve_existing").strip().lower()
 
-        lines.extend(
-            [
-                "## SURGICAL SECTION RE-COOK (INPAINTING — LOCK REST OF SONG)",
-                f"- **Target Locked Boundary:** Bars {s_disp}–{e_disp} (0-indexed JSON `[{s_str}, {e_str})`).",
-                f"- **STRICT LOCK:** **DO NOT modify, delete, or shift any clip completely outside `[{s_str}, {e_str})`** — preserve them verbatim from the previous arrangement!",
-            ]
-        )
-        if strategy == "freestyle_bridge":
-            lines.append(
-                f"- **Strategy (`freestyle_bridge`):** Freely replace/invent clips inside `[{s_str}, {e_str})` to create the smoothest possible bridge between the moments immediately before (`bars {before_str}–{s_str}`) and immediately after (`bars {e_str}–{after_str}`)."
+        if scope_norm == "rework_around_cooked":
+            lines.extend(
+                [
+                    "## 🔥 REWORK SONG AROUND COOKED CENTERPIECE (LOCK HIGHLIGHTED SECTION)",
+                    f"- **Cooked Centerpiece Boundary:** Bars {s_disp}–{e_disp} (0-indexed JSON `[{s_str}, {e_str})`).",
+                    f"- **STRICT LOCK:** **DO NOT modify, delete, or shift any clip inside `[{s_str}, {e_str})`** — preserve the user's cooked moment verbatim from the previous arrangement!",
+                    f"- **Goal:** Rebuild and re-arrange the **entire rest of the song** (`0..{s_str}` and `{e_str}..total_bars`) so it builds seamlessly into this cooked centerpiece, matches its energy/blend density/harmonic pocket, and flows smoothly out of it with zero hard seams or dropouts.",
+                    "",
+                ]
+            )
+        elif scope_norm == "new_from_cooked":
+            lines.extend(
+                [
+                    "## 🔥 NEW VERSION INSPIRED BY COOKED SECTION (STYLE & VIBE BLUEPRINT)",
+                    f"- **Anchor Blueprint:** Bars {s_disp}–{e_disp} (0-indexed JSON `[{s_str}, {e_str})`).",
+                    f"- **Goal:** Treat the user's cooked moment in `[{s_str}, {e_str})` as the north-star aesthetic, groove, density, and blend signature. Compose a **fresh, cohesive new version** of the full song that feels like that moment from start to finish (you may reprise, expand, or evolve the cooked section as the emotional peak).",
+                    "",
+                ]
             )
         else:
-            lines.append(
-                f"- **Strategy (`improve_existing`):** Keep the user's core clip layout/ideas inside `[{s_str}, {e_str})` and refine their timing, fades, `fit_to_clip` stretch, `gain_curve`, and EQ so they blend seamlessly with the moments immediately before (`bars {before_str}–{s_str}`) and after (`bars {e_str}–{after_str}`)."
+            strategy = (req.region_strategy or "improve_existing").strip().lower()
+            lines.extend(
+                [
+                    "## SURGICAL SECTION RE-COOK (INPAINTING — LOCK REST OF SONG)",
+                    f"- **Target Locked Boundary:** Bars {s_disp}–{e_disp} (0-indexed JSON `[{s_str}, {e_str})`).",
+                    f"- **STRICT LOCK:** **DO NOT modify, delete, or shift any clip completely outside `[{s_str}, {e_str})`** — preserve them verbatim from the previous arrangement!",
+                ]
             )
-        lines.append("")
+            if strategy == "freestyle_bridge":
+                lines.append(
+                    f"- **Strategy (`freestyle_bridge`):** Freely replace/invent clips inside `[{s_str}, {e_str})` to create the smoothest possible bridge between the moments immediately before (`bars {before_str}–{s_str}`) and immediately after (`bars {e_str}–{after_str}`)."
+                )
+            else:
+                lines.append(
+                    f"- **Strategy (`improve_existing`):** Keep the user's core clip layout/ideas inside `[{s_str}, {e_str})` and refine their timing, fades, `fit_to_clip` stretch, `gain_curve`, and EQ so they blend seamlessly with the moments immediately before (`bars {before_str}–{s_str}`) and after (`bars {e_str}–{after_str}`)."
+                )
+            lines.append("")
 
     lines.extend([f"# Producer Training Critique for `{arr_id}`", ""])
 
@@ -1835,6 +1866,41 @@ def recook_training_arrangement(slug: str, name: str, payload: RecookRequest) ->
         "brief_path": str(brief_path),
         "compiled_feedback": compiled,
     }
+
+
+@app.post("/api/projects/{slug}/training/{name}/gold-exemplar")
+def save_gold_exemplar(slug: str, name: str, payload: GoldExemplarRequest) -> dict[str, Any]:
+    project_dir = _require_project_dir(slug)
+    clean_slug = project_dir.name
+    arr_path, arr_id = _resolve_arrangement_path(project_dir, name, allow_create=False)
+    arr_data = load_json(arr_path) if arr_path.exists() else {}
+    gen = arr_data.get("generator") if isinstance(arr_data.get("generator"), dict) else {}
+    provider = str(gen.get("provider") or "unknown").strip().lower()
+    model = str(gen.get("model") or "unknown").strip()
+    iteration = int(gen.get("iteration") or 1)
+
+    s_bar = min(float(payload.start_bar), float(payload.end_bar))
+    e_bar = max(float(payload.start_bar), float(payload.end_bar))
+    exemplar_id = f"gold_{uuid.uuid4().hex[:10]}"
+    entry = {
+        "exemplar_id": exemplar_id,
+        "timestamp": _utc_now(),
+        "project_slug": clean_slug,
+        "arrangement_id": arr_id,
+        "provider": provider,
+        "model": model,
+        "iteration": iteration,
+        "region_id": payload.region_id,
+        "start_bar": s_bar,
+        "end_bar": e_bar,
+        "note": payload.note.strip(),
+        "reward_weight": 3.0,
+        "is_gold_exemplar": True,
+        "active_clips": payload.active_clips,
+        "mixer_snapshot": payload.mixer_snapshot,
+    }
+    _append_jsonl(_training_file(project_dir, "gold_exemplars.jsonl"), entry)
+    return {"ok": True, "exemplar_id": exemplar_id, "arrangement_id": arr_id}
 
 
 @app.get("/api/projects/{slug}/jobs/{job_id}")

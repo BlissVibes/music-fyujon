@@ -2964,3 +2964,85 @@ textarea {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* ==================== OMG I COOKED (GOLD EXEMPLAR) ==================== */
+
+.cooked-gold-btn {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.25), rgba(249, 115, 22, 0.28)) !important;
+  border-color: rgba(250, 204, 21, 0.85) !important;
+  color: #fef08a !important;
+  font-weight: 700;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.22);
+}
+
+.cooked-gold-btn:hover {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.38), rgba(249, 115, 22, 0.42)) !important;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.38);
+}
+
+.training-region.sentiment-cooked_gold {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.34), rgba(249, 115, 22, 0.28)) !important;
+  border: 1.5px solid #facc15 !important;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.32), inset 0 0 8px rgba(254, 240, 138, 0.18);
+  color: #fef9c3 !important;
+}
+
+.training-tint-band.sentiment-cooked_gold {
+  background: rgba(250, 204, 21, 0.1) !important;
+  border-left: 1px dashed rgba(250, 204, 21, 0.45);
+  border-right: 1px dashed rgba(250, 204, 21, 0.45);
+}
+
+.cooked-modal-card {
+  max-width: 520px;
+  border-color: rgba(250, 204, 21, 0.55);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 32px rgba(250, 204, 21, 0.16);
+}
+
+.cooked-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.cooked-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: rgba(30, 41, 59, 0.85);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.cooked-choice-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(250, 204, 21, 0.75);
+  background: rgba(51, 65, 85, 0.92);
+}
+
+.cooked-choice-btn strong {
+  font-size: 12.5px;
+}
+
+.cooked-choice-btn span {
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+
+.cooked-choice-btn.gold {
+  border-color: rgba(250, 204, 21, 0.65);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.14), rgba(249, 115, 22, 0.12));
+}
+
+.cooked-choice-btn.accent {
+  border-color: rgba(34, 211, 238, 0.55);
+  background: rgba(34, 211, 238, 0.1);
+}

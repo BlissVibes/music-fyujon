@@ -28,6 +28,15 @@ const SECTION_COLORS = [
 ];
 
 const TRAINING_SENTIMENTS = {
+  cooked_gold: {
+    label: "OMG I COOKED",
+    icon: "🔥",
+    color: "#facc15",
+    bg: "rgba(250, 204, 21, 0.34)",
+    border: "#facc15",
+    text: "#fef9c3",
+    tint: "rgba(250, 204, 21, 0.1)",
+  },
   good: {
     label: "Good",
     icon: "✓",
@@ -1375,6 +1384,15 @@ const dom = {
   btnTrainSave: document.getElementById("btnTrainSave"),
   btnTrainRecook: document.getElementById("btnTrainRecook"),
   trainRecookStatus: document.getElementById("trainRecookStatus"),
+  btnOmgICooked: document.getElementById("btnOmgICooked"),
+  btnTrainRegionCooked: document.getElementById("btnTrainRegionCooked"),
+  cookedModalBackdrop: document.getElementById("cookedModalBackdrop"),
+  cookedModalRange: document.getElementById("cookedModalRange"),
+  cookedModalNote: document.getElementById("cookedModalNote"),
+  btnCookedSaveOnly: document.getElementById("btnCookedSaveOnly"),
+  btnCookedNewVersion: document.getElementById("btnCookedNewVersion"),
+  btnCookedReworkAround: document.getElementById("btnCookedReworkAround"),
+  btnCookedModalClose: document.getElementById("btnCookedModalClose"),
 
   // Footer
   btnSaveArrangement: document.getElementById("btnSaveArrangement"),
@@ -4861,7 +4879,8 @@ async function triggerRecook({ scope = "full", region = null } = {}) {
     showToast("Load a real project (not Demo) to Send Back to Kitchen.", "warn");
     return;
   }
-  if (scope === "region" && !region) {
+  const isTargetScope = scope === "region" || scope === "new_from_cooked" || scope === "rework_around_cooked";
+  if (isTargetScope && !region) {
     showToast("Select a highlight region first to recook that section.", "warn");
     return;
   }
@@ -4877,10 +4896,12 @@ async function triggerRecook({ scope = "full", region = null } = {}) {
     reasoning_effort: norm(dom.trainReasoningEffort?.value || "medium"),
     scope,
   };
-  if (scope === "region" && region) {
+  if (isTargetScope && region) {
     body.target_start_bar = region.start_bar;
     body.target_end_bar = region.end_bar;
-    body.region_strategy = norm(dom.trainRegionRecookStrategy?.value || "improve_existing");
+    if (scope === "region") {
+      body.region_strategy = norm(dom.trainRegionRecookStrategy?.value || "improve_existing");
+    }
   }
 
   const btn = scope === "region" ? dom.btnTrainRecookRegion : dom.btnTrainRecook;
@@ -4904,6 +4925,15 @@ async function triggerRecook({ scope = "full", region = null } = {}) {
     setTrainSaveHint("Saved ✓");
     stopRecookPolling();
     if (data.mode === "background_job" && data.job_id) {
+      const rangeStr = region ? formatBarRange1(region.start_bar, region.end_bar) : "";
+      const startMsg =
+        scope === "region"
+          ? `Re-cooking Bars ${rangeStr} while keeping the rest of the mix locked...`
+          : scope === "rework_around_cooked"
+            ? `Locking cooked centerpiece Bars ${rangeStr} and reworking the rest of the song...`
+            : scope === "new_from_cooked"
+              ? `Cooking a fresh full-song version inspired by Bars ${rangeStr}...`
+              : "Cooking updated arrangement with your critique...";
       state.activeRecookJob = {
         mode: "background_job",
         job_id: data.job_id,
@@ -4911,16 +4941,17 @@ async function triggerRecook({ scope = "full", region = null } = {}) {
         provider: data.provider || "",
         next_version: data.next_version || null,
         scope,
-        message:
-          scope === "region"
-            ? `Re-cooking Bars ${formatBarRange1(region.start_bar, region.end_bar)} while keeping the rest of the mix locked...`
-            : "Cooking updated arrangement with your critique...",
+        message: startMsg,
       };
       renderTrainingStatus();
       showToast(
         scope === "region"
-          ? `Surgical recook started for Bars ${formatBarRange1(region.start_bar, region.end_bar)}!`
-          : "Sent back to kitchen! Polling background job..."
+          ? `Surgical recook started for Bars ${rangeStr}!`
+          : scope === "rework_around_cooked"
+            ? `Reworking the song around cooked Bars ${rangeStr}!`
+            : scope === "new_from_cooked"
+              ? `Cooking new version inspired by Bars ${rangeStr}!`
+              : "Sent back to kitchen! Polling background job..."
       );
       await pollRecookJob(state.currentSlug, data.job_id);
     } else if (data.mode === "brief_queued") {
@@ -5094,6 +5125,124 @@ function bindTrainingControls() {
   dom.btnTrainRecook?.addEventListener("click", () => {
     triggerRecook({ scope: "full" });
   });
+
+  const closeCookedModal = () => {
+    dom.cookedModalBackdrop?.classList.add("hidden");
+    state.pendingCooked = null;
+  };
+
+  const openOmgICookedModal = (explicitRegion = null) => {
+    const totalBars = Number(state.arrangement?.master?.total_bars || 40);
+    const target = explicitRegion || getSelectedTrainingRegion();
+    let startBar = 0;
+    let endBar = Math.min(totalBars, 8);
+    let regionId = null;
+    let existingNote = "";
+
+    if (target) {
+      startBar = Number(target.start_bar || 0);
+      endBar = Math.max(startBar + 0.25, Number(target.end_bar || startBar + 8));
+      regionId = target.id;
+      existingNote = target.note || "";
+    } else if (state.loopEnabled && state.loopEndBar > state.loopStartBar) {
+      startBar = Number(state.loopStartBar);
+      endBar = Number(state.loopEndBar);
+    } else {
+      startBar = Math.max(0, Math.floor((Number(engine.playheadBar || 0)) / 4) * 4);
+      endBar = Math.min(totalBars, startBar + 8);
+      if (endBar <= startBar) startBar = Math.max(0, endBar - 4);
+    }
+
+    state.pendingCooked = { startBar, endBar, regionId };
+    if (dom.cookedModalRange) {
+      dom.cookedModalRange.textContent = `Bars ${formatBarRange1(startBar, endBar)}`;
+    }
+    if (dom.cookedModalNote) {
+      dom.cookedModalNote.value = existingNote;
+    }
+    dom.cookedModalBackdrop?.classList.remove("hidden");
+    dom.cookedModalNote?.focus();
+  };
+
+  const commitOmgICooked = async (action) => {
+    const pending = state.pendingCooked;
+    if (!pending) return;
+    const note = String(dom.cookedModalNote?.value || "").trim();
+    const { startBar, endBar, regionId } = pending;
+
+    if (!state.trainingData) state.trainingData = createEmptyTrainingData();
+    if (!Array.isArray(state.trainingData.regions)) state.trainingData.regions = [];
+
+    let reg = regionId ? state.trainingData.regions.find((r) => r.id === regionId) : null;
+    if (reg) {
+      reg.sentiment = "cooked_gold";
+      if (note) reg.note = note;
+      if (!Array.isArray(reg.reasons)) reg.reasons = [];
+      if (!reg.reasons.includes("great_blend")) reg.reasons.push("great_blend");
+    } else {
+      reg = {
+        id: `gold_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+        start_bar: startBar,
+        end_bar: endBar,
+        sentiment: "cooked_gold",
+        reasons: ["great_blend"],
+        note,
+      };
+      state.trainingData.regions.push(reg);
+    }
+    state.selectedTrainingRegionId = reg.id;
+
+    renderTrainingLane();
+    renderTrainingInspector();
+    scheduleTrainingSave();
+
+    // Snapshot overlapping active clips + live mixer gains as a 3x-weighted Gold Exemplar
+    if (state.currentSlug && norm(state.currentSlug) !== norm(DEMO_SLUG)) {
+      const activeClips = (state.arrangement?.clips || []).filter((c) => {
+        if (c.disabled) return false;
+        const cs = Number(c.timeline_start_bar || 0);
+        const ce = cs + Number(c.timeline_duration_bars || 0);
+        return cs < endBar && ce > startBar;
+      });
+      try {
+        await fetch(
+          `/api/projects/${encodeURIComponent(state.currentSlug)}/training/${encodeURIComponent(state.activeSlot)}/gold-exemplar`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              start_bar: startBar,
+              end_bar: endBar,
+              note,
+              region_id: reg.id,
+              active_clips: deepClone(activeClips),
+              mixer_snapshot: deepClone(state.mixer || {}),
+            }),
+          }
+        );
+      } catch {
+        // Non-fatal: annotation still saved locally via debounced PUT
+      }
+    }
+
+    closeCookedModal();
+    if (action === "save_only") {
+      showToast("🔥 Saved as Gold Exemplar (3× training weight)!");
+    } else {
+      switchTab("training");
+      await triggerRecook({ scope: action, region: reg });
+    }
+  };
+
+  dom.btnOmgICooked?.addEventListener("click", () => openOmgICookedModal(null));
+  dom.btnTrainRegionCooked?.addEventListener("click", () => openOmgICookedModal(getSelectedTrainingRegion()));
+  dom.btnCookedModalClose?.addEventListener("click", closeCookedModal);
+  dom.cookedModalBackdrop?.addEventListener("click", (ev) => {
+    if (ev.target === dom.cookedModalBackdrop) closeCookedModal();
+  });
+  dom.btnCookedSaveOnly?.addEventListener("click", () => commitOmgICooked("save_only"));
+  dom.btnCookedNewVersion?.addEventListener("click", () => commitOmgICooked("new_from_cooked"));
+  dom.btnCookedReworkAround?.addEventListener("click", () => commitOmgICooked("rework_around_cooked"));
 
   renderTrainingInspector();
 }

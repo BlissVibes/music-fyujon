@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Music Fyujon — Live Stem Mixer &amp; AI Arrangement Studio</title>
-  <link rel="stylesheet" href="/styles.css?v=0.4.1" />
+  <link rel="stylesheet" href="/styles.css?v=0.4.2" />
 </head>
 <body>
   <div id="app" class="studio-shell">
@@ -15,7 +15,7 @@
           <span class="brand-dot" id="audioStatusLed"></span>
           <span class="brand-title">MUSIC <strong>FYUJON</strong></span>
           <span class="brand-tag">STUDIO</span>
-          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.4.1</span>
+          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.4.2</span>
         </div>
 
         <div class="project-picker">
@@ -150,6 +150,7 @@
             </div>
           </div>
           <div class="training-toolbar-right">
+            <button id="btnOmgICooked" type="button" class="tool-btn cooked-gold-btn" title="Bookmark the current moment as a Gold Exemplar for long-term training &amp; optionally cook more like it">🔥 OMG I COOKED</button>
             <button id="btnTrainMarkLoop" type="button" class="tool-btn train-action-btn" title="Create a highlight spanning the active Loop Bracket">+ Mark Loop</button>
             <button id="btnTrainOpenPanel" type="button" class="tool-btn train-kitchen-btn" title="Open Training critique &amp; Send Back to Kitchen panel">🍳 Send Back to Kitchen</button>
           </div>
@@ -470,6 +471,7 @@
               <label class="field">
                 <span>Sentiment</span>
                 <select id="trainRegionSentiment" class="studio-select">
+                  <option value="cooked_gold">🔥 OMG I COOKED (Gold)</option>
                   <option value="good">✓ Good</option>
                   <option value="interesting_good">✦ Interesting +</option>
                   <option value="interesting">~ Middle</option>
@@ -487,6 +489,7 @@
               </label>
               <div class="train-region-actions">
                 <button id="btnTrainRegionCue" type="button" class="mini-btn">Cue</button>
+                <button id="btnTrainRegionCooked" type="button" class="mini-btn cooked-gold-btn" title="Mark this highlight as a Gold Exemplar &amp; cook around it">🔥 OMG I COOKED</button>
                 <button id="btnTrainRegionDelete" type="button" class="mini-btn danger">Delete</button>
               </div>
               <div class="train-surgical-box">
@@ -621,9 +624,45 @@
     </div>
   </div>
 
+  <!-- ==================== OMG I COOKED (GOLD EXEMPLAR) MODAL ==================== -->
+  <div id="cookedModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cookedModalTitle">
+    <div class="modal-card cooked-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="cookedModalTitle">🔥 OMG I COOKED!</h2>
+          <p class="modal-sub">
+            <span id="cookedModalRange" class="mono-pill">Bars 1 – 9</span>
+            &nbsp;Saved as a <strong>Gold Exemplar (3× training weight)</strong> for long-term model training.
+          </p>
+        </div>
+        <button id="btnCookedModalClose" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>What made this moment fire? (optional)</span>
+          <input id="cookedModalNote" type="text" placeholder="e.g. vocal pocket + bass lift hit right on the drop" />
+        </label>
+        <div class="cooked-modal-actions">
+          <button id="btnCookedSaveOnly" type="button" class="cooked-choice-btn gold">
+            <strong>⭐ Just Bookmark (Gold Exemplar)</strong>
+            <span>Extra-highlight on the timeline &amp; save clip + mixer snapshot for training (0 AI tokens).</span>
+          </button>
+          <button id="btnCookedNewVersion" type="button" class="cooked-choice-btn accent">
+            <strong>✨ New Version From This Section</strong>
+            <span>Use this moment as the style &amp; vibe blueprint to compose a fresh full-song version.</span>
+          </button>
+          <button id="btnCookedReworkAround" type="button" class="cooked-choice-btn">
+            <strong>🔒 Rework Song Around This Section</strong>
+            <span>Lock these exact clips verbatim and rebuild the rest of the song to build into &amp; flow out of it.</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST CONTAINER -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <script type="module" src="/app.js?v=0.4.1"></script>
+  <script type="module" src="/app.js?v=0.4.2"></script>
 </body>
 </html>
