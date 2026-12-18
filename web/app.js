@@ -1116,6 +1116,7 @@ const dom = {
   readoutBarBeat: document.getElementById("readoutBarBeat"),
   readoutTime: document.getElementById("readoutTime"),
   masterMeterCanvas: document.getElementById("masterMeterCanvas"),
+  abSwitcher: document.getElementById("abSwitcher"),
   btnMixA: document.getElementById("btnMixA"),
   btnMixB: document.getElementById("btnMixB"),
   labelMixA: document.getElementById("labelMixA"),
@@ -1475,7 +1476,7 @@ async function loadProject(slug) {
     // Fetch Mix A and Mix B arrangements in parallel FIRST, then render UI immediately
     const slots = data.blind_ab || [];
     if (slots.length > 0) {
-      const slotList = slots.slice(0, 2);
+      const slotList = slots;
       await Promise.all(
         slotList.map(async (slot) => {
           const arrRes = await fetch(`/api/projects/${encodedSlug}/arrangements/${encodeURIComponent(slot.arrangement_id)}`);
@@ -1733,9 +1734,13 @@ function performRedo() {
 
 function getSlotDisplayLabel(slotId) {
   const meta = getSlotMeta(slotId);
-  const base = norm(slotId) === "mix_b" ? "Mix B" : "Mix A";
-  if (!state.revealed || !meta) return base;
-  return `${base} · ${meta.provider.toUpperCase()}`;
+  const base = meta?.label || `Mix ${String(slotId || "a").replace(/^mix_/i, "").toUpperCase()}`;
+  const iter = meta?.iteration ? ` v${meta.iteration}` : "";
+  if (!state.revealed || !meta) {
+    const showIter = (state.projectData?.blind_ab?.length || 0) > 2 && iter;
+    return showIter ? `${base}${iter}` : base;
+  }
+  return `${base}${iter} · ${meta.provider.toUpperCase()}`;
 }
 
 function ensureMixerLanesForArrangement(arr) {
@@ -1790,14 +1795,30 @@ function renderTopbar() {
   dom.masterKeyReadout.textContent = arr.master?.key || "—";
   dom.masterCamelotBadge.textContent = arr.master?.camelot || "—";
 
-  const hasB = Boolean(state.arrangementsCache.mix_b);
-  dom.btnMixA.classList.toggle("active", state.activeSlot === "mix_a");
-  dom.btnMixB.classList.toggle("active", state.activeSlot === "mix_b");
-  dom.btnMixB.disabled = !hasB;
-  dom.btnMixB.style.opacity = hasB ? "1" : "0.45";
-
-  dom.labelMixA.textContent = getSlotDisplayLabel("mix_a");
-  dom.labelMixB.textContent = getSlotDisplayLabel("mix_b");
+  const allSlots = (state.projectData?.blind_ab && state.projectData.blind_ab.length > 0)
+    ? state.projectData.blind_ab
+    : [
+        { blind_id: "mix_a", label: "Mix A" },
+        { blind_id: "mix_b", label: "Mix B" },
+      ];
+  if (dom.abSwitcher) {
+    dom.abSwitcher.innerHTML = "";
+    allSlots.forEach((slotMeta, idx) => {
+      const sid = norm(slotMeta.blind_id);
+      const hasArr = Boolean(state.arrangementsCache[sid]);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ab-btn" + (state.activeSlot === sid ? " active" : "");
+      btn.dataset.slot = sid;
+      btn.disabled = !hasArr;
+      btn.style.opacity = hasArr ? "1" : "0.45";
+      btn.title = `Switch instantly to ${slotMeta.label || sid.toUpperCase()}${slotMeta.iteration ? ` (v${slotMeta.iteration})` : ""}${idx < 9 ? ` (${idx + 1})` : ""}`;
+      btn.innerHTML = `<span class="ab-dot"></span><span></span>`;
+      btn.querySelector("span:last-child").textContent = getSlotDisplayLabel(sid);
+      btn.addEventListener("click", () => selectSlot(sid));
+      dom.abSwitcher.appendChild(btn);
+    });
+  }
 
   dom.btnRevealModels.classList.toggle("revealed", state.revealed);
   dom.revealLabel.textContent = state.revealed ? "Hide Models (Blind)" : "Reveal Models";
@@ -1806,7 +1827,9 @@ function renderTopbar() {
   if (state.revealed && meta) {
     dom.activeMixSubtitle.textContent = `Revealed: ${meta.label} = ${meta.provider} (${meta.model})`;
   } else {
-    dom.activeMixSubtitle.textContent = `Blind Mode Active · Auditioning ${state.activeSlot === "mix_b" ? "Mix B" : "Mix A"} (press 1 / 2 to hot-swap)`;
+    const activeLabel = getSlotDisplayLabel(state.activeSlot);
+    const keyHint = allSlots.length > 1 ? `1–${Math.min(allSlots.length, 9)}` : "1";
+    dom.activeMixSubtitle.textContent = `Blind Mode Active · Auditioning ${activeLabel} (press ${keyHint} to hot-swap)`;
   }
 
   dom.btnLoop.classList.toggle("active", state.loopEnabled);
@@ -3810,8 +3833,8 @@ function bindGlobalControls() {
   if (dom.btnUndo) dom.btnUndo.addEventListener("click", performUndo);
   if (dom.btnRedo) dom.btnRedo.addEventListener("click", performRedo);
 
-  dom.btnMixA.addEventListener("click", () => selectSlot("mix_a"));
-  dom.btnMixB.addEventListener("click", () => selectSlot("mix_b"));
+  dom.btnMixA?.addEventListener("click", () => selectSlot("mix_a"));
+  dom.btnMixB?.addEventListener("click", () => selectSlot("mix_b"));
 
   dom.btnRevealModels.addEventListener("click", () => {
     state.revealed = !state.revealed;
@@ -3914,10 +3937,16 @@ function bindGlobalControls() {
         engine.start();
       }
       updatePlayButtonState();
-    } else if (ev.key === "1") {
-      selectSlot("mix_a");
-    } else if (ev.key === "2") {
-      selectSlot("mix_b");
+    } else if (/^[1-9]$/.test(ev.key)) {
+      const idx = Number(ev.key) - 1;
+      const allSlots = state.projectData?.blind_ab || [];
+      if (allSlots[idx]) {
+        selectSlot(allSlots[idx].blind_id);
+      } else if (ev.key === "1") {
+        selectSlot("mix_a");
+      } else if (ev.key === "2") {
+        selectSlot("mix_b");
+      }
     } else if (norm(ev.key) === "l") {
       state.loopEnabled = !state.loopEnabled;
       renderTopbar();

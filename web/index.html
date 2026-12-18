@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Music Fyujon — Live Stem Mixer &amp; AI Arrangement Studio</title>
-  <link rel="stylesheet" href="/styles.css?v=0.3.0" />
+  <link rel="stylesheet" href="/styles.css?v=0.3.1" />
 </head>
 <body>
   <div id="app" class="studio-shell">
@@ -15,7 +15,7 @@
           <span class="brand-dot" id="audioStatusLed"></span>
           <span class="brand-title">MUSIC <strong>FYUJON</strong></span>
           <span class="brand-tag">STUDIO</span>
-          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.3.0</span>
+          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.3.1</span>
         </div>
 
         <div class="project-picker">
@@ -68,7 +68,7 @@
 
       <!-- Blind A/B Switcher & Calibration -->
       <div class="topbar-group ab-group">
-        <div class="ab-switcher" role="group" aria-label="Blind A/B Mix Switcher">
+        <div id="abSwitcher" class="ab-switcher" role="group" aria-label="Blind Mix Switcher">
           <button id="btnMixA" class="ab-btn active" data-slot="mix_a" title="Switch instantly to Mix A (1)">
             <span class="ab-dot"></span>
             <span id="labelMixA">Mix A</span>
@@ -505,6 +505,6 @@
   <!-- TOAST CONTAINER -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <script type="module" src="/app.js?v=0.3.0"></script>
+  <script type="module" src="/app.js?v=0.3.1"></script>
 </body>
 </html>
