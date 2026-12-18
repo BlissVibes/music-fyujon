@@ -1,0 +1,35 @@
+{
+  "slug": "pump_up_the_jam_x_yellow_line",
+  "project_name": "Pump Up The Jam X Yellow Line",
+  "created_at": "2026-12-18T21:47:33.494162+00:00",
+  "updated_at": "2026-12-18T21:50:23.224709+00:00",
+  "tracks": [
+    {
+      "track_id": "pump_up_the_jam",
+      "title": "Pump Up The Jam",
+      "artist": "Technotronic",
+      "source_url": "https://www.youtube.com/watch?v=9EcjWd-O4jI",
+      "youtube_id": "9EcjWd-O4jI",
+      "audio_path": "media/pump_up_the_jam.wav",
+      "video_path": "media/pump_up_the_jam.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 221.727,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T21:49:03.724283+00:00"
+    },
+    {
+      "track_id": "yellow_line",
+      "title": "Yellow Line",
+      "artist": "James Shimoji",
+      "source_url": "https://www.youtube.com/watch?v=DAK24FQ7DrA",
+      "youtube_id": "DAK24FQ7DrA",
+      "audio_path": "media/yellow_line.wav",
+      "video_path": "media/yellow_line.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 419.4,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T21:50:23.224190+00:00"
+    }
+  ],
+  "pinned_moments": []
+}
