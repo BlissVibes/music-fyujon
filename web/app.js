@@ -1453,6 +1453,7 @@ const dom = {
   lbTableBody: document.getElementById("lbTableBody"),
 
   toastContainer: document.getElementById("toastContainer"),
+  arrSaveStatus: document.getElementById("arrSaveStatus"),
 };
 
 // ===========================================================================
@@ -1661,6 +1662,9 @@ function refreshClipWaveformsForLane(targetLaneKey) {
 }
 
 async function loadProject(slug) {
+  if (state.dirty && state.arrangement && state.currentSlug && norm(state.currentSlug) !== norm(DEMO_SLUG)) {
+    await saveCurrentArrangement({ silent: true });
+  }
   const loadToken = ++projectLoadSeq;
   const isProjectSwitch = norm(slug) !== norm(state.currentSlug);
   if (isProjectSwitch) {
@@ -1750,7 +1754,17 @@ async function loadProject(slug) {
           if (arrRes.ok) {
             const arrJson = await arrRes.json();
             if (loadToken === projectLoadSeq && arrJson?.arrangement) {
-              state.arrangementsCache[norm(slot.blind_id)] = arrJson.arrangement;
+              const draft = readLocalDraft(slug, slot.arrangement_id);
+              if (draft) {
+                state.arrangementsCache[norm(slot.blind_id)] = draft;
+                state.dirty = true;
+                showToast(`Restored unsaved local draft for ${slot.arrangement_id}!`, "warn");
+                setTimeout(() => {
+                  if (loadToken === projectLoadSeq) scheduleArrangementAutoSave();
+                }, 50);
+              } else {
+                state.arrangementsCache[norm(slot.blind_id)] = arrJson.arrangement;
+              }
             }
           }
         })
@@ -1874,6 +1888,15 @@ async function selectSlot(slotId, { silent = false } = {}) {
     if (!silent) showToast(`No arrangement loaded in ${slot.toUpperCase()}`, "warn");
     return;
   }
+  if (
+    state.dirty &&
+    state.arrangement &&
+    state.currentSlug &&
+    norm(state.activeSlot) !== slot &&
+    !state.projectData?.isDemo
+  ) {
+    await saveCurrentArrangement({ silent: true });
+  }
 
   state.activeSlot = slot;
   state.arrangement = candidate;
@@ -1970,6 +1993,7 @@ function pushUndoSnapshot(label, preSnapshot = null) {
   if (hist.undo.length > 50) hist.undo.shift();
   hist.redo = [];
   updateHistoryButtons();
+  scheduleArrangementAutoSave();
 }
 
 function applyHistorySnapshot(snap) {
@@ -1984,6 +2008,7 @@ function applyHistorySnapshot(snap) {
   engine.onArrangementSwapped();
   renderAll();
   updateHistoryButtons();
+  scheduleArrangementAutoSave();
 }
 
 function performUndo() {
@@ -3608,13 +3633,90 @@ function renderAiCoProducer() {
 // Save Arrangement & Trigger Offline Render
 // ===========================================================================
 
-async function saveCurrentArrangement() {
+let arrangementAutoSaveTimer = null;
+let localDraftWriteTimer = null;
+
+function getDraftStorageKey(slug, arrName) {
+  return `fyujon_draft::${norm(slug || "")}::${norm(arrName || "")}`;
+}
+
+function setArrSaveStatus(text, tone = "") {
+  if (!dom.arrSaveStatus) return;
+  dom.arrSaveStatus.textContent = text || "";
+  dom.arrSaveStatus.className = "arr-save-status" + (tone ? ` ${tone}` : "");
+}
+
+function writeLocalDraft(slug, arrName, arrangement) {
+  if (!slug || !arrName || !arrangement) return;
+  try {
+    localStorage.setItem(
+      getDraftStorageKey(slug, arrName),
+      JSON.stringify({ savedAt: Date.now(), arrangement })
+    );
+  } catch {
+    // Ignore storage quota errors cleanly
+  }
+}
+
+function clearLocalDraft(slug, arrName) {
+  if (!slug || !arrName) return;
+  try {
+    localStorage.removeItem(getDraftStorageKey(slug, arrName));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function readLocalDraft(slug, arrName) {
+  if (!slug || !arrName) return null;
+  try {
+    const raw = localStorage.getItem(getDraftStorageKey(slug, arrName));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed?.arrangement && typeof parsed.arrangement === "object" ? parsed.arrangement : null;
+  } catch {
+    return null;
+  }
+}
+
+function scheduleArrangementAutoSave() {
+  state.dirty = true;
+  setArrSaveStatus("Saving...", "pending");
+  const slug = state.currentSlug;
+  const meta = getSlotMeta(state.activeSlot);
+  const arrName = meta?.arrangement_id || state.activeSlot;
+
+  if (localDraftWriteTimer) clearTimeout(localDraftWriteTimer);
+  localDraftWriteTimer = setTimeout(() => {
+    localDraftWriteTimer = null;
+    if (state.arrangement && slug === state.currentSlug) {
+      writeLocalDraft(slug, arrName, state.arrangement);
+    }
+  }, 0);
+
+  if (arrangementAutoSaveTimer) clearTimeout(arrangementAutoSaveTimer);
+  arrangementAutoSaveTimer = setTimeout(() => {
+    arrangementAutoSaveTimer = null;
+    saveCurrentArrangement({ silent: true });
+  }, 1000);
+}
+
+async function saveCurrentArrangement({ silent = false } = {}) {
+  if (arrangementAutoSaveTimer) {
+    clearTimeout(arrangementAutoSaveTimer);
+    arrangementAutoSaveTimer = null;
+  }
   if (!state.arrangement) return;
+  const slug = state.currentSlug;
   const meta = getSlotMeta(state.activeSlot);
   const arrName = meta?.arrangement_id || state.activeSlot;
 
   if (state.projectData?.isDemo) {
-    // Download JSON snapshot in Demo mode so user can inspect their timeline edits
+    writeLocalDraft(slug, arrName, state.arrangement);
+    if (silent) {
+      setArrSaveStatus("Draft cached", "ok");
+      return;
+    }
     const blob = new Blob([JSON.stringify(state.arrangement, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -3623,22 +3725,29 @@ async function saveCurrentArrangement() {
     a.click();
     URL.revokeObjectURL(url);
     state.dirty = false;
+    setArrSaveStatus("Exported JSON", "ok");
     showToast("Saved Demo arrangement edits & exported JSON snapshot!");
     return;
   }
 
+  writeLocalDraft(slug, arrName, state.arrangement);
   try {
-    const res = await fetch(`/api/projects/${encodeURIComponent(state.currentSlug)}/arrangements/${encodeURIComponent(arrName)}`, {
+    const res = await fetch(`/api/projects/${encodeURIComponent(slug)}/arrangements/${encodeURIComponent(arrName)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(state.arrangement),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
-    state.dirty = false;
-    showToast(`Saved ${data.name} (${data.clip_count} clips) to disk!`);
+    if (slug === state.currentSlug && norm(arrName) === norm((getSlotMeta(state.activeSlot)?.arrangement_id || state.activeSlot))) {
+      state.dirty = false;
+    }
+    clearLocalDraft(slug, arrName);
+    setArrSaveStatus("Auto-saved ✓", "ok");
+    if (!silent) showToast(`Saved ${data.name} (${data.clip_count} clips) to disk!`);
   } catch (err) {
-    showToast(`Save failed: ${err.message}`, "error");
+    setArrSaveStatus("Draft cached (offline)", "warn");
+    if (!silent) showToast(`Save failed (draft kept locally): ${err.message}`, "error");
   }
 }
 
@@ -4345,6 +4454,11 @@ function bindGlobalControls() {
     const tag = norm(ev.target?.tagName);
     if (tag === "input" || tag === "textarea" || tag === "select" || ev.target?.isContentEditable) return;
 
+    if ((ev.ctrlKey || ev.metaKey) && norm(ev.key) === "s") {
+      ev.preventDefault();
+      saveCurrentArrangement({ silent: false });
+      return;
+    }
     if ((ev.ctrlKey || ev.metaKey) && norm(ev.key) === "z") {
       ev.preventDefault();
       if (ev.shiftKey) performRedo();
@@ -6059,5 +6173,14 @@ async function boot() {
   startAnimationLoop();
   await initProjects();
 }
+
+window.addEventListener("beforeunload", (ev) => {
+  if (state.dirty && state.arrangement) {
+    const meta = getSlotMeta(state.activeSlot);
+    writeLocalDraft(state.currentSlug, meta?.arrangement_id || state.activeSlot, state.arrangement);
+    ev.preventDefault();
+    ev.returnValue = "";
+  }
+});
 
 boot();

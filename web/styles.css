@@ -127,22 +127,24 @@ textarea {
 /* ==================== TOPBAR ==================== */
 
 .topbar {
-  height: var(--topbar-h);
+  height: auto;
   min-height: var(--topbar-h);
   background: linear-gradient(180deg, #131924 0%, #0d1119 100%);
   border-bottom: 1px solid var(--border-strong);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  padding: 0 14px;
-  gap: 12px;
+  padding: 5px 10px;
+  gap: 6px 8px;
   z-index: 30;
 }
 
 .topbar-group {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -316,13 +318,13 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 28px;
-  padding: 0 10px;
+  height: 26px;
+  padding: 0 8px;
   border-radius: 5px;
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   color: var(--text-secondary);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -401,14 +403,14 @@ textarea {
 .ab-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 11px;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px;
   border-radius: 5px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.14s ease;
@@ -3551,4 +3553,38 @@ textarea {
 
 .lb-state-cell.error {
   color: #fca5a5;
+}
+
+/* ==================== 1080P TOPBAR FIT & AUTO-SAVE STATUS ==================== */
+
+.project-picker select,
+#projectSelect {
+  max-width: 210px;
+  text-overflow: ellipsis;
+}
+
+.panel-footer {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.arr-save-status {
+  flex: 1 0 100%;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  text-align: right;
+  min-height: 14px;
+}
+
+.arr-save-status.pending {
+  color: #fbbf24;
+}
+
+.arr-save-status.ok {
+  color: #34d399;
+}
+
+.arr-save-status.warn {
+  color: #fb923c;
 }

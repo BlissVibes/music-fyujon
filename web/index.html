@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Music Fyujon — Live Stem Mixer &amp; AI Arrangement Studio</title>
-  <link rel="stylesheet" href="/styles.css?v=0.5.1" />
+  <link rel="stylesheet" href="/styles.css?v=0.5.2" />
 </head>
 <body>
   <div id="app" class="studio-shell">
@@ -15,7 +15,7 @@
           <span class="brand-dot" id="audioStatusLed"></span>
           <span class="brand-title">MUSIC <strong>FYUJON</strong></span>
           <span class="brand-tag">STUDIO</span>
-          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.5.1</span>
+          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.5.2</span>
         </div>
 
         <div class="project-picker">
@@ -581,7 +581,8 @@
 
         <!-- STICKY FOOTER ACTIONS -->
         <div class="panel-footer">
-          <button id="btnSaveArrangement" class="secondary-btn" title="Save timeline edits to arrangement JSON">
+          <span id="arrSaveStatus" class="arr-save-status" title="Auto-save status"></span>
+          <button id="btnSaveArrangement" class="secondary-btn" title="Save timeline edits to arrangement JSON (Ctrl+S)">
             Save Arrangement
           </button>
           <button id="btnRenderMix" class="primary-btn" title="Trigger offline render via src.render">
@@ -808,6 +809,6 @@
   <!-- TOAST CONTAINER -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <script type="module" src="/app.js?v=0.5.1"></script>
+  <script type="module" src="/app.js?v=0.5.2"></script>
 </body>
 </html>
