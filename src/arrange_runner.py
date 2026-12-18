@@ -68,8 +68,11 @@ or DJ-set remix strictly conforming to `arrangement.schema.json`.
 """
 
 
+DEFAULT_EXTERNAL_CONFIDENCE = 0.25
+
+
 def _compact_analysis_for_prompt(analysis: dict[str, Any]) -> dict[str, Any]:
-    """Keep all musical signal (sections, bars, vocal windows, mashability) while trimming giant raw beat lists."""
+    """Keep all musical signal (sections, 4-bar anchors, vocal windows, mashability) while trimming per-bar bloat."""
     compact = {
         "schema_version": analysis.get("schema_version", "0.1.0"),
         "project_slug": analysis.get("project_slug"),
@@ -84,12 +87,114 @@ def _compact_analysis_for_prompt(analysis: dict[str, Any]) -> dict[str, Any]:
         downbeats = t_copy.get("downbeats_sec") or []
         t_copy["beat_count"] = len(beats)
         t_copy["downbeat_count"] = len(downbeats)
-        # Keep first 16 downbeats as phase reference; full bar timestamps live in `bars`
-        t_copy["first_downbeats_sec"] = downbeats[:16]
+        t_copy["first_downbeats_sec"] = [round(float(x), 3) for x in downbeats[:16]]
         t_copy.pop("beats_sec", None)
         t_copy.pop("downbeats_sec", None)
+
+        bars = t_copy.pop("bars", None) or []
+        t_copy["bar_count"] = len(bars)
+        anchors: list[list[float]] = []
+        for idx, b in enumerate(bars):
+            if idx % 4 == 0 or idx == len(bars) - 1:
+                if isinstance(b, dict):
+                    sec = b.get("start_sec", b.get("start", 0.0))
+                else:
+                    sec = b
+                anchors.append([idx, round(float(sec), 3)])
+        t_copy["bar_starts_every_4_sec"] = anchors
+        t_copy["bar_grid_note"] = (
+            "4-bar anchors [bar_idx, start_sec]; interpolate linearly or use bar_0 + idx*(240/bpm) for intermediate bars."
+        )
         compact["tracks"].append(t_copy)
     return compact
+
+
+def _strip_schema_descriptions(obj: Any) -> Any:
+    """Recursively strip verbose prose metadata keys from JSON schema while keeping validation rules intact."""
+    if isinstance(obj, dict):
+        return {
+            k: _strip_schema_descriptions(v)
+            for k, v in obj.items()
+            if k not in ("description", "title", "$comment")
+        }
+    if isinstance(obj, list):
+        return [_strip_schema_descriptions(item) for item in obj]
+    return obj
+
+
+def _minify_schema_for_prompt(schema_text: str) -> str:
+    """Return a compact, single-line JSON schema string for prompt packets."""
+    try:
+        parsed = json.loads(schema_text)
+        stripped = _strip_schema_descriptions(parsed)
+        return json.dumps(stripped, separators=(",", ":"), ensure_ascii=False)
+    except Exception:
+        return schema_text.strip()
+
+
+def _collect_external_stems_summary(
+    stems_dir: Path,
+    min_confidence: float = DEFAULT_EXTERNAL_CONFIDENCE,
+) -> str:
+    """Scan `stems/*/external/external_manifest.json` case-insensitively and format an upfront stem availability table."""
+    if not stems_dir.exists() or not stems_dir.is_dir():
+        return ""
+
+    eligible_rows: list[str] = []
+    low_conf_rows: list[str] = []
+    for track_dir in sorted(stems_dir.iterdir(), key=lambda p: p.name.lower()):
+        if not track_dir.is_dir() or track_dir.name.startswith("_"):
+            continue
+        ext_dir = next(
+            (d for d in track_dir.iterdir() if d.is_dir() and d.name.lower() == "external"),
+            None,
+        )
+        if ext_dir is None:
+            continue
+        manifest_path = next(
+            (f for f in ext_dir.iterdir() if f.is_file() and f.name.lower() == "external_manifest.json"),
+            None,
+        )
+        if manifest_path is None:
+            continue
+        try:
+            manifest = load_json(manifest_path)
+        except Exception:
+            continue
+
+        track_id = str(manifest.get("track_id") or track_dir.name).strip()
+        for item in manifest.get("kept") or []:
+            if not isinstance(item, dict):
+                continue
+            stem_type = str(item.get("stem_type") or "").strip().lower()
+            conf = float(item.get("confidence") or 0.0)
+            offset_sec = float(item.get("offset_sec") or 0.0)
+            yt_id = str(item.get("youtube_id") or "").strip()
+            src_info = f" (`{yt_id}`, offset `{offset_sec:+.3f}s`)" if yt_id else f" (offset `{offset_sec:+.3f}s`)"
+            if conf >= min_confidence:
+                eligible_rows.append(
+                    f"- **`{track_id}` / `{stem_type}`**: confidence `{conf:.4f}`{src_info} -> set `\"stem_source\": \"external_found\"`"
+                )
+            else:
+                low_conf_rows.append(
+                    f"- `{track_id}` / `{stem_type}`: confidence `{conf:.4f}` (< `{min_confidence:.2f}`) -> keep `\"stem_source\": \"separated\"`"
+                )
+
+    if not eligible_rows and not low_conf_rows:
+        return ""
+
+    lines = [
+        "## Verified External Studio Stems (`external_manifest.json`)",
+        f"Use `\"stem_source\": \"external_found\"` ONLY for aligned external stems with confidence `>= {min_confidence:.2f}` (all others remain `\"separated\"`):",
+        "",
+    ]
+    lines.extend(eligible_rows)
+    if low_conf_rows:
+        if eligible_rows:
+            lines.append("")
+        lines.extend(low_conf_rows)
+    lines.append("")
+    return "\n".join(lines)
 
 
 def validate_arrangement(
@@ -299,6 +404,10 @@ def build_prompt_packet(
     if iterate_from is not None:
         prev_p = Path(iterate_from)
         if prev_p.exists():
+            try:
+                prev_json_compact = json.dumps(load_json(prev_p), separators=(",", ":"), ensure_ascii=False)
+            except Exception:
+                prev_json_compact = prev_p.read_text(encoding="utf-8").strip()
             sections.extend(
                 [
                     "## Round-2+ Refinement Context (Previous Arrangement)",
@@ -309,7 +418,7 @@ def build_prompt_packet(
                     "",
                     "### Previous Arrangement JSON",
                     "```json",
-                    prev_p.read_text(encoding="utf-8").strip(),
+                    prev_json_compact,
                     "```",
                     "",
                 ]
@@ -331,13 +440,17 @@ def build_prompt_packet(
             sections.append(f"{idx}. **{label}** — {parts_str}")
         sections.append("")
 
+    ext_summary = _collect_external_stems_summary(dirs["stems"])
+    if ext_summary:
+        sections.append(ext_summary)
+
     sections.extend(
         [
             "---",
             "",
             "## Song Analysis Packet (`analysis.json`)",
             "```json",
-            json.dumps(compact_analysis, indent=2, ensure_ascii=False),
+            json.dumps(compact_analysis, separators=(",", ":"), ensure_ascii=False),
             "```",
             "",
             "---",
@@ -345,7 +458,7 @@ def build_prompt_packet(
             "## Required Output Contract (`schemas/arrangement.schema.json`)",
             "Return ONLY a single valid JSON object conforming strictly to this schema (no markdown commentary outside the JSON):",
             "```json",
-            schema_text.strip(),
+            _minify_schema_for_prompt(schema_text),
             "```",
             "",
         ]
@@ -428,7 +541,8 @@ def run_chatgpt_codex(
     version: int = 1,
     model: Optional[str] = None,
     image_paths: Optional[list[Path]] = None,
-    timeout_sec: int = 300,
+    timeout_sec: int = 600,
+    reasoning_effort: Optional[str] = None,
 ) -> dict[str, Any]:
     """Invoke `codex exec` using the user's ChatGPT subscription and save validated arrangement JSON."""
     status = check_codex_status()
@@ -470,6 +584,8 @@ def run_chatgpt_codex(
             "--output-last-message",
             str(out_msg_file),
         ]
+        if reasoning_effort and reasoning_effort.strip():
+            cmd.extend(["-c", f"model_reasoning_effort={reasoning_effort.strip().lower()}"])
         for img in image_paths or []:
             if Path(img).exists():
                 cmd.extend(["-i", str(img)])
@@ -552,6 +668,18 @@ def main(argv: Optional[list[str]] = None) -> int:
         help="Optional audition audio/PNG paths to include in the multimodal refinement brief",
     )
     parser.add_argument("--model", help="Optional model override for `codex exec` (e.g. gpt-5.4)")
+    parser.add_argument(
+        "--reasoning-effort",
+        choices=["low", "medium", "high", "xhigh"],
+        default=None,
+        help="Optional Codex reasoning effort override (e.g. medium for Round-2 polish)",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        default=600,
+        help="Subprocess timeout in seconds for codex exec (default: 600)",
+    )
     parser.add_argument("--validate", help="Validate an existing arrangement JSON file against the schema and exit")
     args = parser.parse_args(argv)
 
@@ -583,7 +711,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         feedback=args.feedback,
         audition_artifacts=args.audition_files,
     )
-    print(f"Wrote arrangement prompt packet: {brief}")
+    brief_bytes = brief.stat().st_size
+    print(f"Wrote arrangement prompt packet: {brief} ({brief_bytes / 1024.0:.1f} KB, ~{int(brief_bytes / 4):,} est. tokens)")
 
     if args.provider == "export":
         print(
@@ -600,6 +729,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         version=args.version,
         model=args.model,
         image_paths=pngs,
+        timeout_sec=args.timeout,
+        reasoning_effort=args.reasoning_effort,
     )
     if not res["ok"]:
         print(f"[arrange_runner] {res.get('error')}")
