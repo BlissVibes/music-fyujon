@@ -187,8 +187,13 @@ def _load_stem_audio(
             raise FileNotFoundError(f"Full mix audio not found for '{tid}' in {media_dir}")
         return _read(p)
 
-    # Prefer external_found aligned stem when requested
+    # Prefer external_found aligned stem when requested (checks stems/<tid>/external/<stem>.wav first)
     if src_l == "external_found" and stem_dir.exists():
+        ext_subdir = stem_dir / "external"
+        if ext_subdir.exists():
+            ext_sub_p = find_file_ci(ext_subdir, f"{stem_l}.wav")
+            if ext_sub_p is not None:
+                return _read(ext_sub_p)
         ext_p = find_file_ci(stem_dir, f"external_{stem_l}.wav")
         if ext_p is not None:
             return _read(ext_p)
@@ -790,14 +795,30 @@ def _render_core(
             continue
         seg = full_stem[s_i:e_i].copy()
 
-        # Compute stretch ratio & pitch shift
+        # Compute stretch ratio & pitch shift (supporting per-clip fit_to_clip / metric_4_3 chunk stretching)
         source_bpm = float(tr_meta.get("source_bpm", clock.base_bpm))
-        stretch_mode = str(tr_meta.get("stretch_mode", "normal")).strip().lower()
-        mode_mult = 0.5 if stretch_mode == "half_time" else (2.0 if stretch_mode == "double_time" else 1.0)
-        eff_source_bpm = max(20.0, source_bpm * mode_mult)
+        stretch_mode = str(clip.get("stretch_mode") or tr_meta.get("stretch_mode", "normal")).strip().lower()
         mid_bar = 0.5 * (item["start_bar"] + item["end_bar"])
         target_bpm = clock.bpm_at_bar(mid_bar)
-        tempo_ratio = target_bpm / eff_source_bpm
+        clip_target_sec = max(0.05, (item["end_sample"] - item["start_sample"]) / float(sr))
+        src_dur_sec = max(0.05, src_e - src_s)
+        is_looped = bool(clip.get("loop", False))
+
+        if stretch_mode == "fit_to_clip" and not is_looped:
+            tempo_ratio = float(max(0.50, min(2.00, src_dur_sec / clip_target_sec)))
+        elif stretch_mode == "metric_4_3":
+            eff_source_bpm = max(20.0, source_bpm * (4.0 / 3.0))
+            tempo_ratio = target_bpm / eff_source_bpm
+        else:
+            mode_mult = 0.5 if stretch_mode == "half_time" else (2.0 if stretch_mode == "double_time" else 1.0)
+            eff_source_bpm = max(20.0, source_bpm * mode_mult)
+            tempo_ratio = target_bpm / eff_source_bpm
+            # For non-looped normal chunks whose explicit [source_start_sec, source_end_sec] maps cleanly
+            # onto timeline_duration_bars, warp chunk duration directly so there's zero trailing gap/cutoff.
+            if not is_looped and stretch_mode == "normal":
+                direct_ratio = src_dur_sec / clip_target_sec
+                if 0.50 <= direct_ratio <= 2.00 and abs(direct_ratio - tempo_ratio) > 0.015:
+                    tempo_ratio = float(direct_ratio)
         pitch_st = float(clip.get("pitch_shift_semitones", tr_meta.get("pitch_shift_semitones", 0.0)))
 
         # Drums don't get harmonic pitch-shift unless explicitly overridden on the clip
@@ -912,6 +933,42 @@ def _render_core(
     rms_val = float(np.sqrt(np.mean(mastered.astype(np.float64) ** 2))) if mastered.size else 0.0
     rms_dbfs = round(20.0 * math.log10(max(rms_val, 1e-9)), 2)
 
+    # Continuity & overlap audit
+    dur_s = mastered.shape[0] / float(sr)
+    audit_start_s = min(4.0, dur_s * 0.15)
+    audit_end_s = max(audit_start_s + 0.5, dur_s - 6.0, dur_s * 0.85)
+    win_samp = max(1, int(0.5 * sr))
+    dropout_windows = 0
+    pos_s = int(audit_start_s * sr)
+    end_s = min(mastered.shape[0], int(audit_end_s * sr))
+    while pos_s + win_samp <= end_s:
+        chunk_rms = float(np.sqrt(np.mean(mastered[pos_s : pos_s + win_samp].astype(np.float64) ** 2)))
+        chunk_db = 20.0 * math.log10(max(chunk_rms, 1e-9))
+        if chunk_db < -38.0:
+            dropout_windows += 1
+        pos_s += win_samp
+
+    n_bars_int = max(1, int(round(win_e_bar - win_s_bar)))
+    overlap_bars = 0
+    for b_idx in range(n_bars_int):
+        b_mid = win_s_bar + b_idx + 0.5
+        active_tids = {it["track_id"].lower() for it in placed if it["start_bar"] <= b_mid <= it["end_bar"]}
+        if len(active_tids) >= 2:
+            overlap_bars += 1
+    overlap_bars_pct = round(100.0 * overlap_bars / float(n_bars_int), 1)
+
+    hard_seams = 0
+    all_spans = [(float(c["timeline_start_bar"]), float(c["timeline_start_bar"]) + float(c["timeline_duration_bars"])) for c in clips]
+    for sec in arrangement.get("sections", []) or []:
+        b = float(sec.get("start_bar", 0.0))
+        if b <= win_s_bar or b >= win_e_bar:
+            continue
+        spanning = any(s0 < b - 0.05 and s1 > b + 0.05 for s0, s1 in all_spans)
+        ending_at_b = any(abs(s1 - b) <= 0.05 for _, s1 in all_spans)
+        starting_at_b = any(abs(s0 - b) <= 0.05 for s0, _ in all_spans)
+        if not spanning and ending_at_b and starting_at_b:
+            hard_seams += 1
+
     meta = {
         "slug": clean_slug,
         "sample_rate": sr,
@@ -919,12 +976,17 @@ def _render_core(
         "end_bar": win_e_bar,
         "start_sec": round(win_s_sec, 3),
         "end_sec": round(win_e_sec, 3),
-        "duration_sec": round(mastered.shape[0] / float(sr), 3),
+        "duration_sec": round(dur_s, 3),
         "peak_dbfs": peak_dbfs,
         "rms_dbfs": rms_dbfs,
         "clips_rendered": len(placed),
         "stretch_backends": sorted(backends_used),
         "auto_hpf_events": auto_hpf_events,
+        "continuity": {
+            "dropout_windows": dropout_windows,
+            "overlap_bars_pct": overlap_bars_pct,
+            "hard_seams": hard_seams,
+        },
     }
     return mastered, meta
 
@@ -1138,10 +1200,12 @@ def main(argv: Optional[list[str]] = None) -> int:
         auto_bass_hpf=not args.no_auto_hpf,
         validate=not args.no_validate,
     )
+    cont = res.get("continuity") or {}
     print(
         f"Rendered '{res['wav_path']}' ({res['duration_sec']}s, peak={res['peak_dbfs']} dBFS, "
         f"rms={res['rms_dbfs']} dBFS, clips={res['clips_rendered']}, "
-        f"auto_hpf={len(res['auto_hpf_events'])}, backends={res['stretch_backends']})"
+        f"auto_hpf={len(res['auto_hpf_events'])}, backends={res['stretch_backends']}, "
+        f"continuity=(dropouts={cont.get('dropout_windows', 0)}, overlap={cont.get('overlap_bars_pct', 0)}%, hard_seams={cont.get('hard_seams', 0)}))"
     )
     if res["mp3_path"]:
         print(f"MP3: {res['mp3_path']}")

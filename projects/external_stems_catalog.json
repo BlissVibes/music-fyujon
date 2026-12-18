@@ -1,0 +1,979 @@
+{
+  "schema_version": "1.0",
+  "generated_for": "Music Fyujon",
+  "total_songs": 11,
+  "summary": {
+    "true_studio_multitracks_count": 7,
+    "partial_official_stems_count": 1,
+    "no_official_multitrack_count": 3,
+    "true_studio_multitrack_songs": [
+      "Billy Idol - Rebel Yell",
+      "Carly Rae Jepsen - Call Me Maybe",
+      "LMFAO - Party Rock Anthem",
+      "Bruno Mars - Locked Out of Heaven",
+      "Britney Spears - ...Baby One More Time",
+      "Donna Summer - Hot Stuff",
+      "Darude - Sandstorm"
+    ],
+    "partial_official_stem_songs": [
+      "Adele - Rolling in the Deep"
+    ],
+    "instrumental_or_ai_demix_only_songs": [
+      "Puffy AmiYumi - Teen Titans Theme",
+      "Robyn - Dancing On My Own",
+      "Röyksopp & Robyn - Do It Again"
+    ]
+  },
+  "tracks": [
+    {
+      "id": "puffy_amiyumi_teen_titans_theme",
+      "index": 1,
+      "artist": "Puffy AmiYumi",
+      "title": "Teen Titans Theme",
+      "projects": [
+        "teen_titans_x_rebel_yell"
+      ],
+      "studio_multitrack_status": "none",
+      "has_true_studio_multitracks": false,
+      "master_origins": [
+        "Official/game-ripped instrumental from PS2/GameCube/Xbox Teen Titans game & TV intro",
+        "Community Rock Band 3 custom chart (RhythmVerse; NOT official DLC)"
+      ],
+      "available_stems": [
+        "instrumental_game_rip"
+      ],
+      "recommended_pipeline": "Use game-ripped YouTube instrumental for clean beds or phase-assisted vocal extraction alongside local AI demixing (Demucs / BS-RoFormer).",
+      "sources": [
+        {
+          "label": "Puffy AmiYumi - Teen Titans Theme (Instrumental) [Ben10Petya]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=KhGRbKLi460",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "instrumental"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Teen Titans Intro Theme (Instrumental) [charlestheguru]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=9qFIoCNv-Yw",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "instrumental"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Rock Band 3 Custom Chart Reference [RhythmicMelody39 / RhythmVerse]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=8WXM8cmaiRI",
+          "access_type": "reference_only",
+          "stem_types": [
+            "custom_chart_reference"
+          ],
+          "requires_account": false
+        }
+      ]
+    },
+    {
+      "id": "billy_idol_rebel_yell",
+      "index": 2,
+      "artist": "Billy Idol",
+      "title": "Rebel Yell",
+      "projects": [
+        "teen_titans_x_rebel_yell"
+      ],
+      "studio_multitrack_status": "full_studio_master",
+      "has_true_studio_multitracks": true,
+      "master_origins": [
+        "30-track L&R 1983 studio master multitrack session",
+        "10-stem Jammit (JMT) official release",
+        "Rock Band 2 official DLC (August 25, 2009)"
+      ],
+      "available_stems": [
+        "lead_vocals",
+        "backing_vocals",
+        "lead_and_rhythm_guitars",
+        "keyboards_synths",
+        "bass",
+        "drums_multitrack",
+        "drums_and_bass"
+      ],
+      "recommended_pipeline": "Download the verified 5-stem YouTube studio suite via yt-dlp immediately, or grab the lossless 30-track 1983 studio session from ClubRemixer.",
+      "sources": [
+        {
+          "label": "Billy Idol - Rebel Yell (Vocals Only) [Isolated Tracks]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=GrezYq-YR28",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "vocals"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Billy Idol - Rebel Yell (Guitars Only) [Isolated Tracks]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=UB-3HEfpWS4",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "guitar"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Billy Idol - Rebel Yell (Keyboards Only) [Isolated Tracks]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=F2lvbp2wlZE",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "keyboards"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Billy Idol - Rebel Yell (Drums Only) [Isolated Tracks]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=VTnTX32f830",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "drums"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Billy Idol - Rebel Yell (Bass Only) [Isolated Tracks]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=hYtgXSbMpsk",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "bass"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Billy Idol - Rebel Yell (Drums & Bass Only) [Isolated Tracks]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=J_chMIGmGWI",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "drums",
+            "bass"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Billy Idol - Rebel Yell (1983) 30-Track L&R Studio Session",
+          "platform": "clubremixer",
+          "url": "https://clubremixer.com/billy-idol-rebel-yell-1983-30-tracks-r-l/",
+          "access_type": "community_archive_mirror",
+          "stem_types": [
+            "full_30_track_master"
+          ],
+          "requires_account": false,
+          "notes": "Manual browser download via third-party filehost mirrors."
+        },
+        {
+          "label": "Billy Idol Multitrack Masterpost (30-Track, Jammit 10-Stem, RB2)",
+          "platform": "clubremixer",
+          "url": "https://clubremixer.com/billy-idol-multitrack-masterpost/",
+          "access_type": "community_archive_mirror",
+          "stem_types": [
+            "full_30_track_master",
+            "jammit_10_stems",
+            "rock_band_stems"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "RemixPacks.net VA Multitracks & Stems Archive",
+          "platform": "remixpacks",
+          "url": "https://remixpacks.net/va-multitracks-stems/",
+          "access_type": "community_archive_mirror",
+          "stem_types": [
+            "multitrack_pack"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Rebel Yell Multitrack Stems & Backing Tracks [StemsXLab]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=G8RBEL1Otio",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "stems_overview"
+          ],
+          "requires_account": false
+        }
+      ]
+    },
+    {
+      "id": "carly_rae_jepsen_call_me_maybe",
+      "index": 3,
+      "artist": "Carly Rae Jepsen",
+      "title": "Call Me Maybe",
+      "projects": [
+        "call_me_maybe_x_party_rock"
+      ],
+      "studio_multitrack_status": "full_studio_master",
+      "has_true_studio_multitracks": true,
+      "master_origins": [
+        "Official 10-stem studio pack (RemixPacks)",
+        "Rock Band 3 official DLC",
+        "Fortnite Festival official Jam Track (March 2024)"
+      ],
+      "available_stems": [
+        "lead_vocals",
+        "backing_vocals",
+        "strings_synth_hooks",
+        "guitar",
+        "bass",
+        "drums",
+        "percussion_fx"
+      ],
+      "recommended_pipeline": "Grab the 10-stem pack from RemixPacks for full studio granularity, or fetch Fortnite Festival stems & studio acapella via yt-dlp / Audio.com.",
+      "sources": [
+        {
+          "label": "Call Me Maybe - Stems (FNFestival) [FNFestival Stems]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=RYUh7B9ky9A",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "fortnite_festival_stems"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "RemixPacks.net - Carly Rae Jepsen Call Me Maybe (10 Stems)",
+          "platform": "remixpacks",
+          "url": "https://remixpacks.net/va-multitracks-stems/",
+          "access_type": "community_archive_mirror",
+          "stem_types": [
+            "official_10_stems"
+          ],
+          "requires_account": false,
+          "notes": "Listed under VA Multitracks & Stems; manual browser download."
+        },
+        {
+          "label": "Carly Rae Jepsen - Call Me Maybe Studio Acapella [xman849]",
+          "platform": "audio.com",
+          "url": "https://audio.com/xman849/audio/carly-rae-jepsen-call-me-maybe-studio-acapella",
+          "access_type": "public_stream_download",
+          "stem_types": [
+            "acapella"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Carly Rae Jepsen - Call Me Maybe (Studio Filtered Acapella - Lead Voice)",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=hlgYriUxLN8",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "acapella"
+          ],
+          "requires_account": false
+        }
+      ]
+    },
+    {
+      "id": "lmfao_party_rock_anthem",
+      "index": 4,
+      "artist": "LMFAO",
+      "title": "Party Rock Anthem",
+      "projects": [
+        "call_me_maybe_x_party_rock"
+      ],
+      "studio_multitrack_status": "full_studio_master",
+      "has_true_studio_multitracks": true,
+      "master_origins": [
+        "Rock Band 3/4 official DLC ({RB4})",
+        "Fortnite Festival official Jam Track",
+        "Official studio acapella & promo instrumental"
+      ],
+      "available_stems": [
+        "lead_vocals",
+        "backing_vocals_chants",
+        "synth_leads",
+        "bass_synth",
+        "electronic_drums",
+        "crowd_fx"
+      ],
+      "recommended_pipeline": "Grab the {RB4} Rock Band multitrack archive from RemixPacks and cross-check with Fortnite Festival stems & studio acapella on YouTube.",
+      "sources": [
+        {
+          "label": "Party Rock Anthem - Stems (FN Festival) [FNFestival Stems]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=GecrZ84FiWQ",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "fortnite_festival_stems"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "RemixPacks.net - LMFAO Party Rock Anthem {RB4}",
+          "platform": "remixpacks",
+          "url": "https://remixpacks.net/va-multitracks-stems/",
+          "access_type": "community_archive_mirror",
+          "stem_types": [
+            "rock_band_stems"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "LMFAO - Party Rock Anthem - Acapella Studio [Mr Multitrack Stems]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=fXDWEpOp9g0",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "acapella",
+            "stems_preview"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "ClubRemixer Multitracks Directory",
+          "platform": "clubremixer",
+          "url": "https://clubremixer.com/multitracks/",
+          "access_type": "community_archive_mirror",
+          "stem_types": [
+            "multitrack_pack"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "1Acapella - LMFAO Party Rock Anthem Studio Acapella & Stems",
+          "platform": "1acapella",
+          "url": "https://1acapella.com/product/lmfao-party-rock-anthem-studio-acapella-studio-stems/",
+          "access_type": "commercial_reference_only",
+          "stem_types": [
+            "acapella",
+            "stems"
+          ],
+          "requires_account": true,
+          "notes": "Paid storefront listing included for reference only."
+        }
+      ]
+    },
+    {
+      "id": "bruno_mars_locked_out_of_heaven",
+      "index": 5,
+      "artist": "Bruno Mars",
+      "title": "Locked Out of Heaven",
+      "projects": [
+        "locked_out_x_rolling_deep"
+      ],
+      "studio_multitrack_status": "full_studio_master",
+      "has_true_studio_multitracks": true,
+      "master_origins": [
+        "Leaked 24-track studio Pro Tools multitrack session",
+        "Rock Band 4 official DLC",
+        "Fortnite Festival official Jam Track"
+      ],
+      "available_stems": [
+        "kick",
+        "snare",
+        "overheads_drums",
+        "hand_claps_percussion",
+        "bass_guitar",
+        "rhythm_and_lead_guitars",
+        "vintage_synths_keys",
+        "lead_vocals",
+        "backing_vocals_chants"
+      ],
+      "recommended_pipeline": "Use the 24-track Pro Tools multitrack session (via Reddit r/Multitrack / RemixPacks) or Fortnite Festival 5-stems on YouTube for zero-artifact instrumental beds.",
+      "sources": [
+        {
+          "label": "Bruno Mars - Locked Out Of Heaven (Multitrack) (24 Tracks) [Musicstems]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=43v6D44d1zs",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "full_24_track_preview"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Locked Out Of Heaven - Stems (FNFestival) [FNFestival Stems]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=hUXLfheQfpw",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "fortnite_festival_stems"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Reddit r/Multitrack - Bruno Mars Locked Out of Heaven 24-Track Thread",
+          "platform": "reddit",
+          "url": "https://www.reddit.com/r/Multitrack/comments/1pktfir/request_8_bruno_mars_locked_out_of_heaven_24/",
+          "access_type": "reddit_community_thread",
+          "stem_types": [
+            "full_24_track_master"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "RemixPacks.net Archive (Search Locked Out of Heaven)",
+          "platform": "remixpacks",
+          "url": "https://remixpacks.net/",
+          "access_type": "community_archive_mirror",
+          "stem_types": [
+            "full_24_track_master"
+          ],
+          "requires_account": false
+        }
+      ]
+    },
+    {
+      "id": "adele_rolling_in_the_deep",
+      "index": 6,
+      "artist": "Adele",
+      "title": "Rolling in the Deep",
+      "projects": [
+        "locked_out_x_rolling_deep"
+      ],
+      "studio_multitrack_status": "partial_official_stems",
+      "has_true_studio_multitracks": false,
+      "has_official_acapella_and_instrumental": true,
+      "master_origins": [
+        "Official label promo instrumental (with backing vocals)",
+        "Official studio acapella",
+        "SongStems.net multi-stem splits (NOT official Rock Band or Fortnite Festival DLC; RB3 C3 custom only)"
+      ],
+      "available_stems": [
+        "studio_acapella",
+        "official_instrumental_with_backing_vocals",
+        "drums_claps_split",
+        "bass_split",
+        "piano_split",
+        "guitar_split"
+      ],
+      "recommended_pipeline": "Fetch the official studio acapella and official instrumental via yt-dlp, plus check SongStems.net for separated instrument layers.",
+      "sources": [
+        {
+          "label": "SongStems.net - Adele - Rolling in the Deep Multitrack",
+          "platform": "songstems",
+          "url": "https://songstems.net/stem/adele-rolling-in-the-deep-multitrack",
+          "access_type": "free_account_required",
+          "stem_types": [
+            "multitrack_stems"
+          ],
+          "requires_account": true
+        },
+        {
+          "label": "Adele - Rolling In The Deep (Official Instrumental/Vocal Stems Acapella) [Renan Emílio]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=8D3fhnhmAv8",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "acapella",
+            "instrumental",
+            "stems"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Adele - Rolling In The Deep (Studio Acapella) (HD) [AcapellasHD]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=n84uLQanjBg",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "studio_acapella"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Adele Rolling In The Deep Instrumental Original With Backing Vocals Official [TheInstrumentalCollector]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=TnM02kJBvSw",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "official_instrumental"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Adele - Rolling in the Deep (Acapella) Vocals Only [Acapella Hub]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=Gl-Tgqjk2j0",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "acapella"
+          ],
+          "requires_account": false
+        }
+      ]
+    },
+    {
+      "id": "robyn_dancing_on_my_own",
+      "index": 7,
+      "artist": "Robyn",
+      "title": "Dancing On My Own",
+      "projects": [
+        "dancing_on_my_own_x_do_it_again"
+      ],
+      "studio_multitrack_status": "none",
+      "has_true_studio_multitracks": false,
+      "master_origins": [
+        "Official Radio Mix Instrumental",
+        "Community AI/UVR separated stems (r/StemsMusic)",
+        "Reverb Machine synth-by-synth instrumental remake"
+      ],
+      "available_stems": [
+        "official_radio_mix_instrumental",
+        "community_extracted_acapella",
+        "community_ai_4_stems",
+        "synth_remake_instrumental"
+      ],
+      "recommended_pipeline": "Use the official Radio Mix instrumental for clean beds or phase-assisted vocal extraction, paired with local BS-RoFormer/Demucs separation.",
+      "sources": [
+        {
+          "label": "Robyn - Dancing On My Own (Radio Mix) (Instrumental) [Dannylation]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=4ZOxnorVCNg",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "official_instrumental"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Dancing On My Own - Robyn [Vocals / Acapella] HQ [Stems hub]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=jyabjCd_-eE",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "acapella"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Robyn - Dancing On My Own [4K HQ A cappella Version] [Def Makaveli]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=OWU-3BkFYl4",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "acapella"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Robyn - Dancing On My Own (Instrumental Synth Remake) [Reverb Machine]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=IFeqv_PCCOs",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "synth_remake_instrumental"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Reddit r/StemsMusic - Dancing On My Own Robyn Stems",
+          "platform": "reddit",
+          "url": "https://www.reddit.com/r/StemsMusic/comments/1uxs120/dancing_on_my_own_robyn_stems/",
+          "access_type": "reddit_community_thread",
+          "stem_types": [
+            "community_ai_stems"
+          ],
+          "requires_account": false
+        }
+      ]
+    },
+    {
+      "id": "royksopp_robyn_do_it_again",
+      "index": 8,
+      "artist": "Röyksopp & Robyn",
+      "title": "Do It Again",
+      "projects": [
+        "dancing_on_my_own_x_do_it_again",
+        "do_it_again_x_baby_one_more_time"
+      ],
+      "studio_multitrack_status": "none",
+      "has_true_studio_multitracks": false,
+      "master_origins": [
+        "Unreleased/unofficial instrumentals (Original EP version & RYXP Version via Exoptable)",
+        "Official remix EPs (club/radio mixes only; no official public multitrack pack)"
+      ],
+      "available_stems": [
+        "unreleased_instrumental",
+        "unofficial_ryxp_instrumental"
+      ],
+      "recommended_pipeline": "Fetch Exoptable's unreleased instrumental via yt-dlp for clean instrumental beds and pair with high-grade local AI demixing (Demucs htdemucs_ft / BS-RoFormer) on lossless audio.",
+      "sources": [
+        {
+          "label": "Röyksopp & Robyn - Do It Again [Unreleased Instrumental] [Exoptable]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=WM7Ohd5UDbA",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "instrumental"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Röyksopp & Robyn - Do It Again [Exoptable's Unofficial Instrumental]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=08IFUMdcFNE",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "instrumental"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Röyksopp - Do It Again (RYXP Version) [Exoptable's Unofficial Instrumental]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=cYaHLZIbtZI",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "instrumental_remix"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Reddit r/Royksopp - Community Isolation Discussion",
+          "platform": "reddit",
+          "url": "https://www.reddit.com/r/Royksopp/comments/s35kle/r%C3%B6yksopp_robyn_monument_instrumentalized/",
+          "access_type": "reddit_community_thread",
+          "stem_types": [
+            "community_discussion"
+          ],
+          "requires_account": false
+        }
+      ]
+    },
+    {
+      "id": "britney_spears_baby_one_more_time",
+      "index": 9,
+      "artist": "Britney Spears",
+      "title": "...Baby One More Time",
+      "projects": [
+        "do_it_again_x_baby_one_more_time"
+      ],
+      "studio_multitrack_status": "full_studio_master",
+      "has_true_studio_multitracks": true,
+      "master_origins": [
+        "Official Cheiron Studios (Max Martin & Rami Yacoub) 7-stem studio multitrack leak",
+        "Official CD-single instrumental & dry studio acapella"
+      ],
+      "available_stems": [
+        "lead_vocals",
+        "backing_vocals_nana_hedin",
+        "drums_programmed",
+        "bass_thomas_lindberg",
+        "guitar_johan_carlberg",
+        "keyboards_synths_piano",
+        "pads_fx"
+      ],
+      "recommended_pipeline": "Download the 7-stem RAR pack from RemixPacks.net for full studio separation, or fetch the verified 100% official studio acapella and stem showcases via yt-dlp.",
+      "sources": [
+        {
+          "label": "RemixPacks.net - Britney Spears Baby One More Time (7 Stems).rar",
+          "platform": "remixpacks",
+          "url": "https://remixpacks.net/britney-spears-multitracks-stems/",
+          "access_type": "community_archive_mirror",
+          "stem_types": [
+            "official_7_stems"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "SongStems.net - Britney Spears Baby One More Time Instrumental",
+          "platform": "songstems",
+          "url": "https://songstems.net/stem/britney-spears-baby-one-more-time-instrumental",
+          "access_type": "free_account_required",
+          "stem_types": [
+            "official_instrumental"
+          ],
+          "requires_account": true
+        },
+        {
+          "label": "...Baby One More Time by Britney Spears OFFICIAL MULTITRACK STEMS [Multitracks & Stems]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=afUA3e5Ev3w",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "official_multitrack_stems"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Britney Spears - ...Baby One More Time (Official Stems) [JackSProductions]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=JHrD9OgPky8",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "official_stems"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Britney Spears Baby One More Time Official Instrumental/Vocal Stems [Stems Pop]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=gp7j5LHughs",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "official_stems"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Britney Spears - ...Baby One More Time (Acapella 100% OFFICIAL) [VELPaola]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=82lbiwj0s2g",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "studio_acapella"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Britney Spears - ...Baby One More Time (Studio Acapella) [strizzacervelli]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=YeDLMVhKNpI",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "studio_acapella"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Britney Spears - ...Baby One More Time - Acapella - Vocals Only [Only Music Acapella]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=lOi_etvq6wQ",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "studio_acapella"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "1Acapella - Britney Spears Baby One More Time Studio Acapella & Stems",
+          "platform": "1acapella",
+          "url": "https://1acapella.com/product/britney-spears-baby-one-more-time-studio-acapella-stems/",
+          "access_type": "commercial_reference_only",
+          "stem_types": [
+            "acapella",
+            "stems"
+          ],
+          "requires_account": true,
+          "notes": "Paid storefront listing included for reference only."
+        }
+      ]
+    },
+    {
+      "id": "donna_summer_hot_stuff",
+      "index": 10,
+      "artist": "Donna Summer",
+      "title": "Hot Stuff",
+      "projects": [
+        "hot_stuff_x_sandstorm_orchestra"
+      ],
+      "studio_multitrack_status": "full_studio_master",
+      "has_true_studio_multitracks": true,
+      "master_origins": [
+        "Leaked 23-track Mono 44.1kHz/16-bit 1979 studio master tape (Giorgio Moroder & Pete Bellotte)",
+        "NOT official Rock Band, Guitar Hero, or Fortnite Festival DLC (RB3 fan customs use the leaked 23-track master)"
+      ],
+      "available_stems": [
+        "kick",
+        "snare",
+        "hihat_toms_overheads",
+        "percussion_cowbell",
+        "bass",
+        "giorgio_moroder_synths_keys",
+        "rhythm_guitar",
+        "jeff_skunk_baxter_guitar_solo",
+        "lead_vocals_dry_and_doubles",
+        "backing_vocals"
+      ],
+      "recommended_pipeline": "Grab the 23-track 44.1kHz/16-bit studio master from ClubRemixer for complete disco-rock mix control, or fetch the dry studio acapellas immediately via yt-dlp.",
+      "sources": [
+        {
+          "label": "ClubRemixer - Donna Summer Hot Stuff (Multitrack)(23 Mono Tracks)(44.1k-16bit)",
+          "platform": "clubremixer",
+          "url": "https://clubremixer.com/donna-summer-hot-stuff-multitrack23-mono-tracks44-1k-16bit/",
+          "access_type": "community_archive_mirror",
+          "stem_types": [
+            "full_23_track_mono_master"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "ClubRemixer - Donna Summer Multitracks Masterpost",
+          "platform": "clubremixer",
+          "url": "https://clubremixer.com/donna-summer-multitracks-masterpost/",
+          "access_type": "community_archive_mirror",
+          "stem_types": [
+            "full_23_track_mono_master"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Donna Summer - Hot Stuff (STUDIO ACAPELLA) [otzi]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=e9f1cdc7JYY",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "studio_acapella"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Donna Summer - Hot Stuff (Dry Acapella) [Awdeel]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=qwbcYAbv_vM",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "dry_acapella"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Donna Summer - Hot Stuff (A capella - Multitrack) [SILVERGOLD97]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=3o3m8Y6rZmQ",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "studio_acapella"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Donna Summer - Hot Stuff (Stems Original / Acapella Studio) [Mr Multitrack Stems]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=Ljdefw53l4w",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "studio_stems",
+            "acapella"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Donna Summer - Hot Stuff (Drums and Vocals Only) [Jay isolated tracks]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=vXYl8f_8LEM",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "drums",
+            "vocals"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Hot Stuff Donna Summer STEM TOUR [SOUNDS LIKE EMMA]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=zcF42rzmj1c",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "stem_tour_reference"
+          ],
+          "requires_account": false
+        }
+      ]
+    },
+    {
+      "id": "darude_sandstorm",
+      "index": 11,
+      "artist": "Darude",
+      "title": "Sandstorm (Original & Orchestral)",
+      "projects": [
+        "hot_stuff_x_sandstorm_orchestra"
+      ],
+      "studio_multitrack_status": "full_game_master_plus_midi_orchestral",
+      "has_true_studio_multitracks": true,
+      "master_origins": [
+        "Fortnite Festival Season 2 official 5-stem pack (48kHz/32-bit, March 2024)",
+        "Public arrangement MIDI files (BitMidi, MIDIWorld)",
+        "Live symphonic orchestral recordings (SYNTHONY Melbourne Symphony Orchestra / Auckland Philharmonia & Shadowfall Orchestra)"
+      ],
+      "available_stems": [
+        "ff_lead_synth",
+        "ff_bass",
+        "ff_drums_percussion",
+        "ff_secondary_synth_fx",
+        "ff_backing_slot",
+        "full_arrangement_midi",
+        "live_orchestral_recordings"
+      ],
+      "recommended_pipeline": "Combine the official Fortnite Festival 5-stem 48k/32-bit pack from ClubRemixer with live SYNTHONY orchestral audio (yt-dlp) and/or direct BitMidi files routed through orchestral string/brass synths.",
+      "sources": [
+        {
+          "label": "ClubRemixer - Darude Sandstorm (Fortnite Festival 5 Stems 48k-32bit)",
+          "platform": "clubremixer",
+          "url": "https://clubremixer.com/darude-sandstorm-ff-5-stems48k-32bit/",
+          "access_type": "community_archive_mirror",
+          "stem_types": [
+            "fortnite_festival_5_stems_48k_32bit"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "BitMidi - Darude Sandstorm MIDI",
+          "platform": "bitmidi",
+          "url": "https://bitmidi.com/darude-sandstorm-mid",
+          "access_type": "direct_free_download",
+          "stem_types": [
+            "midi"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "MIDIWorld - Darude Sandstorm MIDI",
+          "platform": "midiworld",
+          "url": "https://www.midiworld.com/files/824/",
+          "access_type": "direct_free_download",
+          "stem_types": [
+            "midi"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "SYNTHONY - Darude 'Sandstorm' (Live at SYNTHONY ORIGINS 2025)",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=fFiRpu_4bV4",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "orchestral_live"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "SYNTHONY - Darude Sandstorm (Live from Melbourne - Melbourne Symphony Orchestra 4K)",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=qYAv8iiYLG4",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "orchestral_live"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "DARUDE - SANDSTORM (Epic Energetic Orchestral Dark Gothic Symphony) [Shadowfall Orchestra]",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=cDDNlWMbDRM",
+          "access_type": "yt_dlp_ready",
+          "stem_types": [
+            "orchestral_cover"
+          ],
+          "requires_account": false
+        },
+        {
+          "label": "Doctor Mix - Sandstorm 17-Track WAV Recreation Pack",
+          "platform": "doctormix",
+          "url": "https://doctormix.com/sound-packs/sandstorm",
+          "access_type": "commercial_reference_only",
+          "stem_types": [
+            "recreation_17_stems"
+          ],
+          "requires_account": true,
+          "notes": "Paid sound pack included for reference only."
+        }
+      ]
+    }
+  ]
+}

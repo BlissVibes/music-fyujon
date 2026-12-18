@@ -681,6 +681,19 @@ class FyujonAudioEngine {
 
       const srcStart = Math.max(0, Number(clip.source_start_sec || 0));
       const srcEnd = Math.min(buffer.duration, Number(clip.source_end_sec || buffer.duration));
+      const trackMeta = (arr.tracks || []).find((t) => norm(t.track_id) === norm(clip.track_id));
+      const clipTargetSec = Math.max(0.05, clipDur * secPerBar);
+      const srcSpanSec = Math.max(0.05, srcEnd - srcStart);
+      const cStretch = norm(clip.stretch_mode || trackMeta?.stretch_mode || "normal");
+      let rate = clamp(bpm / Number(trackMeta?.source_bpm || bpm), 0.65, 1.5);
+      if (cStretch === "metric_4_3") {
+        rate = clamp(bpm / (Number(trackMeta?.source_bpm || bpm) * (4 / 3)), 0.65, 1.5);
+      } else if (!clip.loop && (cStretch === "fit_to_clip" || cStretch === "normal")) {
+        const directRate = srcSpanSec / clipTargetSec;
+        if (directRate >= 0.65 && directRate <= 1.5) rate = directRate;
+      }
+      src.playbackRate.value = rate;
+
       if (clip.loop && srcEnd > srcStart + 0.05) {
         src.loop = true;
         src.loopStart = srcStart;
@@ -700,7 +713,8 @@ class FyujonAudioEngine {
       const remainingSec = Math.max(0.05, (clipEnd - Math.max(currentBar, clipStart)) * secPerBar);
 
       const loopLen = Math.max(0.1, srcEnd - srcStart);
-      const playOffset = clip.loop ? srcStart + (offsetIntoClipSec % loopLen) : srcStart + offsetIntoClipSec;
+      const offsetIntoSourceSec = offsetIntoClipSec * rate;
+      const playOffset = clip.loop ? srcStart + (offsetIntoSourceSec % loopLen) : srcStart + offsetIntoSourceSec;
 
       const fadeInSec = Math.max(0.015, Number(clip.fade_in_beats || 0) * secPerBeat);
       const rawFoBeats = Number(clip.fade_out_beats || 0);

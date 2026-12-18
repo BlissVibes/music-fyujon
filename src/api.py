@@ -552,17 +552,34 @@ def _scan_arrangements(project_dir: Path) -> list[dict[str, Any]]:
 
 
 def _build_blind_slots(slug: str, arrangements: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Deterministically shuffle arrangements into Mix A / Mix B / ... blind slots."""
+    """Put each provider's latest iteration into Mix A / Mix B (shuffled), then older versions."""
     if not arrangements:
         return []
 
-    def sort_key(item: dict[str, Any]) -> str:
+    def sort_hash(item: dict[str, Any]) -> str:
         raw = f"{slug.lower()}::{item['id'].lower()}::fyujon-blind-v1".encode("utf-8")
         return hashlib.sha256(raw).hexdigest()
 
-    shuffled = sorted(arrangements, key=sort_key)
+    # Pick the newest iteration per provider for the primary Mix A / Mix B showdown
+    by_provider: dict[str, list[dict[str, Any]]] = {}
+    for item in arrangements:
+        prov = str(item.get("provider", "unknown")).strip().lower()
+        by_provider.setdefault(prov, []).append(item)
+
+    primary: list[dict[str, Any]] = []
+    older: list[dict[str, Any]] = []
+    for prov_items in by_provider.values():
+        ranked = sorted(
+            prov_items,
+            key=lambda x: (int(x.get("iteration") or 1), str(x.get("id", "")).lower()),
+            reverse=True,
+        )
+        primary.append(ranked[0])
+        older.extend(ranked[1:])
+
+    ordered = sorted(primary, key=sort_hash) + sorted(older, key=lambda x: (-int(x.get("iteration") or 1), sort_hash(x)))
     slots: list[dict[str, Any]] = []
-    for idx, arr in enumerate(shuffled):
+    for idx, arr in enumerate(ordered):
         letter = chr(ord("A") + idx) if idx < 26 else str(idx + 1)
         slots.append(
             {

@@ -1,0 +1,45 @@
+{
+  "slug": "robyn_royksopp_britney_trilogy",
+  "project_name": "Robyn × Royksopp × Britney (3-Song Trilogy)",
+  "created_at": "2026-12-18T10:20:22.414271+00:00",
+  "updated_at": "2026-12-18T10:20:23.254785+00:00",
+  "tracks": [
+    {
+      "track_id": "dancing_on_my_own",
+      "title": "Dancing On My Own",
+      "artist": "Robyn",
+      "source_url": null,
+      "audio_path": "media/dancing_on_my_own.wav",
+      "video_path": "media/dancing_on_my_own.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 246.123,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T10:20:22.681709+00:00"
+    },
+    {
+      "track_id": "do_it_again",
+      "title": "Do It Again",
+      "artist": "Royksopp & Robyn",
+      "source_url": null,
+      "audio_path": "media/do_it_again.wav",
+      "video_path": "media/do_it_again.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 354.36,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T10:20:22.955295+00:00"
+    },
+    {
+      "track_id": "baby_one_more_time",
+      "title": "...Baby One More Time",
+      "artist": "Britney Spears",
+      "source_url": null,
+      "audio_path": "media/baby_one_more_time.wav",
+      "video_path": "media/baby_one_more_time.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 236.994,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T10:20:23.254785+00:00"
+    }
+  ],
+  "pinned_moments": []
+}

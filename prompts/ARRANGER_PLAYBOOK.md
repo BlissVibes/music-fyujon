@@ -4,21 +4,12 @@
 
 ---
 
-## 1. Tempo & BPM Guardrails
+## 1. Tempo, BPM & Chunk Timecode Stretching
 
-* **Linear Stretch Tolerances (for simultaneous 1:1 layering):**
-  * **Ideal:** $\le \pm 4\%$ BPM shift (transparent; preserves vocal cadence and drum pocket).
-  * **Acceptable:** $\pm 4\%$ to $\pm 8\%$ (safe with Rubber Band R3; shift instrumental slightly more than lead vocal).
-  * **Hard Ceiling:** **Never exceed $\pm 10\%$** on continuous lead vocals or primary drums. Beyond $\pm 10\%$, vocal phrasing breaks and groove pocket collapses.
-* **Choose Strategy by BPM Gap:**
-  * **Close BPM ($\le 8\%$ apart):** Choose one `master.bpm` near the midpoint (biased toward the stricter live vocal cadence). Set `stretch_mode: "normal"`.
-  * **Octave BPM ($\approx 2\times$ apart, within $\pm 8\%$ after halving/doubling):** Lock on one master grid using `stretch_mode: "half_time"` or `"double_time"`.
-  * **Wide BPM ($> 10\%$ apart and not $2\times$):** **Never linearly smash both songs to the midpoint.** Use one or more of these proven bridges:
-    1. **4:3 or 3:2 Phrase Slicing:** Check if $\text{BPM}_A \times \frac{4}{3}$ or $\frac{3}{2}$ falls within $\pm 8\%$ of $\text{BPM}_B$. Slice iconic 1–2 bar vocal/clap hooks and re-anchor them as tight rhythmic motifs on the target grid rather than stretching full verses.
-    2. **Isolated Acapella / Clap Bridge (2–4 bars):** Drop drums and bass completely so an unaccompanied vocal hook bridges cleanly into the new tempo.
-    3. **Breakdown Loop-Halving Build:** Loop a signature hook at `4 → 2 → 1 → 0.5` bars (`loop: true`) while sweeping `filter.highpass_hz` up (`200 → 1200 Hz`) to mask the old pulse before slamming into Track B on Bar 1.
-    4. **Echo-Out / Filter-Sweep Cut:** High-pass (`highpass_hz: 400–1200`) and fade (`fade_out_beats: 4–8`) Track A's last phrase so its pulse dissolves into air before Track B enters.
-    5. **Hybrid Two-Act Tempo Shift:** Play Act 1 at Track A's tempo, clear the floor with a drumless vocal/filter bridge, and launch Act 2 at Track B's tempo (document the shift clearly in `generator.notes` and `sections[].blend_note`).
+* **Stretch Song Chunks Confidently (`stretch_mode: "fit_to_clip"` + Rubber Band R3):**
+  * **Close (`≤ ±8%`):** Transparent with zero audible artifacts.
+  * **Moderate–Wide (`±8%` to `±28%`):** With `Rubber Band` + `formant=preserved` and `stretch_mode: "fit_to_clip"`, you CAN and SHOULD warp exact `[source_start_sec, source_end_sec]` bar chunks straight onto `timeline_duration_bars` to keep **continuous overlapping blends** rather than dropping out instruments!
+  * **Extreme (`> ±30%`):** Use `metric_4_3` (e.g., `105 * 4/3 = 140` or `92.3 * 4/3 = 123.1`), `half_time` / `double_time`, or smooth overlapping `tempo_automation` bridges (`103.4 -> 143.6 BPM` across 4–8 overlapping bars with continuous harmonic beds).
 
 ---
 

@@ -176,6 +176,29 @@ def validate_arrangement(
                 "zero overlapping stems span across boundary — stagger/overlap clips by 2-4 bars for a smooth blend."
             )
 
+    # Warn on empty interior bars or low cross-track overlap
+    if clip_spans:
+        total_b = int(round(max(float((data.get("master") or {}).get("total_bars") or 0), max(s1 for _, s1 in clip_spans))))
+        empty_bars = 0
+        overlap_bars = 0
+        for b_idx in range(max(1, total_b)):
+            b_mid = b_idx + 0.5
+            active_tids = {
+                str(c.get("track_id", "")).strip().lower()
+                for c in clips
+                if isinstance(c, dict)
+                and float(c["timeline_start_bar"]) <= b_mid <= float(c["timeline_start_bar"]) + float(c["timeline_duration_bars"])
+            }
+            if len(active_tids) == 0 and 0 < b_idx < total_b - 1:
+                empty_bars += 1
+            if len(active_tids) >= 2:
+                overlap_bars += 1
+        overlap_pct = 100.0 * overlap_bars / float(max(1, total_b))
+        if empty_bars > 0:
+            warnings.append(f"[musical] Found {empty_bars} empty interior bar(s) with zero active stems.")
+        if len(track_ids) >= 2 and overlap_pct < 50.0:
+            warnings.append(f"[musical] Low cross-track blend overlap ({overlap_pct:.1f}% of bars < 50%); target >= 70% for continuous blends.")
+
     return {"valid": len(errors) == 0, "errors": errors, "warnings": warnings}
 
 

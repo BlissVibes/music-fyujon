@@ -220,7 +220,7 @@
           },
           "stretch_mode": {
             "type": "string",
-            "enum": ["normal", "half_time", "double_time"],
+            "enum": ["normal", "half_time", "double_time", "metric_4_3", "fit_to_clip"],
             "default": "normal"
           },
           "video_source": {
@@ -309,6 +309,11 @@
             "type": "boolean",
             "default": false,
             "description": "If true, repeat [source_start_sec, source_end_sec] to fill timeline_duration_bars."
+          },
+          "stretch_mode": {
+            "type": "string",
+            "enum": ["normal", "half_time", "double_time", "metric_4_3", "fit_to_clip"],
+            "description": "Optional per-clip override. 'fit_to_clip' stretches [source_start_sec, source_end_sec] directly to fit timeline_duration_bars."
           },
           "gain_db": {
             "type": "number",
