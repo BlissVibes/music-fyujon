@@ -1,0 +1,35 @@
+{
+  "slug": "i_love_it_x_ghosts_n_stuff",
+  "project_name": "I Love It (feat. Charli XCX) X Ghosts 'n Stuff [Instrumental Mix]",
+  "created_at": "2026-12-18T21:12:28.277121+00:00",
+  "updated_at": "2026-12-18T21:18:07.650569+00:00",
+  "tracks": [
+    {
+      "track_id": "i_love_it",
+      "title": "I Love It (feat. Charli XCX)",
+      "artist": "Icona Pop",
+      "source_url": "https://www.youtube.com/watch?v=UxxajLWwzqY",
+      "youtube_id": "UxxajLWwzqY",
+      "audio_path": "media/i_love_it.wav",
+      "video_path": "media/i_love_it.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 179.966,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T21:12:59.423420+00:00"
+    },
+    {
+      "track_id": "ghosts_n_stuff",
+      "title": "Ghosts 'n Stuff [Instrumental Mix]",
+      "artist": "Deadmau5",
+      "source_url": "https://www.youtube.com/watch?v=VxInHyaSjT0",
+      "youtube_id": "VxInHyaSjT0",
+      "audio_path": "media/ghosts_n_stuff.wav",
+      "video_path": "media/ghosts_n_stuff.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 375.919,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T21:13:39.945570+00:00"
+    }
+  ],
+  "pinned_moments": []
+}

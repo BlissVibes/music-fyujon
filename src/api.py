@@ -133,7 +133,13 @@ class AuditionSliceRequest(BaseModel):
 TRAINING_SENTIMENTS = {"cooked_gold", "good", "interesting_good", "interesting", "interesting_bad", "bad"}
 TRAINING_VERDICTS = {"horrible", "bad", "meh", "good", "fire"}
 VALID_REASONING_EFFORTS = {"low", "medium", "high", "xhigh"}
-VALID_RECOOK_SCOPES = {"full", "region", "new_from_cooked", "rework_around_cooked"}
+VALID_RECOOK_SCOPES = {
+    "full",
+    "region",
+    "new_from_cooked",
+    "rework_around_cooked",
+    "keep_good_remake_bad",
+}
 VALID_REGION_STRATEGIES = {"freestyle_bridge", "improve_existing"}
 
 REASON_LABELS: dict[str, str] = {
@@ -235,6 +241,20 @@ class GoldExemplarRequest(BaseModel):
     active_clips: list[dict[str, Any]] = Field(default_factory=list)
     mixer_snapshot: dict[str, Any] = Field(default_factory=dict)
     region_id: Optional[str] = None
+
+
+class RaveImportRequest(BaseModel):
+    url: str
+    slug: Optional[str] = None
+    human_grade: Optional[float] = Field(default=None, ge=1, le=10)
+    notes: str = ""
+    reconstruct: bool = True
+    download_video: bool = True
+
+
+class HumanGradeRequest(BaseModel):
+    human_grade: float = Field(ge=1, le=10)
+    notes: str = ""
 
 
 # ---------------------------------------------------------------------------
@@ -842,6 +862,52 @@ def list_projects() -> dict[str, Any]:
     return {"projects": projects}
 
 
+def _scan_rave_ref_media(project_dir: Path) -> dict[str, Any]:
+    """Scan a project's media/ folder case-insensitively for Rave.dj reference files."""
+    media_dir = _find_child_ci(project_dir, "media", want_dir=True)
+    if media_dir is None:
+        return {
+            "has_rave_ref": False,
+            "rave_ref_audio_url": None,
+            "rave_ref_video_url": None,
+        }
+
+    wav_file: Optional[Path] = None
+    raw_mp3_file: Optional[Path] = None
+    raw_audio_file: Optional[Path] = None
+    other_audio_file: Optional[Path] = None
+    video_file: Optional[Path] = None
+    meta_file: Optional[Path] = None
+
+    for entry in sorted(media_dir.iterdir(), key=lambda p: p.name.lower()):
+        if not entry.is_file():
+            continue
+        name_lower = entry.name.lower()
+        ext_lower = entry.suffix.lower()
+        if name_lower == "rave_ref_meta.json":
+            meta_file = entry
+        elif name_lower == "rave_ref.wav":
+            wav_file = entry
+        elif name_lower == "rave_ref_raw.mp3":
+            raw_mp3_file = entry
+        elif name_lower.startswith("rave_ref_raw.") and ext_lower in AUDIO_EXTS:
+            raw_audio_file = raw_audio_file or entry
+        elif name_lower.startswith("rave_ref") and ext_lower in AUDIO_EXTS:
+            other_audio_file = other_audio_file or entry
+        elif name_lower == "rave_ref.mp4":
+            video_file = entry
+
+    audio_file = wav_file or raw_mp3_file or raw_audio_file or other_audio_file
+    slug = project_dir.name
+    audio_url = f"/media/{slug}/media/{audio_file.name}" if audio_file else None
+    video_url = f"/media/{slug}/media/{video_file.name}" if video_file else None
+    return {
+        "has_rave_ref": bool(audio_file or video_file or meta_file),
+        "rave_ref_audio_url": audio_url,
+        "rave_ref_video_url": video_url,
+    }
+
+
 @app.get("/api/projects/{slug}")
 def get_project(slug: str) -> dict[str, Any]:
     project_dir = _require_project_dir(slug)
@@ -852,6 +918,7 @@ def get_project(slug: str) -> dict[str, Any]:
     blind_ab = _build_blind_slots(project_dir.name, arrangements)
     renders = _scan_renders(project_dir)
     pinned_moments = _load_pins(project_dir)
+    rave_ref = _scan_rave_ref_media(project_dir)
 
     return {
         "slug": project_dir.name,
@@ -863,6 +930,7 @@ def get_project(slug: str) -> dict[str, Any]:
         "blind_ab": blind_ab,
         "renders": renders,
         "pinned_moments": pinned_moments,
+        **rave_ref,
     }
 
 
@@ -1387,6 +1455,61 @@ def _compile_recook_feedback(arr_id: str, req: TrainingAnnotationRequest) -> str
     lines: list[str] = []
 
     if (
+        isinstance(req, RecookRequest)
+        and (req.scope or "full").strip().lower() == "keep_good_remake_bad"
+    ):
+        def _reg_sort_key(r: TrainingRegion) -> tuple[float, float]:
+            return (min(float(r.start_bar), float(r.end_bar)), max(float(r.start_bar), float(r.end_bar)))
+
+        def _format_reg_bullet(reg: TrainingRegion, tag: str) -> str:
+            bar_label = _format_bar_range(reg.start_bar, reg.end_bar)
+            reason_labels = [_format_reason_label(r) for r in reg.reasons if _format_reason_label(r)]
+            details: list[str] = []
+            if reason_labels:
+                details.append("; ".join(reason_labels))
+            if reg.note.strip():
+                details.append(f"Note: {reg.note.strip()}")
+            detail_str = f" — {' | '.join(details)}" if details else ""
+            return f"- **{bar_label}** `[{reg.sentiment.lower()}]` ({tag}){detail_str}"
+
+        good_regs = sorted(
+            [r for r in req.regions if r.sentiment.lower() in {"cooked_gold", "good"}],
+            key=_reg_sort_key,
+        )
+        bad_regs = sorted(
+            [r for r in req.regions if r.sentiment.lower() in {"bad", "interesting_bad"}],
+            key=_reg_sort_key,
+        )
+
+        lines.extend(
+            [
+                "## 🔁 KEEP GOOD & GOLD SECTIONS, REMAKE BAD SECTIONS",
+                "",
+                "### STRICTLY LOCKED — KEEP & PRESERVE VERBATIM",
+                "Preserve every clip, timing, blend, and feel inside these sections verbatim (and closely recreate their blend if upgrading a Rave.dj reference):",
+            ]
+        )
+        if good_regs:
+            for reg in good_regs:
+                lines.append(_format_reg_bullet(reg, "STRICTLY LOCKED — KEEP & PRESERVE VERBATIM"))
+        else:
+            lines.append("- (None marked — preserve any strong, cohesive moments where possible.)")
+
+        lines.extend(
+            [
+                "",
+                "### REMAKE / REPLACE",
+                "Fix the issues noted below and bridge seamlessly into adjacent locked good sections with zero hard seams or dropouts:",
+            ]
+        )
+        if bad_regs:
+            for reg in bad_regs:
+                lines.append(_format_reg_bullet(reg, "REMAKE / REPLACE"))
+        else:
+            lines.append("- (None marked — focus on seamless transitions and polishing the remaining unrated areas.)")
+        lines.append("")
+
+    elif (
         isinstance(req, RecookRequest)
         and (req.scope or "full").strip().lower() in {"region", "rework_around_cooked", "new_from_cooked"}
         and req.target_start_bar is not None
@@ -1915,6 +2038,238 @@ def get_training_job(slug: str, job_id: str) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
+# Rave.dj Reference Import Jobs
+# ---------------------------------------------------------------------------
+
+_RAVE_JOBS: dict[str, dict[str, Any]] = {}
+_RAVE_JOBS_LOCK = threading.Lock()
+
+
+def _update_rave_job(job_id: str, **updates: Any) -> None:
+    with _RAVE_JOBS_LOCK:
+        job = _RAVE_JOBS.get(job_id)
+        if job is None:
+            return
+        job.update(updates)
+        job["updated_at"] = _utc_now()
+
+
+def _extract_rave_slug_from_stdout(stdout: str) -> Optional[str]:
+    """Extract the resulting project slug from `src.reconstruct import` stdout."""
+    text = stdout or ""
+    # Try parsing the trailing JSON summary printed by src.reconstruct import.
+    pos = len(text)
+    while True:
+        idx = text.rfind("{", 0, pos)
+        if idx == -1:
+            break
+        try:
+            candidate = json.loads(text[idx:])
+        except json.JSONDecodeError:
+            pos = idx
+            continue
+        if isinstance(candidate, dict):
+            slug_val = candidate.get("slug")
+            if isinstance(slug_val, str) and slug_val.strip():
+                return slug_val.strip()
+        pos = idx
+
+    # Fallback: match a "slug": "..." or slug=... line case-insensitively.
+    m = re.search(r'"slug"\s*:\s*"([^"]+)"', text, flags=re.IGNORECASE)
+    if m and m.group(1).strip():
+        return m.group(1).strip()
+    m = re.search(r'\bslug\s*[:=]\s*([a-zA-Z0-9._-]+)', text, flags=re.IGNORECASE)
+    if m and m.group(1).strip():
+        return m.group(1).strip()
+    return None
+
+
+@app.post("/api/rave/import")
+def start_rave_import(payload: RaveImportRequest) -> dict[str, Any]:
+    url = (payload.url or "").strip()
+    if not url:
+        raise HTTPException(status_code=400, detail="url must not be empty")
+
+    requested_slug: Optional[str] = None
+    if payload.slug is not None and payload.slug.strip():
+        requested_slug = _safe_segment(payload.slug)
+
+    job_id = f"rave_{uuid.uuid4().hex[:10]}"
+    now = _utc_now()
+    with _RAVE_JOBS_LOCK:
+        _RAVE_JOBS[job_id] = {
+            "job_id": job_id,
+            "url": url,
+            "requested_slug": requested_slug,
+            "slug": requested_slug,
+            "reconstruct": bool(payload.reconstruct),
+            "download_video": bool(payload.download_video),
+            "human_grade": payload.human_grade,
+            "notes": (payload.notes or "").strip(),
+            "status": "importing",
+            "stage": "importing",
+            "message": f"Importing Rave.dj reference from {url}...",
+            "created_at": now,
+            "updated_at": now,
+            "completed_at": None,
+            "error": None,
+            "log_tail": "",
+            "grade_recorded": False,
+            "grade_error": None,
+        }
+
+    def _run_rave_import_job() -> None:
+        try:
+            before_dirs: set[str] = set()
+            if PROJECTS_DIR.exists():
+                before_dirs = {
+                    p.name.lower() for p in PROJECTS_DIR.iterdir() if p.is_dir()
+                }
+
+            cmd = [sys.executable, "-m", "src.reconstruct", "import", url]
+            if requested_slug:
+                cmd.extend(["--slug", requested_slug])
+            if payload.reconstruct:
+                cmd.append("--reconstruct")
+            if payload.download_video:
+                cmd.append("--download-video")
+
+            proc = subprocess.run(
+                cmd,
+                cwd=str(REPO_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+            )
+            log_tail = _snippet(proc.stdout, proc.stderr, limit=2000)
+
+            if proc.returncode != 0:
+                _update_rave_job(
+                    job_id,
+                    status="error",
+                    stage="importing",
+                    message="Rave.dj import failed.",
+                    error=log_tail or f"src.reconstruct exited with code {proc.returncode}",
+                    log_tail=log_tail,
+                    completed_at=_utc_now(),
+                )
+                return
+
+            resolved_slug: Optional[str] = requested_slug
+            if not resolved_slug:
+                resolved_slug = _extract_rave_slug_from_stdout(proc.stdout)
+            if not resolved_slug and PROJECTS_DIR.exists():
+                new_dirs = [
+                    p
+                    for p in PROJECTS_DIR.iterdir()
+                    if p.is_dir() and p.name.lower() not in before_dirs
+                ]
+                candidates = new_dirs or [p for p in PROJECTS_DIR.iterdir() if p.is_dir()]
+                if candidates:
+                    newest = max(candidates, key=lambda p: p.stat().st_mtime)
+                    resolved_slug = newest.name
+
+            project_dir: Optional[Path] = _find_project_dir(resolved_slug) if resolved_slug else None
+            if project_dir is not None:
+                resolved_slug = project_dir.name
+
+            grade_recorded = False
+            grade_error: Optional[str] = None
+            if payload.human_grade is not None and project_dir is not None:
+                arr_dir = _find_child_ci(project_dir, "arrangements", want_dir=True)
+                ref_arr_path = (
+                    _find_child_ci(arr_dir, "rave_ref_v1.json", want_dir=False)
+                    if arr_dir is not None
+                    else None
+                )
+                if ref_arr_path is not None and ref_arr_path.exists():
+                    try:
+                        from src.scoring import record_human_grade
+
+                        record_human_grade(
+                            project_dir,
+                            ref_arr_path,
+                            payload.human_grade,
+                            (payload.notes or "").strip(),
+                        )
+                        grade_recorded = True
+                    except Exception as grade_exc:
+                        grade_error = str(grade_exc)
+
+            _update_rave_job(
+                job_id,
+                status="done",
+                stage="done",
+                slug=resolved_slug,
+                message=(
+                    f"Imported Rave.dj reference into '{resolved_slug}'."
+                    if resolved_slug
+                    else "Rave.dj import completed."
+                ),
+                log_tail=log_tail,
+                grade_recorded=grade_recorded,
+                grade_error=grade_error,
+                completed_at=_utc_now(),
+            )
+        except Exception as exc:
+            _update_rave_job(
+                job_id,
+                status="error",
+                stage="importing",
+                message=f"Rave.dj import crashed: {exc}",
+                error=str(exc),
+                completed_at=_utc_now(),
+            )
+
+    threading.Thread(target=_run_rave_import_job, name=f"fyujon-{job_id}", daemon=True).start()
+    return {"ok": True, "job_id": job_id}
+
+
+@app.get("/api/rave/jobs/{job_id}")
+def get_rave_job(job_id: str) -> dict[str, Any]:
+    with _RAVE_JOBS_LOCK:
+        job = _RAVE_JOBS.get(job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail=f"Rave import job '{job_id}' not found")
+        snapshot = dict(job)
+    return {"ok": True, "job": snapshot}
+
+
+# ---------------------------------------------------------------------------
+# Math + Human-Reinforced Scorecard & Leaderboard Routes
+# ---------------------------------------------------------------------------
+
+
+@app.get("/api/projects/{slug}/score/{name}")
+def get_arrangement_score(slug: str, name: str) -> dict[str, Any]:
+    project_dir = _require_project_dir(slug)
+    arr_path, arr_id = _resolve_arrangement_path(project_dir, name, allow_create=False)
+    from src.scoring import score_arrangement
+
+    result = score_arrangement(project_dir, arr_path)
+    return {"ok": True, "arrangement_id": arr_id, "scorecard": result}
+
+
+@app.post("/api/projects/{slug}/score/{name}")
+def post_arrangement_human_grade(slug: str, name: str, payload: HumanGradeRequest) -> dict[str, Any]:
+    project_dir = _require_project_dir(slug)
+    arr_path, arr_id = _resolve_arrangement_path(project_dir, name, allow_create=False)
+    from src.scoring import record_human_grade
+
+    result = record_human_grade(project_dir, arr_path, payload.human_grade, payload.notes)
+    return {"ok": True, "arrangement_id": arr_id, "scorecard": result}
+
+
+@app.get("/api/benchmarks/leaderboard")
+def get_benchmarks_leaderboard() -> dict[str, Any]:
+    from src.scoring import build_leaderboard
+
+    return {"ok": True, "items": build_leaderboard(PROJECTS_DIR)}
+
+
+# ---------------------------------------------------------------------------
 # Media Streaming Routes (Range-capable audio/video serving)
 # ---------------------------------------------------------------------------
 
@@ -1923,7 +2278,7 @@ def get_training_job(slug: str, job_id: str) -> dict[str, Any]:
 @app.get("/projects/{slug}/{category}/{file_path:path}")
 def serve_project_media(slug: str, category: str, file_path: str) -> FileResponse:
     cat_lower = category.strip().lower()
-    if cat_lower not in {"stems", "renders", "audio", "video", "auditions", "prompts"}:
+    if cat_lower not in {"stems", "renders", "audio", "video", "auditions", "prompts", "media"}:
         raise HTTPException(status_code=404, detail="Unsupported media category")
     project_dir = _require_project_dir(slug)
     cat_dir = _find_child_ci(project_dir, cat_lower, want_dir=True)

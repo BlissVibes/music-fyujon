@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Music Fyujon — Live Stem Mixer &amp; AI Arrangement Studio</title>
-  <link rel="stylesheet" href="/styles.css?v=0.4.2" />
+  <link rel="stylesheet" href="/styles.css?v=0.5.0" />
 </head>
 <body>
   <div id="app" class="studio-shell">
@@ -15,13 +15,17 @@
           <span class="brand-dot" id="audioStatusLed"></span>
           <span class="brand-title">MUSIC <strong>FYUJON</strong></span>
           <span class="brand-tag">STUDIO</span>
-          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.4.2</span>
+          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.5.0</span>
         </div>
 
         <div class="project-picker">
           <label class="sr-only" for="projectSelect">Project</label>
           <select id="projectSelect" class="studio-select" title="Select Mashup Project"></select>
         </div>
+
+        <button id="btnImportRave" type="button" class="mini-btn rave-import-btn" title="Import &amp; reconstruct a mashup from a Rave.dj URL or direct .mp4">
+          🎬 Import Rave.dj
+        </button>
       </div>
 
       <!-- Master Musical Metadata + Transport -->
@@ -152,6 +156,7 @@
           <div class="training-toolbar-right">
             <button id="btnOmgICooked" type="button" class="tool-btn cooked-gold-btn" title="Bookmark the current moment as a Gold Exemplar for long-term training &amp; optionally cook more like it">🔥 OMG I COOKED</button>
             <button id="btnTrainMarkLoop" type="button" class="tool-btn train-action-btn" title="Create a highlight spanning the active Loop Bracket">+ Mark Loop</button>
+            <button id="btnTrainKeepGoodRemakeBadToolbar" type="button" class="tool-btn train-keep-remake-btn" title="Lock all Good / Gold highlights and remake only Bad / rough sections">🔁 Keep Good, Remake Bad</button>
             <button id="btnTrainOpenPanel" type="button" class="tool-btn train-kitchen-btn" title="Open Training critique &amp; Send Back to Kitchen panel">🍳 Send Back to Kitchen</button>
           </div>
         </div>
@@ -218,6 +223,18 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- Rave.dj Reference Audio Bar (shown when project has_rave_ref) -->
+        <div id="raveRefBar" class="rave-ref-bar hidden">
+          <div class="rave-ref-left">
+            <span class="rave-ref-label">Rave.dj Reference:</span>
+            <audio id="raveRefAudio" controls preload="metadata"></audio>
+          </div>
+          <label class="rave-ref-sync" title="Keep the timeline playhead synced to Rave.dj reference audio so you can tag exact moments">
+            <input id="raveRefSync" type="checkbox" checked />
+            <span>Sync Playhead</span>
+          </label>
         </div>
 
         <!-- Bottom Status / Render Player Bar -->
@@ -440,6 +457,38 @@
 
           <!-- TAB 4: TRAINING MODE & RE-COOK -->
           <div id="tabTraining" class="tab-pane">
+            <!-- Math + Human-Reinforced Scorecard -->
+            <div id="trainScorecard" class="ai-card train-card train-scorecard">
+              <div class="ai-card-header">
+                <span class="section-kicker">SCORECARD</span>
+                <span id="scoreSampleCount" class="hint-text">Uncalibrated</span>
+              </div>
+              <div class="scorecard-pills">
+                <div class="score-pill math">
+                  <span class="score-pill-label">MATH</span>
+                  <strong id="scoreMathVal" class="score-pill-val">—</strong>
+                </div>
+                <div class="score-pill calibrated">
+                  <span class="score-pill-label">CALIBRATED</span>
+                  <strong id="scoreCalVal" class="score-pill-val">—</strong>
+                </div>
+                <div class="score-pill human">
+                  <span class="score-pill-label">YOUR GRADE</span>
+                  <strong id="scoreHumanVal" class="score-pill-val">—</strong>
+                </div>
+              </div>
+              <div id="scoreSubList" class="score-sub-list"></div>
+              <div class="score-grade-controls">
+                <div class="field-row">
+                  <label for="scoreHumanSlider" class="score-slider-label">Your Grade</label>
+                  <strong id="scoreHumanSliderVal" class="mono-val">8.0 / 10</strong>
+                </div>
+                <input id="scoreHumanSlider" type="range" min="1" max="10" step="0.5" value="8" />
+                <input id="scoreHumanNote" type="text" class="score-note-input" placeholder="Optional note on why it earned this grade..." />
+                <button id="btnSaveHumanGrade" type="button" class="secondary-btn full-width">Save Grade</button>
+              </div>
+            </div>
+
             <div class="ai-card train-card">
               <div class="ai-card-header">
                 <span class="section-kicker">OVERALL VERDICT</span>
@@ -518,6 +567,7 @@
               </label>
               <div class="train-cta-row">
                 <button id="btnTrainSave" type="button" class="secondary-btn">💾 Save Notes</button>
+                <button id="btnTrainKeepGoodRemakeBad" type="button" class="secondary-btn train-keep-remake-btn" title="Keep all Good / Gold regions locked and remake only Bad / rough sections">🔁 Keep Good, Remake Bad</button>
                 <button id="btnTrainRecook" type="button" class="primary-btn">🍳 Send Back to Kitchen (Retry)</button>
               </div>
               <div id="trainRecookStatus" class="train-recook-status hidden"></div>
@@ -660,9 +710,47 @@
     </div>
   </div>
 
+  <!-- ==================== IMPORT RAVE.DJ URL MODAL ==================== -->
+  <div id="raveModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="raveModalTitle">
+    <div class="modal-card rave-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="raveModalTitle">🎬 Import Rave.dj Mashup</h2>
+          <p class="modal-sub">Extract metadata, download reference audio/video, separate stems, and reconstruct an editable arrangement.</p>
+        </div>
+        <button id="btnRaveModalClose" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>Rave.dj URL or Direct .mp4</span>
+          <input id="raveUrlInput" type="text" placeholder="https://rave.dj/... or direct .mp4 URL" />
+        </label>
+        <label class="field">
+          <span>Project Slug (optional)</span>
+          <input id="raveSlugInput" type="text" placeholder="Optional project name" />
+        </label>
+        <div class="field">
+          <div class="field-row">
+            <label for="raveGradeInput">Initial Perception Grade</label>
+            <strong id="raveGradeVal" class="mono-val">8.5 / 10</strong>
+          </div>
+          <input id="raveGradeInput" type="range" min="1" max="10" step="0.5" value="8.5" />
+        </div>
+        <label class="field">
+          <span>Notes (optional)</span>
+          <input id="raveNoteInput" type="text" placeholder="Why do you like/dislike this mashup?" />
+        </label>
+        <div id="raveImportStatus" class="train-recook-status hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnRaveImportSubmit" type="button" class="primary-btn">Import &amp; Reconstruct</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST CONTAINER -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <script type="module" src="/app.js?v=0.4.2"></script>
+  <script type="module" src="/app.js?v=0.5.0"></script>
 </body>
 </html>

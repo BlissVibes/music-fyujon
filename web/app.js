@@ -1241,10 +1241,14 @@ const state = {
   selectedTrainingRegionId: null,
   activeRecookJob: null,
   recookPollTimer: null,
+  scorecard: null,
+  activeRaveJob: null,
+  ravePollTimer: null,
 };
 
 let projectLoadSeq = 0;
 let trainingLoadSeq = 0;
+let scoreLoadSeq = 0;
 let trainingSaveTimer = null;
 let lastMixRibbonLegendHtml = "";
 let lastBarBeatText = "";
@@ -1258,6 +1262,7 @@ const engine = new FyujonAudioEngine(() => state);
 
 const dom = {
   projectSelect: document.getElementById("projectSelect"),
+  btnImportRave: document.getElementById("btnImportRave"),
   audioStatusLed: document.getElementById("audioStatusLed"),
   masterBpmInput: document.getElementById("masterBpmInput"),
   masterKeyReadout: document.getElementById("masterKeyReadout"),
@@ -1292,6 +1297,7 @@ const dom = {
   btnMasterReset: document.getElementById("btnMasterReset"),
   trainingToolbar: document.getElementById("trainingToolbar"),
   btnTrainMarkLoop: document.getElementById("btnTrainMarkLoop"),
+  btnTrainKeepGoodRemakeBadToolbar: document.getElementById("btnTrainKeepGoodRemakeBadToolbar"),
   btnTrainOpenPanel: document.getElementById("btnTrainOpenPanel"),
   mixerTrainingHeader: document.getElementById("mixerTrainingHeader"),
   mixRibbonLegend: document.getElementById("mixRibbonLegend"),
@@ -1309,6 +1315,9 @@ const dom = {
   trainingLane: document.getElementById("trainingLane"),
   timelineLanes: document.getElementById("timelineLanes"),
   playhead: document.getElementById("playhead"),
+  raveRefBar: document.getElementById("raveRefBar"),
+  raveRefAudio: document.getElementById("raveRefAudio"),
+  raveRefSync: document.getElementById("raveRefSync"),
   renderPlayerWrap: document.getElementById("renderPlayerWrap"),
   renderAudioPlayer: document.getElementById("renderAudioPlayer"),
 
@@ -1366,6 +1375,16 @@ const dom = {
   sectionNotesList: document.getElementById("sectionNotesList"),
 
   // Training Tab
+  trainScorecard: document.getElementById("trainScorecard"),
+  scoreSampleCount: document.getElementById("scoreSampleCount"),
+  scoreMathVal: document.getElementById("scoreMathVal"),
+  scoreCalVal: document.getElementById("scoreCalVal"),
+  scoreHumanVal: document.getElementById("scoreHumanVal"),
+  scoreSubList: document.getElementById("scoreSubList"),
+  scoreHumanSlider: document.getElementById("scoreHumanSlider"),
+  scoreHumanSliderVal: document.getElementById("scoreHumanSliderVal"),
+  scoreHumanNote: document.getElementById("scoreHumanNote"),
+  btnSaveHumanGrade: document.getElementById("btnSaveHumanGrade"),
   trainSaveHint: document.getElementById("trainSaveHint"),
   trainVerdictGroup: document.getElementById("trainVerdictGroup"),
   trainGlobalReasons: document.getElementById("trainGlobalReasons"),
@@ -1382,6 +1401,7 @@ const dom = {
   trainRegionsList: document.getElementById("trainRegionsList"),
   trainReasoningEffort: document.getElementById("trainReasoningEffort"),
   btnTrainSave: document.getElementById("btnTrainSave"),
+  btnTrainKeepGoodRemakeBad: document.getElementById("btnTrainKeepGoodRemakeBad"),
   btnTrainRecook: document.getElementById("btnTrainRecook"),
   trainRecookStatus: document.getElementById("trainRecookStatus"),
   btnOmgICooked: document.getElementById("btnOmgICooked"),
@@ -1407,6 +1427,17 @@ const dom = {
   rateMixBIdentity: document.getElementById("rateMixBIdentity"),
   rateNotesInput: document.getElementById("rateNotesInput"),
   calibrationSummary: document.getElementById("calibrationSummary"),
+  // Rave.dj Import Modal
+  raveModalBackdrop: document.getElementById("raveModalBackdrop"),
+  btnRaveModalClose: document.getElementById("btnRaveModalClose"),
+  raveUrlInput: document.getElementById("raveUrlInput"),
+  raveSlugInput: document.getElementById("raveSlugInput"),
+  raveGradeInput: document.getElementById("raveGradeInput"),
+  raveGradeVal: document.getElementById("raveGradeVal"),
+  raveNoteInput: document.getElementById("raveNoteInput"),
+  raveImportStatus: document.getElementById("raveImportStatus"),
+  btnRaveImportSubmit: document.getElementById("btnRaveImportSubmit"),
+
   toastContainer: document.getElementById("toastContainer"),
 };
 
@@ -1439,7 +1470,7 @@ function switchTab(tabName) {
 // Project & Arrangement Loading
 // ===========================================================================
 
-async function initProjects() {
+async function initProjects(preferredSlug = null) {
   let apiProjects = [];
   try {
     const res = await fetch("/api/projects");
@@ -1468,9 +1499,16 @@ async function initProjects() {
     dom.projectSelect.appendChild(opt);
   }
 
-  // Auto-select first real project if it has arrangements, otherwise Demo
-  const firstReady = apiProjects.find((p) => (p.arrangements?.length || 0) > 0);
-  const initialSlug = firstReady ? firstReady.slug : DEMO_SLUG;
+  // Select explicitly requested project (case-insensitive) if available, otherwise first ready project or Demo
+  let initialSlug = null;
+  if (preferredSlug) {
+    const targetNorm = norm(preferredSlug);
+    const match = apiProjects.find((p) => norm(p.slug) === targetNorm);
+    initialSlug = match ? match.slug : preferredSlug;
+  } else {
+    const firstReady = apiProjects.find((p) => (p.arrangements?.length || 0) > 0);
+    initialSlug = firstReady ? firstReady.slug : DEMO_SLUG;
+  }
   dom.projectSelect.value = initialSlug;
   await loadProject(initialSlug);
 }
@@ -1637,6 +1675,16 @@ async function loadProject(slug) {
     dom.renderAudioPlayer.removeAttribute("src");
   }
   dom.renderPlayerWrap.classList.add("hidden");
+  if (dom.raveRefAudio) {
+    dom.raveRefAudio.pause();
+    dom.raveRefAudio.removeAttribute("src");
+    dom.raveRefAudio.load?.();
+  }
+  dom.raveRefBar?.classList.add("hidden");
+  if (isProjectSwitch) {
+    state.scorecard = null;
+    renderScorecard(null);
+  }
 
   if (norm(slug) === norm(DEMO_SLUG)) {
     const demo = createDemoProject();
@@ -1718,6 +1766,17 @@ async function loadProject(slug) {
     if (data.renders && data.renders.length > 0 && !dom.renderAudioPlayer.getAttribute("src")) {
       dom.renderAudioPlayer.src = data.renders[data.renders.length - 1].url;
       dom.renderPlayerWrap.classList.remove("hidden");
+    }
+
+    if (dom.raveRefBar && dom.raveRefAudio) {
+      if (data.has_rave_ref && data.rave_ref_audio_url) {
+        dom.raveRefAudio.src = data.rave_ref_audio_url;
+        dom.raveRefBar.classList.remove("hidden");
+      } else {
+        dom.raveRefAudio.pause();
+        dom.raveRefAudio.removeAttribute("src");
+        dom.raveRefBar.classList.add("hidden");
+      }
     }
 
     // Kick off real stem fetch/decode in the background WITHOUT blocking UI render
@@ -1821,6 +1880,7 @@ async function selectSlot(slotId, { silent = false } = {}) {
   renderAll();
   updateHistoryButtons();
   loadTrainingForActiveSlot();
+  loadScorecardForActiveSlot();
   if (!silent) {
     const label = getSlotDisplayLabel(slot);
     showToast(`Switched live to ${label}`);
@@ -4078,6 +4138,16 @@ function startAnimationLoop() {
         const secPerBar = (60 / bpm) * 4;
         engine.playheadBar = dom.renderAudioPlayer.currentTime / secPerBar;
         updatePlayheadVisual();
+      } else if (
+        dom.raveRefAudio &&
+        dom.raveRefSync?.checked &&
+        !dom.raveRefAudio.paused &&
+        !dom.raveRefAudio.ended
+      ) {
+        const bpm = Number(state.arrangement?.master?.bpm || 128);
+        const secPerBar = (60 / bpm) * 4;
+        engine.playheadBar = dom.raveRefAudio.currentTime / secPerBar;
+        updatePlayheadVisual();
       }
       drawMasterMeter();
     } catch (err) {
@@ -4109,6 +4179,7 @@ function bindGlobalControls() {
       engine.pause();
     } else {
       if (dom.renderAudioPlayer && !dom.renderAudioPlayer.paused) dom.renderAudioPlayer.pause();
+      if (dom.raveRefAudio && !dom.raveRefAudio.paused) dom.raveRefAudio.pause();
       engine.start();
     }
     updatePlayButtonState();
@@ -4120,6 +4191,7 @@ function bindGlobalControls() {
         engine.pause();
         updatePlayButtonState();
       }
+      if (dom.raveRefAudio && !dom.raveRefAudio.paused) dom.raveRefAudio.pause();
     });
     dom.renderAudioPlayer.addEventListener("seeked", () => {
       const bpm = Number(state.arrangement?.master?.bpm || 128);
@@ -4129,9 +4201,32 @@ function bindGlobalControls() {
     });
   }
 
+  if (dom.raveRefAudio) {
+    const syncRavePlayhead = () => {
+      if (!dom.raveRefSync?.checked) return;
+      const bpm = Number(state.arrangement?.master?.bpm || 128);
+      const secPerBar = (60 / bpm) * 4;
+      engine.playheadBar = dom.raveRefAudio.currentTime / secPerBar;
+      updatePlayheadVisual();
+    };
+    dom.raveRefAudio.addEventListener("play", () => {
+      if (engine.isPlaying) {
+        engine.pause();
+        updatePlayButtonState();
+      }
+      if (dom.renderAudioPlayer && !dom.renderAudioPlayer.paused) dom.renderAudioPlayer.pause();
+      syncRavePlayhead();
+    });
+    dom.raveRefAudio.addEventListener("timeupdate", syncRavePlayhead);
+    dom.raveRefAudio.addEventListener("seeked", syncRavePlayhead);
+  }
+
   const jumpPlayheadToStart = () => {
     if (dom.renderAudioPlayer) {
       dom.renderAudioPlayer.currentTime = 0;
+    }
+    if (dom.raveRefAudio && dom.raveRefSync?.checked && dom.raveRefAudio.getAttribute("src")) {
+      dom.raveRefAudio.currentTime = 0;
     }
     engine.seek(0);
     const scroller = document.querySelector(".timeline-scroll");
@@ -4145,6 +4240,12 @@ function bindGlobalControls() {
     if (dom.renderAudioPlayer) {
       dom.renderAudioPlayer.pause();
       dom.renderAudioPlayer.currentTime = 0;
+    }
+    if (dom.raveRefAudio) {
+      dom.raveRefAudio.pause();
+      if (dom.raveRefSync?.checked && dom.raveRefAudio.getAttribute("src")) {
+        dom.raveRefAudio.currentTime = 0;
+      }
     }
     updatePlayButtonState();
     updatePlayheadVisual();
@@ -4272,6 +4373,7 @@ function bindGlobalControls() {
         engine.pause();
       } else {
         if (dom.renderAudioPlayer && !dom.renderAudioPlayer.paused) dom.renderAudioPlayer.pause();
+        if (dom.raveRefAudio && !dom.raveRefAudio.paused) dom.raveRefAudio.pause();
         engine.start();
       }
       updatePlayButtonState();
@@ -4297,6 +4399,12 @@ function bindGlobalControls() {
       if (dom.renderAudioPlayer) {
         dom.renderAudioPlayer.pause();
         dom.renderAudioPlayer.currentTime = 0;
+      }
+      if (dom.raveRefAudio) {
+        dom.raveRefAudio.pause();
+        if (dom.raveRefSync?.checked && dom.raveRefAudio.getAttribute("src")) {
+          dom.raveRefAudio.currentTime = 0;
+        }
       }
       updatePlayButtonState();
       updatePlayheadVisual();
@@ -4796,7 +4904,13 @@ function renderTrainingStatus() {
   const label = statusLabels[st] || `Status: ${st}`;
   const who = state.revealed && job.provider ? ` · ${job.provider.toUpperCase()}` : "";
   const ver = job.next_version ? ` v${job.next_version}` : "";
-  const scopeNote = job.scope === "region" ? " (surgical section)" : "";
+  const scopeLabels = {
+    region: " (surgical section)",
+    keep_good_remake_bad: " (keep good, remake bad)",
+    rework_around_cooked: " (rework around cooked)",
+    new_from_cooked: " (new version from cooked)",
+  };
+  const scopeNote = scopeLabels[norm(job.scope)] || "";
 
   dom.trainRecookStatus.innerHTML = "";
   const head = document.createElement("div");
@@ -4904,11 +5018,23 @@ async function triggerRecook({ scope = "full", region = null } = {}) {
     }
   }
 
-  const btn = scope === "region" ? dom.btnTrainRecookRegion : dom.btnTrainRecook;
+  const isKeepGoodRemakeBad = scope === "keep_good_remake_bad";
+  const btn =
+    scope === "region"
+      ? dom.btnTrainRecookRegion
+      : isKeepGoodRemakeBad
+        ? dom.btnTrainKeepGoodRemakeBad
+        : dom.btnTrainRecook;
+  const toolbarBtn = isKeepGoodRemakeBad ? dom.btnTrainKeepGoodRemakeBadToolbar : null;
   const origText = btn ? btn.textContent : "";
+  const origToolbarText = toolbarBtn ? toolbarBtn.textContent : "";
   if (btn) {
     btn.disabled = true;
     btn.textContent = "Sending...";
+  }
+  if (toolbarBtn) {
+    toolbarBtn.disabled = true;
+    toolbarBtn.textContent = "Sending...";
   }
   try {
     const res = await fetch(
@@ -4929,11 +5055,13 @@ async function triggerRecook({ scope = "full", region = null } = {}) {
       const startMsg =
         scope === "region"
           ? `Re-cooking Bars ${rangeStr} while keeping the rest of the mix locked...`
-          : scope === "rework_around_cooked"
-            ? `Locking cooked centerpiece Bars ${rangeStr} and reworking the rest of the song...`
-            : scope === "new_from_cooked"
-              ? `Cooking a fresh full-song version inspired by Bars ${rangeStr}...`
-              : "Cooking updated arrangement with your critique...";
+          : isKeepGoodRemakeBad
+            ? "Locking your good / gold highlights and remaking only the bad sections..."
+            : scope === "rework_around_cooked"
+              ? `Locking cooked centerpiece Bars ${rangeStr} and reworking the rest of the song...`
+              : scope === "new_from_cooked"
+                ? `Cooking a fresh full-song version inspired by Bars ${rangeStr}...`
+                : "Cooking updated arrangement with your critique...";
       state.activeRecookJob = {
         mode: "background_job",
         job_id: data.job_id,
@@ -4947,11 +5075,13 @@ async function triggerRecook({ scope = "full", region = null } = {}) {
       showToast(
         scope === "region"
           ? `Surgical recook started for Bars ${rangeStr}!`
-          : scope === "rework_around_cooked"
-            ? `Reworking the song around cooked Bars ${rangeStr}!`
-            : scope === "new_from_cooked"
-              ? `Cooking new version inspired by Bars ${rangeStr}!`
-              : "Sent back to kitchen! Polling background job..."
+          : isKeepGoodRemakeBad
+            ? "Keep Good, Remake Bad started! Polling background job..."
+            : scope === "rework_around_cooked"
+              ? `Reworking the song around cooked Bars ${rangeStr}!`
+              : scope === "new_from_cooked"
+                ? `Cooking new version inspired by Bars ${rangeStr}!`
+                : "Sent back to kitchen! Polling background job..."
       );
       await pollRecookJob(state.currentSlug, data.job_id);
     } else if (data.mode === "brief_queued") {
@@ -4986,6 +5116,10 @@ async function triggerRecook({ scope = "full", region = null } = {}) {
     if (btn) {
       btn.disabled = false;
       btn.textContent = origText;
+    }
+    if (toolbarBtn) {
+      toolbarBtn.disabled = false;
+      toolbarBtn.textContent = origToolbarText;
     }
   }
 }
@@ -5126,6 +5260,22 @@ function bindTrainingControls() {
     triggerRecook({ scope: "full" });
   });
 
+  const handleKeepGoodRemakeBad = () => {
+    triggerRecook({ scope: "keep_good_remake_bad" });
+  };
+  dom.btnTrainKeepGoodRemakeBad?.addEventListener("click", handleKeepGoodRemakeBad);
+  dom.btnTrainKeepGoodRemakeBadToolbar?.addEventListener("click", handleKeepGoodRemakeBad);
+
+  dom.scoreHumanSlider?.addEventListener("input", () => {
+    const val = parseFloat(dom.scoreHumanSlider.value);
+    if (dom.scoreHumanSliderVal) {
+      dom.scoreHumanSliderVal.textContent = Number.isFinite(val) ? `${val.toFixed(1)} / 10` : "—";
+    }
+  });
+  dom.btnSaveHumanGrade?.addEventListener("click", () => {
+    saveHumanGrade();
+  });
+
   const closeCookedModal = () => {
     dom.cookedModalBackdrop?.classList.add("hidden");
     state.pendingCooked = null;
@@ -5245,6 +5395,407 @@ function bindTrainingControls() {
   dom.btnCookedReworkAround?.addEventListener("click", () => commitOmgICooked("rework_around_cooked"));
 
   renderTrainingInspector();
+  renderScorecard(state.scorecard);
+}
+
+// ===========================================================================
+// v0.5.0: Math + Human-Reinforced Scorecard
+// ===========================================================================
+
+function formatScore10(val) {
+  const num = Number(val);
+  if (val === null || val === undefined || val === "" || !Number.isFinite(num)) return "—";
+  return `${num.toFixed(1)} / 10`;
+}
+
+function normalizeSubScorePct(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return null;
+  if (num <= 1.0 && num >= 0) return clamp(Math.round(num * 100), 0, 100);
+  if (num <= 10.0 && num >= 0) return clamp(Math.round(num * 10), 0, 100);
+  return clamp(Math.round(num), 0, 100);
+}
+
+function formatSubScoreLabel(key) {
+  return String(key || "")
+    .replace(/[_-]+/g, " ")
+    .trim()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+function renderScorecard(raw) {
+  const card = raw?.scorecard || raw || null;
+  if (dom.scoreMathVal) {
+    dom.scoreMathVal.textContent = formatScore10(card?.math_score);
+  }
+  if (dom.scoreCalVal) {
+    dom.scoreCalVal.textContent = formatScore10(card?.calibrated_score);
+  }
+  if (dom.scoreHumanVal) {
+    dom.scoreHumanVal.textContent = formatScore10(card?.human_grade);
+  }
+
+  if (dom.scoreSampleCount) {
+    const sampleCount = Number(
+      card?.sample_count ?? card?.calibration_sample_count ?? card?.n_samples ?? 0
+    );
+    if (sampleCount > 0) {
+      dom.scoreSampleCount.textContent = `Calibrated on ${sampleCount} grade${sampleCount === 1 ? "" : "s"}`;
+    } else if (card) {
+      dom.scoreSampleCount.textContent = "Uncalibrated";
+    } else {
+      dom.scoreSampleCount.textContent = "—";
+    }
+  }
+
+  if (card?.human_grade !== null && card?.human_grade !== undefined && Number.isFinite(Number(card.human_grade))) {
+    const hg = clamp(Number(card.human_grade), 1, 10);
+    if (dom.scoreHumanSlider) dom.scoreHumanSlider.value = String(hg);
+    if (dom.scoreHumanSliderVal) dom.scoreHumanSliderVal.textContent = `${hg.toFixed(1)} / 10`;
+  } else if (!card) {
+    if (dom.scoreHumanSlider) dom.scoreHumanSlider.value = "8";
+    if (dom.scoreHumanSliderVal) dom.scoreHumanSliderVal.textContent = "8.0 / 10";
+  }
+  if (dom.scoreHumanNote) {
+    dom.scoreHumanNote.value = typeof card?.notes === "string" ? card.notes : "";
+  }
+
+  if (!dom.scoreSubList) return;
+  dom.scoreSubList.innerHTML = "";
+  const subRaw = card?.sub_scores;
+  const entries = [];
+  if (Array.isArray(subRaw)) {
+    for (const item of subRaw) {
+      if (!item || typeof item !== "object") continue;
+      const label = item.label || item.name || item.key || "";
+      const val = item.score ?? item.value ?? item.pct;
+      const pct = normalizeSubScorePct(val);
+      if (label && pct !== null) entries.push([label, pct]);
+    }
+  } else if (subRaw && typeof subRaw === "object") {
+    for (const [k, v] of Object.entries(subRaw)) {
+      const pct = normalizeSubScorePct(v);
+      if (pct !== null) entries.push([formatSubScoreLabel(k), pct]);
+    }
+  }
+
+  if (entries.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "score-sub-empty";
+    empty.textContent =
+      norm(state.currentSlug) === norm(DEMO_SLUG)
+        ? "Load a real project to view math & calibrated sub-scores."
+        : "No sub-scores available yet.";
+    dom.scoreSubList.appendChild(empty);
+    return;
+  }
+
+  for (const [label, pct] of entries) {
+    const row = document.createElement("div");
+    row.className = "score-sub-row";
+
+    const lbl = document.createElement("span");
+    lbl.className = "score-sub-label";
+    lbl.textContent = label;
+    lbl.title = label;
+
+    const track = document.createElement("div");
+    track.className = "score-sub-track";
+    const fill = document.createElement("div");
+    fill.className = "score-sub-fill";
+    fill.style.width = `${pct}%`;
+    track.appendChild(fill);
+
+    const pctEl = document.createElement("span");
+    pctEl.className = "score-sub-pct";
+    pctEl.textContent = `${pct}%`;
+
+    row.append(lbl, track, pctEl);
+    dom.scoreSubList.appendChild(row);
+  }
+}
+
+async function loadScorecardForActiveSlot() {
+  const token = ++scoreLoadSeq;
+  const slug = state.currentSlug;
+  const slot = state.activeSlot;
+  if (!slug || norm(slug) === norm(DEMO_SLUG) || !slot) {
+    state.scorecard = null;
+    renderScorecard(null);
+    return;
+  }
+  try {
+    const res = await fetch(
+      `/api/projects/${encodeURIComponent(slug)}/score/${encodeURIComponent(slot)}`
+    );
+    if (token !== scoreLoadSeq) return;
+    if (!res.ok) {
+      // Gracefully ignore 404 or missing scorecard endpoint
+      state.scorecard = null;
+      renderScorecard(null);
+      return;
+    }
+    const data = await res.json();
+    if (token !== scoreLoadSeq) return;
+    state.scorecard = data?.scorecard || data;
+    renderScorecard(state.scorecard);
+  } catch {
+    if (token !== scoreLoadSeq) return;
+    state.scorecard = null;
+    renderScorecard(null);
+  }
+}
+
+async function saveHumanGrade() {
+  if (!state.currentSlug || norm(state.currentSlug) === norm(DEMO_SLUG)) {
+    showToast("Load a real project (not Demo) to save a human grade.", "warn");
+    return;
+  }
+  const humanGrade = parseFloat(dom.scoreHumanSlider?.value || "8");
+  const notes = String(dom.scoreHumanNote?.value || "").trim();
+  const btn = dom.btnSaveHumanGrade;
+  const origText = btn ? btn.textContent : "";
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+  }
+  try {
+    const res = await fetch(
+      `/api/projects/${encodeURIComponent(state.currentSlug)}/score/${encodeURIComponent(state.activeSlot)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ human_grade: humanGrade, notes }),
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+    state.scorecard = data?.scorecard || data;
+    renderScorecard(state.scorecard);
+    showToast(`Saved grade: ${humanGrade.toFixed(1)} / 10`);
+  } catch (err) {
+    showToast(`Failed to save grade: ${err.message}`, "error");
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = origText || "Save Grade";
+    }
+  }
+}
+
+// ===========================================================================
+// v0.5.0: Rave.dj URL Import Modal & Background Job Polling
+// ===========================================================================
+
+function stopRavePolling() {
+  if (state.ravePollTimer) {
+    clearInterval(state.ravePollTimer);
+    state.ravePollTimer = null;
+  }
+}
+
+function renderRaveImportStatus() {
+  const box = dom.raveImportStatus;
+  if (!box) return;
+  const job = state.activeRaveJob;
+  if (!job) {
+    box.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+
+  box.classList.remove("hidden");
+  box.className = "train-recook-status";
+  const st = norm(job.status || "importing");
+  if (st === "done") box.classList.add("done");
+  else if (st === "error") box.classList.add("error");
+  else box.classList.add("running");
+
+  const statusLabels = {
+    importing: "🎬 Importing & reconstructing mashup...",
+    queued: "⏳ Queued for import...",
+    downloading: "⬇ Downloading Rave.dj audio/video...",
+    separating: "🎚 Separating stems...",
+    reconstructing: "🧩 Reconstructing arrangement...",
+    done: "✓ Import complete! Opening project...",
+    error: "✕ Import failed",
+  };
+  const label = statusLabels[st] || `Status: ${job.status || "importing"}`;
+
+  box.innerHTML = "";
+  const head = document.createElement("div");
+  const strong = document.createElement("strong");
+  strong.textContent = label;
+  head.appendChild(strong);
+  box.appendChild(head);
+
+  if (job.message) {
+    const msg = document.createElement("div");
+    msg.textContent = String(job.message);
+    box.appendChild(msg);
+  }
+  if (job.error) {
+    const err = document.createElement("div");
+    err.textContent = String(job.error);
+    box.appendChild(err);
+  }
+  if (job.log_tail) {
+    const pre = document.createElement("pre");
+    pre.className = "train-recook-log";
+    pre.textContent = String(job.log_tail);
+    box.appendChild(pre);
+  }
+}
+
+async function pollRaveJob(jobId, fallbackSlug = "") {
+  stopRavePolling();
+  const check = async () => {
+    try {
+      const res = await fetch(`/api/rave/jobs/${encodeURIComponent(jobId)}`);
+      if (!res.ok) {
+        if (res.status === 404) {
+          stopRavePolling();
+          state.activeRaveJob = {
+            ...(state.activeRaveJob || {}),
+            status: "error",
+            error: `Import job ${jobId} not found`,
+          };
+          renderRaveImportStatus();
+          if (dom.btnRaveImportSubmit) dom.btnRaveImportSubmit.disabled = false;
+        }
+        return;
+      }
+      const json = await res.json();
+      const snap = json?.job || json;
+      const st = norm(snap?.status || "importing");
+      const resolvedSlug = snap?.slug || fallbackSlug || state.activeRaveJob?.slug || "";
+      state.activeRaveJob = {
+        ...(state.activeRaveJob || {}),
+        job_id: jobId,
+        slug: resolvedSlug,
+        status: st,
+        message: snap?.message || "",
+        error: snap?.error || "",
+        log_tail: snap?.log_tail || "",
+      };
+      renderRaveImportStatus();
+
+      if (st === "done") {
+        stopRavePolling();
+        if (dom.btnRaveImportSubmit) dom.btnRaveImportSubmit.disabled = false;
+        showToast(`Imported Rave.dj mashup${resolvedSlug ? `: ${resolvedSlug}` : ""}!`);
+        dom.raveModalBackdrop?.classList.add("hidden");
+        await initProjects(resolvedSlug || null);
+      } else if (st === "error") {
+        stopRavePolling();
+        if (dom.btnRaveImportSubmit) dom.btnRaveImportSubmit.disabled = false;
+        showToast(`Rave.dj import failed${snap?.error ? `: ${snap.error}` : ""}`, "error");
+      }
+    } catch {
+      // Transient network hiccup — continue polling
+    }
+  };
+  await check();
+  if (state.activeRaveJob && !["done", "error"].includes(norm(state.activeRaveJob.status))) {
+    state.ravePollTimer = setInterval(check, 3000);
+  }
+}
+
+function bindRaveImportModal() {
+  const openModal = () => {
+    dom.raveModalBackdrop?.classList.remove("hidden");
+    dom.raveUrlInput?.focus();
+  };
+  const closeModal = () => {
+    dom.raveModalBackdrop?.classList.add("hidden");
+  };
+
+  dom.btnImportRave?.addEventListener("click", openModal);
+  dom.btnRaveModalClose?.addEventListener("click", closeModal);
+  dom.raveModalBackdrop?.addEventListener("click", (ev) => {
+    if (ev.target === dom.raveModalBackdrop) closeModal();
+  });
+
+  dom.raveGradeInput?.addEventListener("input", () => {
+    const val = parseFloat(dom.raveGradeInput.value);
+    if (dom.raveGradeVal) {
+      dom.raveGradeVal.textContent = Number.isFinite(val) ? `${val.toFixed(1)} / 10` : "—";
+    }
+  });
+
+  dom.btnRaveImportSubmit?.addEventListener("click", async () => {
+    const url = String(dom.raveUrlInput?.value || "").trim();
+    const slug = String(dom.raveSlugInput?.value || "").trim();
+    const humanGrade = parseFloat(dom.raveGradeInput?.value || "8.5");
+    const notes = String(dom.raveNoteInput?.value || "").trim();
+
+    if (!url) {
+      showToast("Paste a Rave.dj URL or direct .mp4 link first.", "warn");
+      dom.raveUrlInput?.focus();
+      return;
+    }
+
+    stopRavePolling();
+    const btn = dom.btnRaveImportSubmit;
+    if (btn) btn.disabled = true;
+    state.activeRaveJob = {
+      status: "importing",
+      slug,
+      message: "Submitting import request...",
+    };
+    renderRaveImportStatus();
+
+    try {
+      const res = await fetch("/api/rave/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url,
+          slug: slug || null,
+          human_grade: Number.isFinite(humanGrade) ? humanGrade : 8.5,
+          notes,
+          reconstruct: true,
+          download_video: true,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+
+      const jobId = data.job_id;
+      const targetSlug = data.slug || slug || "";
+      if (jobId) {
+        state.activeRaveJob = {
+          job_id: jobId,
+          slug: targetSlug,
+          status: norm(data.status || "importing"),
+          message: data.message || "Job started — polling every 3s...",
+        };
+        renderRaveImportStatus();
+        showToast("Rave.dj import started!");
+        await pollRaveJob(jobId, targetSlug);
+      } else if (norm(data.status) === "done" || targetSlug) {
+        state.activeRaveJob = {
+          status: "done",
+          slug: targetSlug,
+          message: data.message || "Import complete!",
+        };
+        renderRaveImportStatus();
+        if (btn) btn.disabled = false;
+        dom.raveModalBackdrop?.classList.add("hidden");
+        await initProjects(targetSlug || null);
+      } else {
+        throw new Error("Server did not return a job_id.");
+      }
+    } catch (err) {
+      state.activeRaveJob = {
+        status: "error",
+        error: err.message,
+      };
+      renderRaveImportStatus();
+      if (btn) btn.disabled = false;
+      showToast(`Import failed: ${err.message}`, "error");
+    }
+  });
 }
 
 // ===========================================================================
@@ -5256,6 +5807,7 @@ async function boot() {
   bindTimelineInteractions();
   bindInspectorControls();
   bindTrainingControls();
+  bindRaveImportModal();
   bindRateModal();
   startAnimationLoop();
   await initProjects();
