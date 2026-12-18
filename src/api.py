@@ -1004,7 +1004,18 @@ async def save_arrangement(slug: str, name: str, request: Request) -> dict[str, 
     arrangement.pop("_blind_masked", None)
 
     arr_path, real_name = _resolve_arrangement_path(project_dir, name, allow_create=True)
+    pre_edit = _read_json(arr_path) if arr_path.exists() else None
     _write_json_atomic(arr_path, arrangement)
+
+    edit_diff_summary: list[str] = []
+    try:
+        from src.edit_tracker import record_user_edit
+
+        edit_diff = record_user_edit(project_dir, real_name, pre_edit, arrangement)
+        if edit_diff:
+            edit_diff_summary = list(edit_diff.get("summary_bullets") or [])
+    except Exception:
+        pass
 
     return {
         "status": "saved",
@@ -1013,6 +1024,7 @@ async def save_arrangement(slug: str, name: str, request: Request) -> dict[str, 
         "path": str(arr_path.relative_to(REPO_ROOT).as_posix()),
         "clip_count": len(arrangement.get("clips", [])),
         "saved_at": _utc_now(),
+        "edit_diff_summary": edit_diff_summary,
     }
 
 

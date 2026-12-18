@@ -444,6 +444,15 @@ def build_prompt_packet(
     if ext_summary:
         sections.append(ext_summary)
 
+    try:
+        from src.edit_tracker import format_learned_edit_habits
+
+        learned_habits = format_learned_edit_habits()
+        if learned_habits:
+            sections.append(learned_habits)
+    except Exception:
+        pass
+
     sections.extend(
         [
             "---",
