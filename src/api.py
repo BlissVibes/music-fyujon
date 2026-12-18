@@ -26,7 +26,7 @@ import soundfile as sf
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 try:
     from src import find_ffmpeg as _pkg_find_ffmpeg
@@ -128,6 +128,104 @@ class AuditionSliceRequest(BaseModel):
     note: str = ""
     target_model: str = "both"  # "both" | "gemini" | "chatgpt"
     stems: list[str] = Field(default_factory=list)
+
+
+TRAINING_SENTIMENTS = {"good", "interesting_good", "interesting", "interesting_bad", "bad"}
+TRAINING_VERDICTS = {"horrible", "bad", "meh", "good", "fire"}
+VALID_REASONING_EFFORTS = {"low", "medium", "high", "xhigh"}
+VALID_RECOOK_SCOPES = {"full", "region"}
+VALID_REGION_STRATEGIES = {"freestyle_bridge", "improve_existing"}
+
+REASON_LABELS: dict[str, str] = {
+    "bpm_mismatch": "BPM did not blend / felt off-grid",
+    "voices_overlap": "Voices overlapped / fought for attention",
+    "hard_dropout": "Hard dropout / awkward silence dip",
+    "changed_too_soon": "Almost worked, then switched/changed too soon",
+    "key_clash": "Key / harmony clash",
+    "low_end_clash": "Bass / low-end mud or clash",
+    "vocals_quiet": "Vocals too quiet / buried",
+    "vocals_loud": "Vocals too loud / overpowering",
+    "awkward_cut": "Awkward mid-phrase or mid-word cut",
+    "great_blend": "Great blend — keep this feel",
+    "great_transition": "Great transition — preserve this move",
+}
+
+
+class TrainingRegion(BaseModel):
+    id: str
+    start_bar: float = Field(ge=0)
+    end_bar: float = Field(ge=0)
+    sentiment: str
+    reasons: list[str] = Field(default_factory=list)
+    note: str = ""
+
+    @field_validator("sentiment", mode="before")
+    @classmethod
+    def _validate_sentiment(cls, value: Any) -> str:
+        norm = str(value or "").strip().lower()
+        if norm not in TRAINING_SENTIMENTS:
+            allowed = ", ".join(sorted(TRAINING_SENTIMENTS))
+            raise ValueError(f"sentiment must be one of: {allowed}")
+        return norm
+
+
+class TrainingAnnotationRequest(BaseModel):
+    verdict: Optional[str] = None
+    reasons: list[str] = Field(default_factory=list)
+    overall_note: str = ""
+    regions: list[TrainingRegion] = Field(default_factory=list)
+
+    @field_validator("verdict", mode="before")
+    @classmethod
+    def _validate_verdict(cls, value: Any) -> Optional[str]:
+        if value is None:
+            return None
+        norm = str(value).strip().lower()
+        if not norm:
+            return None
+        if norm not in TRAINING_VERDICTS:
+            allowed = ", ".join(sorted(TRAINING_VERDICTS))
+            raise ValueError(f"verdict must be one of: {allowed}")
+        return norm
+
+
+class RecookRequest(TrainingAnnotationRequest):
+    reasoning_effort: Optional[str] = "medium"
+    scope: str = "full"  # "full" | "region"
+    target_start_bar: Optional[float] = Field(default=None, ge=0)
+    target_end_bar: Optional[float] = Field(default=None, ge=0)
+    region_strategy: str = "improve_existing"  # "freestyle_bridge" | "improve_existing"
+
+    @field_validator("reasoning_effort", mode="before")
+    @classmethod
+    def _validate_reasoning_effort(cls, value: Any) -> Optional[str]:
+        if value is None:
+            return "medium"
+        norm = str(value).strip().lower()
+        if not norm:
+            return "medium"
+        if norm not in VALID_REASONING_EFFORTS:
+            allowed = ", ".join(sorted(VALID_REASONING_EFFORTS))
+            raise ValueError(f"reasoning_effort must be one of: {allowed}")
+        return norm
+
+    @field_validator("scope", mode="before")
+    @classmethod
+    def _validate_scope(cls, value: Any) -> str:
+        norm = str(value or "full").strip().lower() or "full"
+        if norm not in VALID_RECOOK_SCOPES:
+            allowed = ", ".join(sorted(VALID_RECOOK_SCOPES))
+            raise ValueError(f"scope must be one of: {allowed}")
+        return norm
+
+    @field_validator("region_strategy", mode="before")
+    @classmethod
+    def _validate_region_strategy(cls, value: Any) -> str:
+        norm = str(value or "improve_existing").strip().lower() or "improve_existing"
+        if norm not in VALID_REGION_STRATEGIES:
+            allowed = ", ".join(sorted(VALID_REGION_STRATEGIES))
+            raise ValueError(f"region_strategy must be one of: {allowed}")
+        return norm
 
 
 # ---------------------------------------------------------------------------
@@ -1232,6 +1330,522 @@ def get_benchmark_ratings() -> dict[str, Any]:
             wp = str(rec.get("winner_provider", "unknown")).lower()
             wins[wp] = wins.get(wp, 0) + 1
     return {"total": len(ratings), "wins_by_provider": wins, "ratings": ratings[-50:]}
+
+
+# ---------------------------------------------------------------------------
+# Training Mode Annotations, DPO Feedback Logging & Recook Jobs
+# ---------------------------------------------------------------------------
+
+_TRAINING_JOBS: dict[str, dict[str, Any]] = {}
+_TRAINING_JOBS_LOCK = threading.Lock()
+_TRAINING_IO_LOCK = threading.Lock()
+
+_SENTIMENT_HEADINGS: list[tuple[str, str]] = [
+    ("good", "WHAT WORKED (KEEP / PRESERVE)"),
+    ("interesting_good", "ALMOST RIGHT — LEAN INTO THIS"),
+    ("interesting", "MIDDLE / INTERESTING (EXPLORE CAREFULLY)"),
+    ("interesting_bad", "ALMOST RIGHT THEN RUINED IT — KEEP SETUP, FIX TURN"),
+    ("bad", "WRONG / HORRIBLE HERE — FIX OR REPLACE"),
+]
+
+
+def _fmt_bar_num(val: float) -> str:
+    if abs(val - round(val)) < 1e-6:
+        return str(int(round(val)))
+    return f"{val:g}"
+
+
+def _format_bar_range(start_bar: float, end_bar: float) -> str:
+    s = min(float(start_bar), float(end_bar))
+    e = max(float(start_bar), float(end_bar))
+    json_range = f"JSON [{_fmt_bar_num(s)}, {_fmt_bar_num(e)})"
+    if e <= s:
+        return f"Bar {_fmt_bar_num(s + 1)} ({json_range})"
+    if abs(s - round(s)) < 1e-6 and abs(e - round(e)) < 1e-6:
+        return f"Bars {_fmt_bar_num(s + 1)}–{_fmt_bar_num(e)} ({json_range})"
+    return f"Bars {_fmt_bar_num(s + 1)}–{_fmt_bar_num(e + 1)} ({json_range})"
+
+
+def _format_reason_label(code: str) -> str:
+    cleaned = str(code or "").strip()
+    if not cleaned:
+        return ""
+    return REASON_LABELS.get(cleaned.lower(), cleaned)
+
+
+def _compile_recook_feedback(arr_id: str, req: TrainingAnnotationRequest) -> str:
+    lines: list[str] = []
+
+    if (
+        isinstance(req, RecookRequest)
+        and (req.scope or "full").strip().lower() == "region"
+        and req.target_start_bar is not None
+        and req.target_end_bar is not None
+    ):
+        s = min(float(req.target_start_bar), float(req.target_end_bar))
+        e = max(float(req.target_start_bar), float(req.target_end_bar))
+        s_str = _fmt_bar_num(s)
+        e_str = _fmt_bar_num(e)
+        s_disp = _fmt_bar_num(s + 1)
+        e_disp = _fmt_bar_num(e + 1)
+        before_str = _fmt_bar_num(max(0.0, s - 4.0))
+        after_str = _fmt_bar_num(e + 4.0)
+        strategy = (req.region_strategy or "improve_existing").strip().lower()
+
+        lines.extend(
+            [
+                "## SURGICAL SECTION RE-COOK (INPAINTING — LOCK REST OF SONG)",
+                f"- **Target Locked Boundary:** Bars {s_disp}–{e_disp} (0-indexed JSON `[{s_str}, {e_str})`).",
+                f"- **STRICT LOCK:** **DO NOT modify, delete, or shift any clip completely outside `[{s_str}, {e_str})`** — preserve them verbatim from the previous arrangement!",
+            ]
+        )
+        if strategy == "freestyle_bridge":
+            lines.append(
+                f"- **Strategy (`freestyle_bridge`):** Freely replace/invent clips inside `[{s_str}, {e_str})` to create the smoothest possible bridge between the moments immediately before (`bars {before_str}–{s_str}`) and immediately after (`bars {e_str}–{after_str}`)."
+            )
+        else:
+            lines.append(
+                f"- **Strategy (`improve_existing`):** Keep the user's core clip layout/ideas inside `[{s_str}, {e_str})` and refine their timing, fades, `fit_to_clip` stretch, `gain_curve`, and EQ so they blend seamlessly with the moments immediately before (`bars {before_str}–{s_str}`) and after (`bars {e_str}–{after_str}`)."
+            )
+        lines.append("")
+
+    lines.extend([f"# Producer Training Critique for `{arr_id}`", ""])
+
+    verdict_display = req.verdict.strip().upper() if req.verdict else "UNRATED"
+    lines.append(f"**Overall Verdict:** {verdict_display}")
+
+    global_reasons = [_format_reason_label(r) for r in req.reasons if _format_reason_label(r)]
+    if global_reasons:
+        lines.append("**Global Reasons:**")
+        for label in global_reasons:
+            lines.append(f"- {label}")
+
+    if req.overall_note.strip():
+        lines.append(f"**Overall Producer Note:** {req.overall_note.strip()}")
+
+    grouped: dict[str, list[TrainingRegion]] = {key: [] for key, _ in _SENTIMENT_HEADINGS}
+    for region in req.regions:
+        grouped.setdefault(region.sentiment.lower(), []).append(region)
+
+    for sentiment_key, heading in _SENTIMENT_HEADINGS:
+        regs = sorted(
+            grouped.get(sentiment_key) or [],
+            key=lambda r: (min(float(r.start_bar), float(r.end_bar)), max(float(r.start_bar), float(r.end_bar))),
+        )
+        if not regs:
+            continue
+        lines.extend(["", f"## {heading}"])
+        for reg in regs:
+            bar_label = _format_bar_range(reg.start_bar, reg.end_bar)
+            reason_labels = [_format_reason_label(r) for r in reg.reasons if _format_reason_label(r)]
+            details: list[str] = []
+            if reason_labels:
+                details.append("; ".join(reason_labels))
+            if reg.note.strip():
+                details.append(f"Note: {reg.note.strip()}")
+            detail_str = f" — {' | '.join(details)}" if details else ""
+            lines.append(f"- **{bar_label}**{detail_str}")
+
+    lines.extend(
+        [
+            "",
+            "## Mandatory Round-2 Continuity Rules",
+            "- Keep `hard_seams == 0` (stagger/overlap cross-track stems across every section boundary).",
+            "- Keep `dropout_windows == 0` (no awkward interior silences).",
+            "- Keep `overlap_bars_pct >= 70%` (continuous cohesive mashup blending).",
+            "- No V-shaped dip-to-zero fades across transitions; use smooth equal-power crossfades and highpass filtering instead of killing energy.",
+        ]
+    )
+    return "\n".join(lines).strip()
+
+
+def _training_dir(project_dir: Path) -> Path:
+    existing = _find_child_ci(project_dir, "training", want_dir=True)
+    return existing if existing is not None else (project_dir / "training")
+
+
+def _training_file(project_dir: Path, filename: str) -> Path:
+    tdir = _training_dir(project_dir)
+    existing = _find_child_ci(tdir, filename, want_dir=False)
+    return existing if existing is not None else (tdir / filename)
+
+
+def _empty_training_record(arr_id: str) -> dict[str, Any]:
+    return {
+        "arrangement_id": arr_id,
+        "verdict": None,
+        "reasons": [],
+        "overall_note": "",
+        "regions": [],
+        "updated_at": None,
+    }
+
+
+def _load_training_annotations(project_dir: Path) -> dict[str, dict[str, Any]]:
+    ann_path = _training_file(project_dir, "annotations.json")
+    raw = _read_json(ann_path)
+    if not isinstance(raw, dict):
+        return {}
+    normalized: dict[str, dict[str, Any]] = {}
+    for k, v in raw.items():
+        if isinstance(v, dict):
+            normalized[str(k).strip().lower()] = v
+    return normalized
+
+
+def _save_training_annotation(project_dir: Path, arr_id: str, req: TrainingAnnotationRequest) -> dict[str, Any]:
+    record = {
+        "arrangement_id": arr_id,
+        "verdict": req.verdict,
+        "reasons": [r.strip().lower() for r in req.reasons if isinstance(r, str) and r.strip()],
+        "overall_note": (req.overall_note or "").strip(),
+        "regions": [
+            {
+                "id": r.id.strip() or f"reg_{idx + 1}",
+                "start_bar": min(float(r.start_bar), float(r.end_bar)),
+                "end_bar": max(float(r.start_bar), float(r.end_bar)),
+                "sentiment": r.sentiment,
+                "reasons": [x.strip().lower() for x in r.reasons if isinstance(x, str) and x.strip()],
+                "note": (r.note or "").strip(),
+            }
+            for idx, r in enumerate(req.regions)
+        ],
+        "updated_at": _utc_now(),
+    }
+    key = arr_id.strip().lower()
+    with _TRAINING_IO_LOCK:
+        ann_path = _training_file(project_dir, "annotations.json")
+        store = _load_training_annotations(project_dir)
+        store[key] = record
+        _write_json_atomic(ann_path, store)
+    return record
+
+
+def _append_jsonl(path: Path, entry: dict[str, Any]) -> None:
+    with _TRAINING_IO_LOCK:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
+def _next_version_for_provider(project_dir: Path, provider: str, current_iteration: int = 1) -> int:
+    prov_lower = (provider or "unknown").strip().lower()
+    max_ver = 0
+    for item in _scan_arrangements(project_dir):
+        if str(item.get("provider", "")).strip().lower() != prov_lower:
+            continue
+        try:
+            iter_val = int(item.get("iteration") or 0)
+        except (TypeError, ValueError):
+            iter_val = 0
+        max_ver = max(max_ver, iter_val)
+        m = re.search(r"_v(\d+)$", str(item.get("id", "")), flags=re.IGNORECASE)
+        if m:
+            max_ver = max(max_ver, int(m.group(1)))
+    if max_ver <= 0:
+        max_ver = max(1, int(current_iteration or 1))
+    return max_ver + 1
+
+
+def _update_training_job(job_id: str, **updates: Any) -> None:
+    with _TRAINING_JOBS_LOCK:
+        job = _TRAINING_JOBS.get(job_id)
+        if job is None:
+            return
+        job.update(updates)
+        job["updated_at"] = _utc_now()
+
+
+def _snippet(stdout: str, stderr: str, limit: int = 1200) -> str:
+    combined = "\n".join(part for part in ((stderr or "").strip(), (stdout or "").strip()) if part).strip()
+    if len(combined) > limit:
+        return combined[-limit:]
+    return combined
+
+
+@app.get("/api/projects/{slug}/training/{name}")
+def get_training_annotation(slug: str, name: str) -> dict[str, Any]:
+    project_dir = _require_project_dir(slug)
+    _, arr_id = _resolve_arrangement_path(project_dir, name)
+    store = _load_training_annotations(project_dir)
+    record = store.get(arr_id.lower()) or _empty_training_record(arr_id)
+    return {"ok": True, "arrangement_id": arr_id, "data": record}
+
+
+@app.put("/api/projects/{slug}/training/{name}")
+def save_training_annotation(slug: str, name: str, payload: TrainingAnnotationRequest) -> dict[str, Any]:
+    project_dir = _require_project_dir(slug)
+    _, arr_id = _resolve_arrangement_path(project_dir, name)
+    record = _save_training_annotation(project_dir, arr_id, payload)
+    return {"ok": True, "arrangement_id": arr_id, "data": record}
+
+
+@app.post("/api/projects/{slug}/training/{name}/recook")
+def recook_training_arrangement(slug: str, name: str, payload: RecookRequest) -> dict[str, Any]:
+    project_dir = _require_project_dir(slug)
+    clean_slug = project_dir.name
+    arr_path, arr_id = _resolve_arrangement_path(project_dir, name)
+
+    record = _save_training_annotation(project_dir, arr_id, payload)
+    arr_data = _read_json(arr_path)
+    if not isinstance(arr_data, dict):
+        arr_data = {}
+    gen = arr_data.get("generator") if isinstance(arr_data.get("generator"), dict) else {}
+
+    provider = str(gen.get("provider") or "unknown").strip() or "unknown"
+    model = str(gen.get("model") or "unknown").strip() or "unknown"
+    try:
+        iteration = int(arr_data.get("iteration") or 1)
+    except (TypeError, ValueError):
+        iteration = 1
+
+    if provider.lower() == "chatgpt" and model.lower() in {"unknown", ""}:
+        from src.arrange_runner import DEFAULT_CODEX_MODEL
+
+        model = DEFAULT_CODEX_MODEL
+
+    next_version = _next_version_for_provider(project_dir, provider, current_iteration=iteration)
+    compiled = _compile_recook_feedback(arr_id, payload)
+    effort = (payload.reasoning_effort or "medium").strip().lower()
+    scope = (payload.scope or "full").strip().lower()
+    region_strategy = (payload.region_strategy or "improve_existing").strip().lower()
+    target_start_bar = payload.target_start_bar
+    target_end_bar = payload.target_end_bar
+
+    feedback_log_entry = {
+        "timestamp": _utc_now(),
+        "project_slug": clean_slug,
+        "arrangement_id": arr_id,
+        "provider": provider,
+        "model": model,
+        "iteration": iteration,
+        "verdict": record["verdict"],
+        "reasons": record["reasons"],
+        "overall_note": record["overall_note"],
+        "regions": record["regions"],
+        "scope": scope,
+        "target_start_bar": target_start_bar,
+        "target_end_bar": target_end_bar,
+        "region_strategy": region_strategy,
+        "compiled_feedback": compiled,
+        "next_version": next_version,
+    }
+    _append_jsonl(_training_file(project_dir, "feedback_log.jsonl"), feedback_log_entry)
+
+    if provider.lower() == "chatgpt":
+        job_id = f"recook_{uuid.uuid4().hex[:10]}"
+        now = _utc_now()
+        with _TRAINING_JOBS_LOCK:
+            _TRAINING_JOBS[job_id] = {
+                "job_id": job_id,
+                "project_slug": clean_slug,
+                "source_arrangement_id": arr_id,
+                "provider": provider,
+                "model": model,
+                "next_version": next_version,
+                "reasoning_effort": effort,
+                "scope": scope,
+                "target_start_bar": target_start_bar,
+                "target_end_bar": target_end_bar,
+                "region_strategy": region_strategy,
+                "status": "arranging",
+                "stage": "arranging",
+                "message": f"Running ChatGPT arranger for {provider}_v{next_version}...",
+                "created_at": now,
+                "updated_at": now,
+                "completed_at": None,
+                "new_arrangement_id": None,
+                "new_arrangement_path": None,
+                "render_mp3": None,
+                "render_mp3_path": None,
+                "error": None,
+                "log_tail": "",
+            }
+
+        def _run_recook_job() -> None:
+            try:
+                arrange_cmd = [
+                    sys.executable,
+                    "-m",
+                    "src.arrange_runner",
+                    clean_slug,
+                    "--provider",
+                    "chatgpt",
+                    "--model",
+                    model,
+                    "--version",
+                    str(next_version),
+                    "--iterate-from",
+                    str(arr_path),
+                    "--reasoning-effort",
+                    effort,
+                    "--timeout",
+                    "600",
+                    "--feedback",
+                    compiled,
+                ]
+                arrange_proc = subprocess.run(
+                    arrange_cmd,
+                    cwd=str(REPO_ROOT),
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    check=False,
+                )
+                arrange_log = _snippet(arrange_proc.stdout, arrange_proc.stderr)
+                if arrange_proc.returncode != 0:
+                    _update_training_job(
+                        job_id,
+                        status="error",
+                        stage="arranging",
+                        message="Arrangement generation failed.",
+                        error=arrange_log or f"arrange_runner exited with code {arrange_proc.returncode}",
+                        log_tail=arrange_log,
+                        completed_at=_utc_now(),
+                    )
+                    return
+
+                arr_dir = _find_child_ci(project_dir, "arrangements", want_dir=True) or (project_dir / "arrangements")
+                new_arr_path = _find_child_ci(arr_dir, f"chatgpt_v{next_version}.json", want_dir=False)
+                if new_arr_path is None:
+                    new_arr_path = arr_dir / f"chatgpt_v{next_version}.json"
+                if not new_arr_path.exists():
+                    _update_training_job(
+                        job_id,
+                        status="error",
+                        stage="arranging",
+                        message="Expected arrangement output file was not created.",
+                        error=f"Missing output file: {new_arr_path}",
+                        log_tail=arrange_log,
+                        completed_at=_utc_now(),
+                    )
+                    return
+
+                new_arr_id = new_arr_path.stem
+                _update_training_job(
+                    job_id,
+                    status="rendering",
+                    stage="rendering",
+                    message=f"Rendering {new_arr_id}...",
+                    new_arrangement_id=new_arr_id,
+                    new_arrangement_path=str(new_arr_path),
+                    log_tail=arrange_log,
+                )
+
+                render_cmd = [
+                    sys.executable,
+                    "-m",
+                    "src.render",
+                    clean_slug,
+                    str(new_arr_path),
+                ]
+                render_proc = subprocess.run(
+                    render_cmd,
+                    cwd=str(REPO_ROOT),
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    check=False,
+                )
+                render_log = _snippet(render_proc.stdout, render_proc.stderr)
+                if render_proc.returncode != 0:
+                    _update_training_job(
+                        job_id,
+                        status="error",
+                        stage="rendering",
+                        message="Audio render failed.",
+                        error=render_log or f"render exited with code {render_proc.returncode}",
+                        log_tail=render_log,
+                        completed_at=_utc_now(),
+                    )
+                    return
+
+                renders_dir = _find_child_ci(project_dir, "renders", want_dir=True)
+                mp3_file = _find_child_ci(renders_dir, f"{new_arr_id}.mp3", want_dir=False) if renders_dir else None
+                render_mp3_url = f"/media/{clean_slug}/renders/{mp3_file.name}" if mp3_file else None
+                _update_training_job(
+                    job_id,
+                    status="done",
+                    stage="done",
+                    message=f"Recooked and rendered {new_arr_id}.",
+                    new_arrangement_id=new_arr_id,
+                    new_arrangement_path=str(new_arr_path),
+                    render_mp3=render_mp3_url,
+                    render_mp3_path=str(mp3_file) if mp3_file else None,
+                    log_tail=render_log,
+                    completed_at=_utc_now(),
+                )
+            except Exception as exc:
+                _update_training_job(
+                    job_id,
+                    status="error",
+                    message=f"Recook job crashed: {exc}",
+                    error=str(exc),
+                    completed_at=_utc_now(),
+                )
+
+        threading.Thread(target=_run_recook_job, name=f"fyujon-{job_id}", daemon=True).start()
+        return {
+            "ok": True,
+            "mode": "background_job",
+            "job_id": job_id,
+            "provider": provider,
+            "model": model,
+            "next_version": next_version,
+            "compiled_feedback": compiled,
+        }
+
+    from src.arrange_runner import build_prompt_packet
+
+    brief_path = build_prompt_packet(
+        slug=clean_slug,
+        version=next_version,
+        provider_label=provider,
+        iterate_from=arr_path,
+        feedback=compiled,
+    )
+    queue_entry = {
+        "timestamp": _utc_now(),
+        "project_slug": clean_slug,
+        "source_arrangement_id": arr_id,
+        "provider": provider,
+        "model": model,
+        "next_version": next_version,
+        "brief_path": str(brief_path),
+        "verdict": record["verdict"],
+        "reasons": record["reasons"],
+        "overall_note": record["overall_note"],
+        "regions": record["regions"],
+        "scope": scope,
+        "target_start_bar": target_start_bar,
+        "target_end_bar": target_end_bar,
+        "region_strategy": region_strategy,
+        "compiled_feedback": compiled,
+        "status": "queued",
+    }
+    _append_jsonl(_training_file(project_dir, "recook_queue.jsonl"), queue_entry)
+    return {
+        "ok": True,
+        "mode": "brief_queued",
+        "provider": provider,
+        "model": model,
+        "next_version": next_version,
+        "brief_path": str(brief_path),
+        "compiled_feedback": compiled,
+    }
+
+
+@app.get("/api/projects/{slug}/jobs/{job_id}")
+def get_training_job(slug: str, job_id: str) -> dict[str, Any]:
+    project_dir = _require_project_dir(slug)
+    with _TRAINING_JOBS_LOCK:
+        job = _TRAINING_JOBS.get(job_id)
+        if job is None or str(job.get("project_slug", "")).lower() != project_dir.name.lower():
+            raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found")
+        snapshot = dict(job)
+    return {"ok": True, "job": snapshot}
 
 
 # ---------------------------------------------------------------------------

@@ -27,6 +27,79 @@ const SECTION_COLORS = [
   { match: "outro", bg: "rgba(148, 163, 184, 0.2)", border: "#94a3b8", text: "#e2e8f0" },
 ];
 
+const TRAINING_SENTIMENTS = {
+  good: {
+    label: "Good",
+    icon: "✓",
+    color: "#10b981",
+    bg: "rgba(16, 185, 129, 0.3)",
+    border: "#10b981",
+    text: "#d1fae5",
+    tint: "rgba(16, 185, 129, 0.08)",
+  },
+  interesting_good: {
+    label: "Interesting +",
+    icon: "✦",
+    color: "#22d3ee",
+    bg: "rgba(34, 211, 238, 0.26)",
+    border: "#22d3ee",
+    text: "#cffafe",
+    tint: "rgba(34, 211, 238, 0.075)",
+  },
+  interesting: {
+    label: "Middle",
+    icon: "~",
+    color: "#f59e0b",
+    bg: "rgba(245, 158, 11, 0.28)",
+    border: "#f59e0b",
+    text: "#fef3c7",
+    tint: "rgba(245, 158, 11, 0.075)",
+  },
+  interesting_bad: {
+    label: "Interesting −",
+    icon: "⚠",
+    color: "#f97316",
+    bg: "rgba(249, 115, 22, 0.3)",
+    border: "#f97316",
+    text: "#ffedd5",
+    tint: "rgba(249, 115, 22, 0.085)",
+  },
+  bad: {
+    label: "Bad",
+    icon: "✕",
+    color: "#ef4444",
+    bg: "rgba(239, 68, 68, 0.3)",
+    border: "#ef4444",
+    text: "#fee2e2",
+    tint: "rgba(239, 68, 68, 0.095)",
+  },
+};
+
+const TRAINING_REASONS = [
+  { key: "bpm_mismatch", label: "BPM mismatch", positive: false },
+  { key: "voices_overlap", label: "Voices overlap", positive: false },
+  { key: "hard_dropout", label: "Hard dropout", positive: false },
+  { key: "changed_too_soon", label: "Changed too soon", positive: false },
+  { key: "key_clash", label: "Key clash", positive: false },
+  { key: "low_end_clash", label: "Low-end clash", positive: false },
+  { key: "vocals_quiet", label: "Vocals quiet", positive: false },
+  { key: "vocals_loud", label: "Vocals loud", positive: false },
+  { key: "awkward_cut", label: "Awkward cut", positive: false },
+  { key: "great_blend", label: "Great blend", positive: true },
+  { key: "great_transition", label: "Great transition", positive: true },
+];
+
+const TRAINING_REASON_MAP = Object.fromEntries(TRAINING_REASONS.map((r) => [r.key, r]));
+
+function createEmptyTrainingData() {
+  return {
+    verdict: null,
+    reasons: [],
+    overall_note: "",
+    regions: [],
+  };
+}
+
 // ===========================================================================
 // Helpers (strict case-insensitive normalization)
 // ===========================================================================
@@ -1089,9 +1162,17 @@ const state = {
   stemDurations: {}, // laneKey -> duration in seconds
   parkedBinsOpen: {}, // norm(trackId) -> boolean
   dirty: false,
+  trainingMode: false,
+  trainingBrush: "good",
+  trainingData: createEmptyTrainingData(),
+  selectedTrainingRegionId: null,
+  activeRecookJob: null,
+  recookPollTimer: null,
 };
 
 let projectLoadSeq = 0;
+let trainingLoadSeq = 0;
+let trainingSaveTimer = null;
 let lastMixRibbonLegendHtml = "";
 let lastBarBeatText = "";
 let lastTimeText = "";
@@ -1123,6 +1204,7 @@ const dom = {
   btnMixB: document.getElementById("btnMixB"),
   labelMixA: document.getElementById("labelMixA"),
   labelMixB: document.getElementById("labelMixB"),
+  btnTrainingMode: document.getElementById("btnTrainingMode"),
   btnRevealModels: document.getElementById("btnRevealModels"),
   revealLabel: document.getElementById("revealLabel"),
   btnOpenRate: document.getElementById("btnOpenRate"),
@@ -1135,6 +1217,10 @@ const dom = {
   snapSelect: document.getElementById("snapSelect"),
   zoomRange: document.getElementById("zoomRange"),
   btnMasterReset: document.getElementById("btnMasterReset"),
+  trainingToolbar: document.getElementById("trainingToolbar"),
+  btnTrainMarkLoop: document.getElementById("btnTrainMarkLoop"),
+  btnTrainOpenPanel: document.getElementById("btnTrainOpenPanel"),
+  mixerTrainingHeader: document.getElementById("mixerTrainingHeader"),
   mixRibbonLegend: document.getElementById("mixRibbonLegend"),
   mixRibbonScroll: document.getElementById("mixRibbonScroll"),
   mixRibbonCanvas: document.getElementById("mixRibbonCanvas"),
@@ -1147,6 +1233,7 @@ const dom = {
   loopBracket: document.getElementById("loopBracket"),
   loopBracketText: document.getElementById("loopBracketText"),
   sectionLane: document.getElementById("sectionLane"),
+  trainingLane: document.getElementById("trainingLane"),
   timelineLanes: document.getElementById("timelineLanes"),
   playhead: document.getElementById("playhead"),
   renderPlayerWrap: document.getElementById("renderPlayerWrap"),
@@ -1157,7 +1244,9 @@ const dom = {
   tabClip: document.getElementById("tabClip"),
   tabPins: document.getElementById("tabPins"),
   tabAi: document.getElementById("tabAi"),
+  tabTraining: document.getElementById("tabTraining"),
   pinCountBadge: document.getElementById("pinCountBadge"),
+  trainingCountBadge: document.getElementById("trainingCountBadge"),
   clipEmptyState: document.getElementById("clipEmptyState"),
   clipEditor: document.getElementById("clipEditor"),
   inspClipTitle: document.getElementById("inspClipTitle"),
@@ -1203,6 +1292,26 @@ const dom = {
   trackAlignmentList: document.getElementById("trackAlignmentList"),
   sectionNotesList: document.getElementById("sectionNotesList"),
 
+  // Training Tab
+  trainSaveHint: document.getElementById("trainSaveHint"),
+  trainVerdictGroup: document.getElementById("trainVerdictGroup"),
+  trainGlobalReasons: document.getElementById("trainGlobalReasons"),
+  trainOverallNote: document.getElementById("trainOverallNote"),
+  trainRegionEditor: document.getElementById("trainRegionEditor"),
+  trainRegionRangeLabel: document.getElementById("trainRegionRangeLabel"),
+  trainRegionSentiment: document.getElementById("trainRegionSentiment"),
+  trainRegionReasons: document.getElementById("trainRegionReasons"),
+  trainRegionNote: document.getElementById("trainRegionNote"),
+  btnTrainRegionCue: document.getElementById("btnTrainRegionCue"),
+  btnTrainRegionDelete: document.getElementById("btnTrainRegionDelete"),
+  trainRegionRecookStrategy: document.getElementById("trainRegionRecookStrategy"),
+  btnTrainRecookRegion: document.getElementById("btnTrainRecookRegion"),
+  trainRegionsList: document.getElementById("trainRegionsList"),
+  trainReasoningEffort: document.getElementById("trainReasoningEffort"),
+  btnTrainSave: document.getElementById("btnTrainSave"),
+  btnTrainRecook: document.getElementById("btnTrainRecook"),
+  trainRecookStatus: document.getElementById("trainRecookStatus"),
+
   // Footer
   btnSaveArrangement: document.getElementById("btnSaveArrangement"),
   btnRenderMix: document.getElementById("btnRenderMix"),
@@ -1241,6 +1350,7 @@ function switchTab(tabName) {
   dom.tabClip.classList.toggle("active", lower === "clip");
   dom.tabPins.classList.toggle("active", lower === "pins");
   dom.tabAi.classList.toggle("active", lower === "ai");
+  if (dom.tabTraining) dom.tabTraining.classList.toggle("active", lower === "training");
 }
 
 // ===========================================================================
@@ -1418,6 +1528,17 @@ function refreshClipWaveformsForLane(targetLaneKey) {
 
 async function loadProject(slug) {
   const loadToken = ++projectLoadSeq;
+  const isProjectSwitch = norm(slug) !== norm(state.currentSlug);
+  if (isProjectSwitch) {
+    stopRecookPolling();
+    state.activeRecookJob = null;
+    if (trainingSaveTimer) {
+      clearTimeout(trainingSaveTimer);
+      trainingSaveTimer = null;
+    }
+    state.trainingData = createEmptyTrainingData();
+    state.selectedTrainingRegionId = null;
+  }
   engine.stop(true);
   state.currentSlug = slug;
   state.selectedClipId = null;
@@ -1617,6 +1738,7 @@ async function selectSlot(slotId, { silent = false } = {}) {
 
   renderAll();
   updateHistoryButtons();
+  loadTrainingForActiveSlot();
   if (!silent) {
     const label = getSlotDisplayLabel(slot);
     showToast(`Switched live to ${label}`);
@@ -1784,6 +1906,8 @@ function renderAll() {
   renderRuler();
   renderLoopBracket();
   renderSections();
+  renderTrainingLane();
+  renderTrainingInspector();
   renderClipInspector();
   renderPinsList();
   renderAiCoProducer();
@@ -3938,6 +4062,7 @@ function bindGlobalControls() {
     state.revealed = !state.revealed;
     renderTopbar();
     renderAiCoProducer();
+    renderTrainingStatus();
     showToast(state.revealed ? "Model identities revealed!" : "Returned to Blind Mode");
   });
 
@@ -3952,6 +4077,7 @@ function bindGlobalControls() {
     renderRuler();
     renderLoopBracket();
     renderSections();
+    renderTrainingLane();
     updatePlayheadVisual();
   });
 
@@ -4065,6 +4191,818 @@ function bindGlobalControls() {
 }
 
 // ===========================================================================
+// Training Mode (v0.4.0): 5-Level Highlight Lane, Structured Critique & Recook
+// ===========================================================================
+
+function getTrainingSentimentMeta(sentiment) {
+  const key = norm(sentiment);
+  return TRAINING_SENTIMENTS[key] || TRAINING_SENTIMENTS.interesting;
+}
+
+function formatBarRange1(startBar, endBar) {
+  const fmt = (v) => {
+    const n = Number(v || 0) + 1;
+    return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, "");
+  };
+  return `${fmt(startBar)}–${fmt(endBar)}`;
+}
+
+function normalizeTrainingData(raw) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const validVerdicts = new Set(["horrible", "bad", "meh", "good", "fire"]);
+  const v = norm(src.verdict);
+  const verdict = validVerdicts.has(v) ? v : null;
+  const reasons = Array.isArray(src.reasons)
+    ? Array.from(new Set(src.reasons.map((r) => norm(r)).filter((r) => TRAINING_REASON_MAP[r])))
+    : [];
+  const overall_note = typeof src.overall_note === "string" ? src.overall_note : "";
+  const regions = Array.isArray(src.regions)
+    ? src.regions
+        .filter((r) => r && typeof r === "object")
+        .map((r, idx) => {
+          const s = Math.max(0, Number(r.start_bar ?? 0));
+          const e = Math.max(s + 0.25, Number(r.end_bar ?? s + 1));
+          const sent = norm(r.sentiment);
+          return {
+            id: String(r.id || `tr_${Date.now()}_${idx}`),
+            start_bar: Math.round(s * 100) / 100,
+            end_bar: Math.round(e * 100) / 100,
+            sentiment: TRAINING_SENTIMENTS[sent] ? sent : "interesting",
+            reasons: Array.isArray(r.reasons)
+              ? Array.from(new Set(r.reasons.map((k) => norm(k)).filter((k) => TRAINING_REASON_MAP[k])))
+              : [],
+            note: typeof r.note === "string" ? r.note : "",
+          };
+        })
+        .sort((a, b) => a.start_bar - b.start_bar || a.end_bar - b.end_bar)
+    : [];
+  return { verdict, reasons, overall_note, regions };
+}
+
+function getSelectedTrainingRegion() {
+  if (!state.selectedTrainingRegionId) return null;
+  return (state.trainingData?.regions || []).find((r) => r.id === state.selectedTrainingRegionId) || null;
+}
+
+function setTrainingMode(enabled) {
+  state.trainingMode = Boolean(enabled);
+  if (dom.btnTrainingMode) dom.btnTrainingMode.classList.toggle("active", state.trainingMode);
+  if (dom.trainingToolbar) dom.trainingToolbar.classList.toggle("hidden", !state.trainingMode);
+  if (dom.mixerTrainingHeader) dom.mixerTrainingHeader.classList.toggle("hidden", !state.trainingMode);
+  if (dom.trainingLane) dom.trainingLane.classList.toggle("hidden", !state.trainingMode);
+  renderTrainingLane();
+  if (state.trainingMode) {
+    renderTrainingInspector();
+    showToast("Training Mode ON — drag across the Training lane to highlight bars");
+  }
+}
+
+function setTrainingBrush(sentiment) {
+  const key = norm(sentiment);
+  if (!TRAINING_SENTIMENTS[key]) return;
+  state.trainingBrush = key;
+  document.querySelectorAll("#trainingToolbar .brush-btn").forEach((btn) => {
+    btn.classList.toggle("active", norm(btn.dataset.sentiment) === key);
+  });
+}
+
+function updateTrainingCountBadge() {
+  if (!dom.trainingCountBadge) return;
+  const count = (state.trainingData?.regions || []).length;
+  dom.trainingCountBadge.textContent = String(count);
+}
+
+function setTrainSaveHint(text) {
+  if (dom.trainSaveHint) dom.trainSaveHint.textContent = text;
+}
+
+function snapTrainingBar(barVal, totalBars) {
+  const step = Math.max(0.25, Number(state.snapBars || 1));
+  const snapped = Math.round(barVal / step) * step;
+  return clamp(Math.round(snapped * 100) / 100, 0, Math.max(0.25, totalBars));
+}
+
+function createTrainingRegion(startBar, endBar, sentiment = state.trainingBrush) {
+  const totalBars = Math.max(4, Number(state.arrangement?.master?.total_bars || 40));
+  let s = clamp(Math.round(Number(startBar || 0) * 100) / 100, 0, totalBars - 0.25);
+  let e = clamp(Math.round(Number(endBar || s + 1) * 100) / 100, s + 0.25, totalBars);
+  if (e - s < 0.25) e = Math.min(totalBars, s + 0.25);
+  const sent = TRAINING_SENTIMENTS[norm(sentiment)] ? norm(sentiment) : "interesting";
+  const region = {
+    id: `tr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+    start_bar: s,
+    end_bar: e,
+    sentiment: sent,
+    reasons: [],
+    note: "",
+  };
+  if (!state.trainingData) state.trainingData = createEmptyTrainingData();
+  state.trainingData.regions.push(region);
+  state.trainingData.regions.sort((a, b) => a.start_bar - b.start_bar || a.end_bar - b.end_bar);
+  state.selectedTrainingRegionId = region.id;
+  switchTab("training");
+  renderTrainingLane();
+  renderTrainingInspector();
+  scheduleTrainingSave();
+  return region;
+}
+
+async function loadTrainingForActiveSlot() {
+  const seq = ++trainingLoadSeq;
+  const slug = state.currentSlug;
+  const slot = state.activeSlot;
+  state.selectedTrainingRegionId = null;
+
+  if (!slug || norm(slug) === norm(DEMO_SLUG)) {
+    state.trainingData = createEmptyTrainingData();
+    setTrainSaveHint("Demo (local only)");
+    renderTrainingLane();
+    renderTrainingInspector();
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/projects/${encodeURIComponent(slug)}/training/${encodeURIComponent(slot)}`);
+    if (seq !== trainingLoadSeq || norm(slug) !== norm(state.currentSlug) || norm(slot) !== norm(state.activeSlot)) {
+      return;
+    }
+    if (!res.ok) {
+      state.trainingData = createEmptyTrainingData();
+      setTrainSaveHint("Auto-saved");
+    } else {
+      const json = await res.json();
+      if (seq !== trainingLoadSeq) return;
+      state.trainingData = normalizeTrainingData(json?.data ?? json);
+      setTrainSaveHint("Loaded");
+    }
+  } catch {
+    if (seq !== trainingLoadSeq) return;
+    state.trainingData = createEmptyTrainingData();
+    setTrainSaveHint("Offline");
+  }
+  renderTrainingLane();
+  renderTrainingInspector();
+}
+
+function scheduleTrainingSave() {
+  if (trainingSaveTimer) clearTimeout(trainingSaveTimer);
+  if (!state.currentSlug || norm(state.currentSlug) === norm(DEMO_SLUG)) {
+    setTrainSaveHint("Demo (unsaved)");
+    return;
+  }
+  setTrainSaveHint("Saving...");
+  trainingSaveTimer = setTimeout(() => {
+    trainingSaveTimer = null;
+    saveTrainingAnnotations({ silent: true });
+  }, 450);
+}
+
+async function saveTrainingAnnotations({ silent = false } = {}) {
+  if (trainingSaveTimer) {
+    clearTimeout(trainingSaveTimer);
+    trainingSaveTimer = null;
+  }
+  if (!state.currentSlug || norm(state.currentSlug) === norm(DEMO_SLUG)) {
+    if (!silent) showToast("Demo project training notes stay local in memory.", "warn");
+    setTrainSaveHint("Demo (local only)");
+    return false;
+  }
+  const payload = normalizeTrainingData(state.trainingData);
+  try {
+    const res = await fetch(
+      `/api/projects/${encodeURIComponent(state.currentSlug)}/training/${encodeURIComponent(state.activeSlot)}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }
+    );
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => ({}));
+      throw new Error(errJson.detail || `HTTP ${res.status}`);
+    }
+    setTrainSaveHint("Saved ✓");
+    if (!silent) showToast("Training notes saved!");
+    return true;
+  } catch (err) {
+    setTrainSaveHint("Save failed");
+    if (!silent) showToast(`Failed to save training notes: ${err.message}`, "error");
+    return false;
+  }
+}
+
+function renderTrainingTints() {
+  if (!dom.timelineLanes) return;
+  dom.timelineLanes.querySelectorAll(".training-tint-band").forEach((el) => el.remove());
+  if (!state.trainingMode) return;
+  const regions = state.trainingData?.regions || [];
+  for (const reg of regions) {
+    const meta = getTrainingSentimentMeta(reg.sentiment);
+    const band = document.createElement("div");
+    band.className = "training-tint-band" + (reg.id === state.selectedTrainingRegionId ? " selected" : "");
+    band.style.left = `${reg.start_bar * state.barWidthPx}px`;
+    band.style.width = `${Math.max(6, (reg.end_bar - reg.start_bar) * state.barWidthPx)}px`;
+    band.style.background = meta.tint;
+    dom.timelineLanes.appendChild(band);
+  }
+}
+
+function renderTrainingLane() {
+  if (dom.btnTrainingMode) dom.btnTrainingMode.classList.toggle("active", state.trainingMode);
+  if (dom.trainingToolbar) dom.trainingToolbar.classList.toggle("hidden", !state.trainingMode);
+  if (dom.mixerTrainingHeader) dom.mixerTrainingHeader.classList.toggle("hidden", !state.trainingMode);
+  if (dom.trainingLane) dom.trainingLane.classList.toggle("hidden", !state.trainingMode);
+  document.querySelectorAll("#trainingToolbar .brush-btn").forEach((btn) => {
+    btn.classList.toggle("active", norm(btn.dataset.sentiment) === norm(state.trainingBrush));
+  });
+
+  updateTrainingCountBadge();
+  renderTrainingTints();
+
+  if (!dom.trainingLane || !state.trainingMode) return;
+  const totalBars = Number(state.arrangement?.master?.total_bars || 40);
+  const timelineWidth = Math.max(800, totalBars * state.barWidthPx);
+  dom.trainingLane.style.width = `${timelineWidth}px`;
+  dom.trainingLane.innerHTML = "";
+
+  const regions = state.trainingData?.regions || [];
+  for (const reg of regions) {
+    const meta = getTrainingSentimentMeta(reg.sentiment);
+    const el = document.createElement("div");
+    el.className = "training-region" + (reg.id === state.selectedTrainingRegionId ? " selected" : "");
+    el.dataset.regionId = reg.id;
+    el.style.left = `${reg.start_bar * state.barWidthPx + 1}px`;
+    el.style.width = `${Math.max(16, (reg.end_bar - reg.start_bar) * state.barWidthPx - 2)}px`;
+    el.style.background = meta.bg;
+    el.style.borderColor = meta.border;
+    el.style.color = meta.text;
+
+    const rangeText = formatBarRange1(reg.start_bar, reg.end_bar);
+    const reasonLabels = (reg.reasons || [])
+      .map((k) => TRAINING_REASON_MAP[k]?.label || k)
+      .filter(Boolean);
+    const preview = reg.note.trim() || reasonLabels.join(", ");
+    const tipParts = [
+      `${meta.icon} ${meta.label} (Bars ${rangeText})`,
+      reasonLabels.length ? `Reasons: ${reasonLabels.join(", ")}` : "",
+      reg.note.trim() ? `Note: ${reg.note.trim()}` : "",
+      "Click: select & edit · Double-click: cue playhead",
+    ].filter(Boolean);
+    el.title = tipParts.join("\n");
+
+    const iconSpan = document.createElement("span");
+    iconSpan.className = "training-region-icon";
+    iconSpan.textContent = meta.icon;
+    const barsSpan = document.createElement("span");
+    barsSpan.className = "training-region-bars";
+    barsSpan.textContent = rangeText;
+    el.append(iconSpan, barsSpan);
+
+    if (preview) {
+      const prevSpan = document.createElement("span");
+      prevSpan.className = "training-region-preview";
+      prevSpan.textContent = preview;
+      el.appendChild(prevSpan);
+    }
+
+    el.addEventListener("pointerdown", (ev) => {
+      ev.stopPropagation();
+    });
+
+    el.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      state.selectedTrainingRegionId = reg.id;
+      switchTab("training");
+      renderTrainingLane();
+      renderTrainingInspector();
+    });
+
+    el.addEventListener("dblclick", (ev) => {
+      ev.stopPropagation();
+      engine.seek(reg.start_bar);
+      updatePlayheadVisual();
+      showToast(`Cued to Bars ${rangeText}`);
+    });
+
+    dom.trainingLane.appendChild(el);
+  }
+}
+
+function renderReasonChips(container, selectedKeys, onToggle) {
+  if (!container) return;
+  const activeSet = new Set((selectedKeys || []).map((k) => norm(k)));
+  container.innerHTML = "";
+  for (const reason of TRAINING_REASONS) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className =
+      "reason-chip" +
+      (reason.positive ? " positive" : "") +
+      (activeSet.has(reason.key) ? " active" : "");
+    btn.dataset.reason = reason.key;
+    btn.textContent = reason.label;
+    btn.addEventListener("click", () => onToggle(reason.key));
+    container.appendChild(btn);
+  }
+}
+
+function renderTrainingInspector() {
+  updateTrainingCountBadge();
+  const data = state.trainingData || createEmptyTrainingData();
+
+  // Overall verdict pills
+  if (dom.trainVerdictGroup) {
+    dom.trainVerdictGroup.querySelectorAll(".verdict-pill").forEach((btn) => {
+      btn.classList.toggle("active", norm(btn.dataset.verdict) === norm(data.verdict));
+    });
+  }
+
+  // Mix-level reason chips
+  renderReasonChips(dom.trainGlobalReasons, data.reasons, (key) => {
+    const idx = data.reasons.indexOf(key);
+    if (idx >= 0) data.reasons.splice(idx, 1);
+    else data.reasons.push(key);
+    renderTrainingInspector();
+    scheduleTrainingSave();
+  });
+
+  // Overall note (preserve cursor while typing)
+  if (dom.trainOverallNote && document.activeElement !== dom.trainOverallNote) {
+    dom.trainOverallNote.value = data.overall_note || "";
+  }
+
+  // Selected highlight editor
+  const selected = getSelectedTrainingRegion();
+  if (dom.trainRegionEditor) {
+    dom.trainRegionEditor.classList.toggle("hidden", !selected);
+  }
+  if (selected) {
+    if (dom.trainRegionRangeLabel) {
+      dom.trainRegionRangeLabel.textContent = `Bars ${formatBarRange1(selected.start_bar, selected.end_bar)}`;
+    }
+    if (dom.trainRegionSentiment) {
+      dom.trainRegionSentiment.value = selected.sentiment;
+    }
+    renderReasonChips(dom.trainRegionReasons, selected.reasons, (key) => {
+      const idx = selected.reasons.indexOf(key);
+      if (idx >= 0) selected.reasons.splice(idx, 1);
+      else selected.reasons.push(key);
+      renderTrainingLane();
+      renderTrainingInspector();
+      scheduleTrainingSave();
+    });
+    if (dom.trainRegionNote && document.activeElement !== dom.trainRegionNote) {
+      dom.trainRegionNote.value = selected.note || "";
+    }
+  }
+
+  // Highlights list
+  if (dom.trainRegionsList) {
+    dom.trainRegionsList.innerHTML = "";
+    const sorted = [...(data.regions || [])].sort(
+      (a, b) => a.start_bar - b.start_bar || a.end_bar - b.end_bar
+    );
+    if (sorted.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "train-regions-empty";
+      empty.textContent = "No highlights yet. Turn on Training Mode and drag across the Training lane.";
+      dom.trainRegionsList.appendChild(empty);
+    } else {
+      for (const reg of sorted) {
+        const meta = getTrainingSentimentMeta(reg.sentiment);
+        const item = document.createElement("div");
+        item.className =
+          "train-region-item" + (reg.id === state.selectedTrainingRegionId ? " selected" : "");
+        const dot = document.createElement("span");
+        dot.className = "train-region-dot";
+        dot.style.background = meta.color;
+
+        const body = document.createElement("div");
+        body.className = "train-region-item-body";
+        const head = document.createElement("div");
+        head.className = "train-region-item-head";
+        const title = document.createElement("span");
+        title.style.color = meta.text;
+        title.textContent = `${meta.icon} ${meta.label}`;
+        const bars = document.createElement("span");
+        bars.className = "train-region-item-bars";
+        bars.textContent = `Bars ${formatBarRange1(reg.start_bar, reg.end_bar)}`;
+        head.append(title, bars);
+
+        const note = document.createElement("div");
+        note.className = "train-region-item-note";
+        const reasonLabels = (reg.reasons || [])
+          .map((k) => TRAINING_REASON_MAP[k]?.label || k)
+          .join(", ");
+        note.textContent = reg.note.trim() || reasonLabels || "No note yet";
+
+        body.append(head, note);
+        item.append(dot, body);
+
+        item.addEventListener("click", () => {
+          state.selectedTrainingRegionId = reg.id;
+          if (!state.trainingMode) setTrainingMode(true);
+          renderTrainingLane();
+          renderTrainingInspector();
+          engine.seek(reg.start_bar);
+          updatePlayheadVisual();
+        });
+
+        dom.trainRegionsList.appendChild(item);
+      }
+    }
+  }
+
+  renderTrainingStatus();
+}
+
+function stopRecookPolling() {
+  if (state.recookPollTimer) {
+    clearInterval(state.recookPollTimer);
+    state.recookPollTimer = null;
+  }
+}
+
+function formatBlindSafeText(text) {
+  if (!text) return "";
+  return state.revealed ? String(text) : scrubModelMentions(String(text));
+}
+
+function renderTrainingStatus() {
+  if (!dom.trainRecookStatus) return;
+  const job = state.activeRecookJob;
+  if (!job) {
+    dom.trainRecookStatus.classList.add("hidden");
+    dom.trainRecookStatus.innerHTML = "";
+    return;
+  }
+
+  dom.trainRecookStatus.classList.remove("hidden");
+  dom.trainRecookStatus.className = "train-recook-status";
+
+  if (job.mode === "brief_queued") {
+    dom.trainRecookStatus.classList.add("queued");
+    const msg = document.createElement("div");
+    msg.innerHTML = `<strong>📋 Brief Queued for Next Pass</strong>`;
+    const pathLine = document.createElement("div");
+    pathLine.innerHTML = `Path: <code>${escapeHtml(job.brief_path || "prompts/")}</code>`;
+    dom.trainRecookStatus.innerHTML = "";
+    dom.trainRecookStatus.append(msg, pathLine);
+
+    if (job.compiled_feedback) {
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "mini-btn";
+      copyBtn.textContent = "Copy Feedback";
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(job.compiled_feedback);
+          showToast("Copied compiled feedback to clipboard!");
+        } catch {
+          showToast("Could not access clipboard — check browser permissions", "warn");
+        }
+      });
+      dom.trainRecookStatus.appendChild(copyBtn);
+    }
+    return;
+  }
+
+  const st = norm(job.status || "arranging");
+  if (st === "done") dom.trainRecookStatus.classList.add("done");
+  else if (st === "error") dom.trainRecookStatus.classList.add("error");
+  else dom.trainRecookStatus.classList.add("running");
+
+  const statusLabels = {
+    queued: "⏳ Queued in kitchen...",
+    arranging: "🍳 Arranging updated mix...",
+    rendering: "🎛 Rendering audio & peaks...",
+    done: "✓ New mix ready & loaded!",
+    error: "✕ Recook failed",
+  };
+  const label = statusLabels[st] || `Status: ${st}`;
+  const who = state.revealed && job.provider ? ` · ${job.provider.toUpperCase()}` : "";
+  const ver = job.next_version ? ` v${job.next_version}` : "";
+  const scopeNote = job.scope === "region" ? " (surgical section)" : "";
+
+  dom.trainRecookStatus.innerHTML = "";
+  const head = document.createElement("div");
+  head.innerHTML = `<strong>${escapeHtml(label)}</strong>${escapeHtml(who + ver + scopeNote)}`;
+  dom.trainRecookStatus.appendChild(head);
+
+  if (job.message) {
+    const msgEl = document.createElement("div");
+    msgEl.textContent = formatBlindSafeText(job.message);
+    dom.trainRecookStatus.appendChild(msgEl);
+  }
+  if (job.error) {
+    const errEl = document.createElement("div");
+    errEl.textContent = formatBlindSafeText(job.error);
+    dom.trainRecookStatus.appendChild(errEl);
+  }
+  if (job.log_tail && (st === "error" || st === "arranging" || st === "rendering")) {
+    const pre = document.createElement("pre");
+    pre.className = "train-recook-log";
+    pre.textContent = formatBlindSafeText(job.log_tail);
+    dom.trainRecookStatus.appendChild(pre);
+  }
+}
+
+async function pollRecookJob(slug, jobId) {
+  stopRecookPolling();
+  const check = async () => {
+    try {
+      const res = await fetch(
+        `/api/projects/${encodeURIComponent(slug)}/jobs/${encodeURIComponent(jobId)}`
+      );
+      if (!res.ok) {
+        if (res.status === 404) {
+          stopRecookPolling();
+          state.activeRecookJob = {
+            ...(state.activeRecookJob || {}),
+            status: "error",
+            error: `Job ${jobId} not found`,
+          };
+          renderTrainingStatus();
+        }
+        return;
+      }
+      const json = await res.json();
+      const snap = json?.job || json;
+      const st = norm(snap?.status);
+      state.activeRecookJob = {
+        ...(state.activeRecookJob || {}),
+        mode: "background_job",
+        job_id: jobId,
+        status: st || "arranging",
+        message: snap?.message || "",
+        error: snap?.error || "",
+        log_tail: snap?.log_tail || "",
+        next_version: snap?.next_version || state.activeRecookJob?.next_version,
+      };
+      renderTrainingStatus();
+
+      if (st === "done") {
+        stopRecookPolling();
+        showToast("Recook finished! Loading the new mix into the player...");
+        await loadProject(state.currentSlug);
+        renderTrainingStatus();
+      } else if (st === "error") {
+        stopRecookPolling();
+        showToast("Recook job failed — check Training status banner", "error");
+      }
+    } catch {
+      // Transient network hiccup — keep polling
+    }
+  };
+  await check();
+  if (state.activeRecookJob && !["done", "error"].includes(norm(state.activeRecookJob.status))) {
+    state.recookPollTimer = setInterval(check, 3000);
+  }
+}
+
+async function triggerRecook({ scope = "full", region = null } = {}) {
+  if (!state.currentSlug || norm(state.currentSlug) === norm(DEMO_SLUG)) {
+    showToast("Load a real project (not Demo) to Send Back to Kitchen.", "warn");
+    return;
+  }
+  if (scope === "region" && !region) {
+    showToast("Select a highlight region first to recook that section.", "warn");
+    return;
+  }
+
+  if (trainingSaveTimer) {
+    clearTimeout(trainingSaveTimer);
+    trainingSaveTimer = null;
+  }
+
+  const normalized = normalizeTrainingData(state.trainingData);
+  const body = {
+    ...normalized,
+    reasoning_effort: norm(dom.trainReasoningEffort?.value || "medium"),
+    scope,
+  };
+  if (scope === "region" && region) {
+    body.target_start_bar = region.start_bar;
+    body.target_end_bar = region.end_bar;
+    body.region_strategy = norm(dom.trainRegionRecookStrategy?.value || "improve_existing");
+  }
+
+  const btn = scope === "region" ? dom.btnTrainRecookRegion : dom.btnTrainRecook;
+  const origText = btn ? btn.textContent : "";
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Sending...";
+  }
+  try {
+    const res = await fetch(
+      `/api/projects/${encodeURIComponent(state.currentSlug)}/training/${encodeURIComponent(state.activeSlot)}/recook`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+
+    setTrainSaveHint("Saved ✓");
+    stopRecookPolling();
+    if (data.mode === "background_job" && data.job_id) {
+      state.activeRecookJob = {
+        mode: "background_job",
+        job_id: data.job_id,
+        status: "arranging",
+        provider: data.provider || "",
+        next_version: data.next_version || null,
+        scope,
+        message:
+          scope === "region"
+            ? `Re-cooking Bars ${formatBarRange1(region.start_bar, region.end_bar)} while keeping the rest of the mix locked...`
+            : "Cooking updated arrangement with your critique...",
+      };
+      renderTrainingStatus();
+      showToast(
+        scope === "region"
+          ? `Surgical recook started for Bars ${formatBarRange1(region.start_bar, region.end_bar)}!`
+          : "Sent back to kitchen! Polling background job..."
+      );
+      await pollRecookJob(state.currentSlug, data.job_id);
+    } else if (data.mode === "brief_queued") {
+      state.activeRecookJob = {
+        mode: "brief_queued",
+        brief_path: data.brief_path || "",
+        compiled_feedback: data.compiled_feedback || "",
+        scope,
+      };
+      renderTrainingStatus();
+      showToast("Recook brief queued — copy feedback or check prompts folder!");
+    } else {
+      state.activeRecookJob = {
+        mode: "brief_queued",
+        brief_path: data.brief_path || "",
+        compiled_feedback: data.compiled_feedback || "",
+        scope,
+      };
+      renderTrainingStatus();
+      showToast("Recook request submitted!");
+    }
+  } catch (err) {
+    state.activeRecookJob = {
+      mode: "background_job",
+      status: "error",
+      error: err.message,
+      scope,
+    };
+    renderTrainingStatus();
+    showToast(`Recook failed: ${err.message}`, "error");
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  }
+}
+
+function bindTrainingControls() {
+  dom.btnTrainingMode?.addEventListener("click", () => {
+    setTrainingMode(!state.trainingMode);
+  });
+
+  document.querySelectorAll("#trainingToolbar .brush-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setTrainingBrush(btn.dataset.sentiment);
+    });
+  });
+
+  dom.btnTrainMarkLoop?.addEventListener("click", () => {
+    if (!state.arrangement) return;
+    const s = Math.min(state.loopStartBar, state.loopEndBar);
+    const e = Math.max(s + 0.25, Math.max(state.loopStartBar, state.loopEndBar));
+    createTrainingRegion(s, e, state.trainingBrush);
+    showToast(`Marked Loop Bars ${formatBarRange1(s, e)} as ${getTrainingSentimentMeta(state.trainingBrush).label}`);
+  });
+
+  dom.btnTrainOpenPanel?.addEventListener("click", () => {
+    switchTab("training");
+  });
+
+  // Drag horizontally across #trainingLane to create a snapped highlight region
+  dom.trainingLane?.addEventListener("pointerdown", (ev) => {
+    if (!state.trainingMode || ev.button !== 0) return;
+    if (ev.target.closest(".training-region")) return;
+    const totalBars = Number(state.arrangement?.master?.total_bars || 40);
+    const rect = dom.trainingLane.getBoundingClientRect();
+    const xToBar = (clientX) => {
+      const relX = Math.max(0, clientX - rect.left);
+      return snapTrainingBar(relX / state.barWidthPx, totalBars);
+    };
+
+    const anchorBar = xToBar(ev.clientX);
+    let curBar = anchorBar;
+    const meta = getTrainingSentimentMeta(state.trainingBrush);
+    const preview = document.createElement("div");
+    preview.className = "training-region-drag-preview";
+    preview.style.background = meta.bg;
+    preview.style.borderColor = "#ffffff";
+    dom.trainingLane.appendChild(preview);
+
+    const updatePreview = () => {
+      let s = Math.min(anchorBar, curBar);
+      let e = Math.max(anchorBar, curBar);
+      if (e - s < 0.25) e = Math.min(totalBars, s + Math.max(0.25, Number(state.snapBars || 1)));
+      preview.style.left = `${s * state.barWidthPx}px`;
+      preview.style.width = `${Math.max(12, (e - s) * state.barWidthPx)}px`;
+      preview.textContent = `${meta.icon} ${formatBarRange1(s, e)}`;
+    };
+    updatePreview();
+
+    const onMove = (m) => {
+      curBar = xToBar(m.clientX);
+      updatePreview();
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      preview.remove();
+      let s = Math.min(anchorBar, curBar);
+      let e = Math.max(anchorBar, curBar);
+      if (e - s < 0.25) {
+        e = Math.min(totalBars, s + Math.max(0.25, Number(state.snapBars || 1)));
+      }
+      createTrainingRegion(s, e, state.trainingBrush);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  });
+
+  // Overall verdict pills
+  dom.trainVerdictGroup?.querySelectorAll(".verdict-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const v = norm(btn.dataset.verdict);
+      state.trainingData.verdict = state.trainingData.verdict === v ? null : v;
+      renderTrainingInspector();
+      scheduleTrainingSave();
+    });
+  });
+
+  dom.trainOverallNote?.addEventListener("input", () => {
+    state.trainingData.overall_note = dom.trainOverallNote.value;
+    scheduleTrainingSave();
+  });
+
+  dom.trainRegionSentiment?.addEventListener("change", () => {
+    const reg = getSelectedTrainingRegion();
+    if (!reg) return;
+    reg.sentiment = norm(dom.trainRegionSentiment.value);
+    renderTrainingLane();
+    renderTrainingInspector();
+    scheduleTrainingSave();
+  });
+
+  dom.trainRegionNote?.addEventListener("input", () => {
+    const reg = getSelectedTrainingRegion();
+    if (!reg) return;
+    reg.note = dom.trainRegionNote.value;
+    renderTrainingLane();
+    scheduleTrainingSave();
+  });
+
+  dom.btnTrainRegionCue?.addEventListener("click", () => {
+    const reg = getSelectedTrainingRegion();
+    if (!reg) return;
+    engine.seek(reg.start_bar);
+    updatePlayheadVisual();
+    showToast(`Cued to Bars ${formatBarRange1(reg.start_bar, reg.end_bar)}`);
+  });
+
+  dom.btnTrainRegionDelete?.addEventListener("click", () => {
+    const reg = getSelectedTrainingRegion();
+    if (!reg) return;
+    state.trainingData.regions = state.trainingData.regions.filter((r) => r.id !== reg.id);
+    state.selectedTrainingRegionId = null;
+    renderTrainingLane();
+    renderTrainingInspector();
+    scheduleTrainingSave();
+    showToast("Highlight removed");
+  });
+
+  dom.btnTrainRecookRegion?.addEventListener("click", () => {
+    const reg = getSelectedTrainingRegion();
+    triggerRecook({ scope: "region", region: reg });
+  });
+
+  dom.btnTrainSave?.addEventListener("click", () => {
+    saveTrainingAnnotations({ silent: false });
+  });
+
+  dom.btnTrainRecook?.addEventListener("click", () => {
+    triggerRecook({ scope: "full" });
+  });
+
+  renderTrainingInspector();
+}
+
+// ===========================================================================
 // Bootstrap
 // ===========================================================================
 
@@ -4072,6 +5010,7 @@ async function boot() {
   bindGlobalControls();
   bindTimelineInteractions();
   bindInspectorControls();
+  bindTrainingControls();
   bindRateModal();
   startAnimationLoop();
   await initProjects();

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Music Fyujon — Live Stem Mixer &amp; AI Arrangement Studio</title>
-  <link rel="stylesheet" href="/styles.css?v=0.3.3" />
+  <link rel="stylesheet" href="/styles.css?v=0.4.0" />
 </head>
 <body>
   <div id="app" class="studio-shell">
@@ -15,7 +15,7 @@
           <span class="brand-dot" id="audioStatusLed"></span>
           <span class="brand-title">MUSIC <strong>FYUJON</strong></span>
           <span class="brand-tag">STUDIO</span>
-          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.3.3</span>
+          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.4.0</span>
         </div>
 
         <div class="project-picker">
@@ -82,6 +82,10 @@
           </button>
         </div>
 
+        <button id="btnTrainingMode" class="pill-btn training-toggle-btn" title="Toggle Training Mode highlight lane &amp; mix critique tools">
+          🎓 Training Mode
+        </button>
+
         <button id="btnRevealModels" class="pill-btn reveal-btn" title="Reveal which AI model produced Mix A and Mix B">
           <span id="revealLabel">Reveal Models</span>
         </button>
@@ -133,6 +137,24 @@
           </div>
         </div>
 
+        <!-- Collapsible Training Mode Brush Bar -->
+        <div id="trainingToolbar" class="training-toolbar hidden">
+          <div class="training-toolbar-left">
+            <span class="training-bar-label">BRUSH</span>
+            <div class="training-brush-group" role="group" aria-label="Training highlight sentiment brush">
+              <button type="button" class="brush-btn" data-sentiment="good" title="Highlight what works great">✓ Good</button>
+              <button type="button" class="brush-btn" data-sentiment="interesting_good" title="Interesting idea leaning good">✦ Interesting +</button>
+              <button type="button" class="brush-btn" data-sentiment="interesting" title="Interesting / neutral middle moment">~ Middle</button>
+              <button type="button" class="brush-btn" data-sentiment="interesting_bad" title="Interesting idea leaning rough">⚠ Interesting −</button>
+              <button type="button" class="brush-btn" data-sentiment="bad" title="Problematic section to fix">✕ Bad</button>
+            </div>
+          </div>
+          <div class="training-toolbar-right">
+            <button id="btnTrainMarkLoop" type="button" class="tool-btn train-action-btn" title="Create a highlight spanning the active Loop Bracket">+ Mark Loop</button>
+            <button id="btnTrainOpenPanel" type="button" class="tool-btn train-kitchen-btn" title="Open Training critique &amp; Send Back to Kitchen panel">🍳 Send Back to Kitchen</button>
+          </div>
+        </div>
+
         <!-- Cocktailpeanut-style Stacked Mix-Percentage Ribbon -->
         <div id="mixRibbonBar" class="mix-ribbon-bar">
           <div class="mix-ribbon-meta">
@@ -157,6 +179,10 @@
               <span>SECTIONS</span>
               <span class="hint-text">Click to cue</span>
             </div>
+            <div id="mixerTrainingHeader" class="mixer-training-header hidden">
+              <span>TRAINING</span>
+              <span class="hint-text">Drag to highlight</span>
+            </div>
             <div id="mixerLanesList" class="mixer-lanes-list"></div>
           </aside>
 
@@ -178,6 +204,9 @@
               <!-- Section Blocks Lane -->
               <div id="sectionLane" class="section-lane"></div>
 
+              <!-- Training Mode Highlight Lane -->
+              <div id="trainingLane" class="training-lane hidden" title="Drag horizontally to highlight a bar range with the active sentiment brush"></div>
+
               <!-- Multi-Track Stem Lanes Container -->
               <div id="timelineLanes" class="timeline-lanes"></div>
 
@@ -193,7 +222,7 @@
         <!-- Bottom Status / Render Player Bar -->
         <div class="timeline-statusbar">
           <div class="status-left">
-            <span id="statusHint">Space: Play/Pause · Drag clips to move · Drag left/right edges to stretch/trim · Drag corners to fade · Shift/Dbl-Click for keyframes · P: Park · M: Disable · Del: Delete</span>
+            <span id="statusHint">Space: Play/Pause · Drag clip edge: Trim/Expand (Dbl-click edge: Rate-Stretch) · Corner: Fade · Shift/Dbl-click: Keyframe · P/M/Del · 🎓 Training Mode</span>
           </div>
           <div id="renderPlayerWrap" class="render-player-wrap hidden">
             <span class="render-label">Offline Render:</span>
@@ -210,6 +239,9 @@
             Pinned Loops <span id="pinCountBadge" class="tab-count">0</span>
           </button>
           <button class="panel-tab" data-tab="ai" role="tab">AI Co-Producer</button>
+          <button class="panel-tab" data-tab="training" role="tab">
+            Training <span id="trainingCountBadge" class="tab-count">0</span>
+          </button>
         </div>
 
         <div class="panel-body">
@@ -404,6 +436,90 @@
               <div id="sectionNotesList" class="section-notes-list"></div>
             </div>
           </div>
+
+          <!-- TAB 4: TRAINING MODE & RE-COOK -->
+          <div id="tabTraining" class="tab-pane">
+            <div class="ai-card train-card">
+              <div class="ai-card-header">
+                <span class="section-kicker">OVERALL VERDICT</span>
+                <span id="trainSaveHint" class="hint-text">Auto-saved</span>
+              </div>
+              <div id="trainVerdictGroup" class="verdict-pill-group" role="group" aria-label="Overall mix verdict">
+                <button type="button" class="verdict-pill" data-verdict="horrible">Horrible</button>
+                <button type="button" class="verdict-pill" data-verdict="bad">Bad</button>
+                <button type="button" class="verdict-pill" data-verdict="meh">Meh</button>
+                <button type="button" class="verdict-pill" data-verdict="good">Good</button>
+                <button type="button" class="verdict-pill" data-verdict="fire">Fire</button>
+              </div>
+            </div>
+
+            <div class="ai-card train-card">
+              <div class="section-kicker">MIX-LEVEL REASONS</div>
+              <div id="trainGlobalReasons" class="reason-chip-group"></div>
+              <label class="field" style="margin-top:10px; margin-bottom:0;">
+                <span>Overall Critique Note</span>
+                <textarea id="trainOverallNote" rows="2" placeholder="What should the AI keep, fix, or tighten on the next pass?"></textarea>
+              </label>
+            </div>
+
+            <div id="trainRegionEditor" class="ai-card train-region-editor hidden">
+              <div class="ai-card-header">
+                <span class="section-kicker">SELECTED HIGHLIGHT</span>
+                <span id="trainRegionRangeLabel" class="mono-pill">Bars 1 – 5</span>
+              </div>
+              <label class="field">
+                <span>Sentiment</span>
+                <select id="trainRegionSentiment" class="studio-select">
+                  <option value="good">✓ Good</option>
+                  <option value="interesting_good">✦ Interesting +</option>
+                  <option value="interesting">~ Middle</option>
+                  <option value="interesting_bad">⚠ Interesting −</option>
+                  <option value="bad">✕ Bad</option>
+                </select>
+              </label>
+              <div class="field">
+                <span>Reasons</span>
+                <div id="trainRegionReasons" class="reason-chip-group"></div>
+              </div>
+              <label class="field">
+                <span>Highlight Note</span>
+                <textarea id="trainRegionNote" rows="2" placeholder="Describe what happens here (e.g. vocals clash at bar 12)..."></textarea>
+              </label>
+              <div class="train-region-actions">
+                <button id="btnTrainRegionCue" type="button" class="mini-btn">Cue</button>
+                <button id="btnTrainRegionDelete" type="button" class="mini-btn danger">Delete</button>
+              </div>
+              <div class="train-surgical-box">
+                <span class="section-kicker">SURGICAL SECTION RE-COOK</span>
+                <select id="trainRegionRecookStrategy" class="mini-select">
+                  <option value="improve_existing">✨ Improve what I laid out (blend before &amp; after)</option>
+                  <option value="freestyle_bridge">🎲 Freestyle — blend before &amp; after (replace)</option>
+                </select>
+                <button id="btnTrainRecookRegion" type="button" class="mini-btn accent">🎯 Recook Only This Section</button>
+              </div>
+            </div>
+
+            <div class="ai-card train-card">
+              <div class="section-kicker">HIGHLIGHTS ON ACTIVE MIX</div>
+              <div id="trainRegionsList" class="train-regions-list"></div>
+            </div>
+
+            <div class="ai-card train-card">
+              <label class="field">
+                <span>Retry Reasoning Effort</span>
+                <select id="trainReasoningEffort" class="studio-select">
+                  <option value="medium" selected>Medium (Balanced)</option>
+                  <option value="high">High (Deep Critique Pass)</option>
+                  <option value="low">Low (Fast Iteration)</option>
+                </select>
+              </label>
+              <div class="train-cta-row">
+                <button id="btnTrainSave" type="button" class="secondary-btn">💾 Save Notes</button>
+                <button id="btnTrainRecook" type="button" class="primary-btn">🍳 Send Back to Kitchen (Retry)</button>
+              </div>
+              <div id="trainRecookStatus" class="train-recook-status hidden"></div>
+            </div>
+          </div>
         </div>
 
         <!-- STICKY FOOTER ACTIONS -->
@@ -508,6 +624,6 @@
   <!-- TOAST CONTAINER -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <script type="module" src="/app.js?v=0.3.3"></script>
+  <script type="module" src="/app.js?v=0.4.0"></script>
 </body>
 </html>
