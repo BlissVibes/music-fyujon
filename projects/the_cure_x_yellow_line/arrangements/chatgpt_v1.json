@@ -1,0 +1,1210 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "The Cure x Yellow Line",
+  "mode": "mashup",
+  "iteration": 1,
+  "generator": {
+    "provider": "chatgpt",
+    "model": "gpt-6.3-astra",
+    "notes": "Direct lock at 143.54 BPM. The Cure remains at concert pitch and Yellow Line shifts +1 semitone into B-flat minor, relative to C-sharp major enharmonically. Both verified external stems use their aligned source coordinates without reapplying manifest offsets. Yellow Line supplies the primary rhythm section, with a filtered external Cure instrumental supporting the breakdown role swap. Continuous staggered beds cross every section boundary. The final hook trades eight bars of Cure vocals, two bars of Yellow Line response and six bars of Cure resolution. Structural timeline coverage predicts zero hard seams, zero empty windows and more than 95% dual-track overlap. Audio-dependent seam detection, harmonic compatibility and pickup timing remain subject to rendered audition. Yellow Line's low key confidence warrants particular attention during the first render."
+  },
+  "master": {
+    "bpm": 143.54,
+    "key": "C# major",
+    "camelot": "3B",
+    "time_signature": "4/4",
+    "total_bars": 88,
+    "tempo_automation": []
+  },
+  "compatibility_scores": {
+    "harmonic": 0.81,
+    "rhythmic": 0.99,
+    "spectral_balance": 0.91,
+    "overall": 0.84,
+    "camelot_distance": 1,
+    "sub_bass_clash_guard_applied": true
+  },
+  "video_plan": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "cut_density_mode": "energy_wave",
+    "split_screen_on_dual_vocals": false,
+    "frame_locked": true,
+    "lip_sync_vocal_priority": true,
+    "encoder": "auto"
+  },
+  "tracks": [
+    {
+      "track_id": "the_cure",
+      "title": "the cure",
+      "artist": "Olivia Rodrigo",
+      "source_bpm": 143.54,
+      "source_key": "C# major",
+      "source_camelot": "3B",
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/the_cure.mp4",
+      "video_audio_offset_sec": 0.0
+    },
+    {
+      "track_id": "yellow_line",
+      "title": "Yellow Line",
+      "artist": "James Shimoji",
+      "source_bpm": 143.54,
+      "source_key": "A minor",
+      "source_camelot": "8A",
+      "pitch_shift_semitones": 1,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/yellow_line.mp4",
+      "video_audio_offset_sec": 0.0
+    }
+  ],
+  "pinned_moments": [],
+  "parked_clips": [],
+  "sections": [
+    {
+      "name": "Ignition",
+      "start_bar": 0,
+      "end_bar": 8,
+      "energy": 0.39,
+      "blend_note": "Open with the exposed Cure motif over restrained Yellow Line percussion. Introduce the bass gradually from bar 4."
+    },
+    {
+      "name": "Passing Lights",
+      "start_bar": 8,
+      "end_bar": 16,
+      "energy": 0.55,
+      "blend_note": "A filtered Yellow Line riff emerges beneath two separated Cure vocal phrases. The opening motif recedes while the rhythm section continues."
+    },
+    {
+      "name": "Velocity",
+      "start_bar": 16,
+      "end_bar": 32,
+      "energy": 0.7,
+      "blend_note": "The Cure takes the lead over the continuous Yellow Line groove. Thin the harmonic backing through the densest vocal passages and expose the riff near the phrase ending."
+    },
+    {
+      "name": "First Redline",
+      "start_bar": 32,
+      "end_bar": 48,
+      "energy": 0.92,
+      "blend_note": "The Cure chorus lands over the fully opened Yellow Line rhythm section. Begin the filtered Cure instrumental return four bars before the breakdown."
+    },
+    {
+      "name": "Weightless",
+      "start_bar": 48,
+      "end_bar": 64,
+      "energy": 0.44,
+      "blend_note": "Remove the primary bass, let the existing kit recede and feature Yellow Line's extended vocal window over the high-passed Cure instrumental. Rebuild the rhythm from bar 60."
+    },
+    {
+      "name": "Final Redline",
+      "start_bar": 64,
+      "end_bar": 80,
+      "energy": 0.98,
+      "blend_note": "Launch the strongest Yellow Line chorus backing beneath the Cure hook. Give Yellow Line an isolated two-bar answer at bar 72 before the final Cure resolution."
+    },
+    {
+      "name": "Afterglow",
+      "start_bar": 80,
+      "end_bar": 88,
+      "energy": 0.31,
+      "blend_note": "Release the vocal into echo. Withdraw bass and percussion in stages while the Cure breakdown motif carries the final four bars."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "tc_01_opening_motif",
+      "track_id": "the_cure",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 18.553,
+      "source_end_sec": 51.92,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.0,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 15,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -18
+        }
+      ],
+      "filter": {
+        "highpass_hz": 160,
+        "lowpass_hz": 5000
+      },
+      "fx": {
+        "reverb_send": 0.16
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Establish the Cure identity immediately and let its motif carry four bars into the verse."
+    },
+    {
+      "clip_id": "yl_01_continuous_kit",
+      "track_id": "yellow_line",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 52,
+      "source_start_sec": 20.039,
+      "source_end_sec": 109.18,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2.5
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 32,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 44,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 47,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 48,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 50,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 52,
+          "gain_db": -18
+        }
+      ],
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "One uninterrupted primary kit spans the opening, tease, verse and first chorus, then trails four bars into the breakdown."
+    },
+    {
+      "clip_id": "yl_02_main_bass",
+      "track_id": "yellow_line",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 4,
+      "timeline_duration_bars": 44,
+      "source_start_sec": 26.889,
+      "source_end_sec": 102.307,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.0,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 40,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 42,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 43,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 44,
+          "gain_db": -12
+        }
+      ],
+      "visual_priority": 3,
+      "visual_mode": "none",
+      "rationale": "Keep the bass source aligned with the continuous kit and reserve the entire sub range for this single stem."
+    },
+    {
+      "clip_id": "yl_03_filtered_riff_tease",
+      "track_id": "yellow_line",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 6,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 30.314,
+      "source_end_sec": 50.887,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.0,
+      "fade_in_beats": 6,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -18
+        }
+      ],
+      "filter": {
+        "highpass_hz": 380,
+        "lowpass_hz": 1800
+      },
+      "fx": {
+        "reverb_send": 0.12
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Introduce the second harmonic identity two bars before the tease, leaving the Cure motif audible through the transition."
+    },
+    {
+      "clip_id": "tc_02_vocal_tease_a",
+      "track_id": "the_cure",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 7.875,
+      "timeline_duration_bars": 2.25,
+      "source_start_sec": 18.329,
+      "source_end_sec": 22.105,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.5,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0.75,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 0.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.25,
+          "gain_db": -5
+        }
+      ],
+      "filter": {
+        "highpass_hz": 320,
+        "lowpass_hz": 4200
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.23
+      },
+      "visual_priority": 9,
+      "visual_mode": "fullscreen",
+      "rationale": "Preview the clean external vocal with half a beat of source preroll and space for its delayed answer."
+    },
+    {
+      "clip_id": "tc_03_vocal_tease_b",
+      "track_id": "the_cure",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 11.875,
+      "timeline_duration_bars": 2.25,
+      "source_start_sec": 25.031,
+      "source_end_sec": 28.793,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0.75,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 0.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.25,
+          "gain_db": -4
+        }
+      ],
+      "filter": {
+        "highpass_hz": 300,
+        "lowpass_hz": 4800
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.2
+      },
+      "visual_priority": 9,
+      "visual_mode": "fullscreen",
+      "rationale": "Answer the first vocal fragment four bars later with a slightly more open frequency range."
+    },
+    {
+      "clip_id": "yl_04_main_harmonic_bed",
+      "track_id": "yellow_line",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 14,
+      "timeline_duration_bars": 38,
+      "source_start_sec": 44.037,
+      "source_end_sec": 109.18,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 17.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 22,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 26,
+          "gain_db": -2.5
+        },
+        {
+          "bar_offset": 30,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 32,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 34,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 36,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 38,
+          "gain_db": -18
+        }
+      ],
+      "filter": {
+        "highpass_hz": 175,
+        "lowpass_hz": 4400
+      },
+      "eq": {
+        "mid_db": -1.5
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Maintain the same source progression as Yellow Line's drums and bass. Open the riff briefly before the chorus and recede beneath the incoming Cure instrumental."
+    },
+    {
+      "clip_id": "tc_04_verse_lead",
+      "track_id": "the_cure",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 15.5,
+      "timeline_duration_bars": 16.5,
+      "source_start_sec": 153.182,
+      "source_end_sec": 180.651,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.7,
+      "fade_in_beats": 0.15,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.5,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 8.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12.5,
+          "gain_db": 0.3
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16.5,
+          "gain_db": -0.5
+        }
+      ],
+      "filter": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "reverb_send": 0.15
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Use the expressive later verse through the detected end of its vocal window. Retain two beats of preroll before the principal sixteen-bar phrase."
+    },
+    {
+      "clip_id": "tc_05_chorus_one",
+      "track_id": "the_cure",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 192.308,
+      "source_end_sec": 218.97,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0.2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -2
+        }
+      ],
+      "filter": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Place the analyzed chorus entrance directly on bar 32 while the existing rhythm section maintains momentum."
+    },
+    {
+      "clip_id": "tc_06_external_instrumental_bridge",
+      "track_id": "the_cure",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 245.65,
+      "source_end_sec": 285.594,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.0,
+      "fade_in_beats": 6,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 22,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -18
+        }
+      ],
+      "filter": {
+        "highpass_hz": 210,
+        "lowpass_hz": 4100
+      },
+      "eq": {
+        "mid_db": -1.5
+      },
+      "fx": {
+        "reverb_send": 0.18
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Use the verified studio instrumental across both breakdown boundaries. Its source moves from the closing chorus into the quieter late-song material while the high-pass filter prevents competing sub energy."
+    },
+    {
+      "clip_id": "yl_05_breakdown_response",
+      "track_id": "yellow_line",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 48,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 247.618,
+      "source_end_sec": 274.924,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.5,
+      "fade_in_beats": 0.15,
+      "fade_out_beats": 0.75,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0.5
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0.5
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -2
+        }
+      ],
+      "filter": {
+        "highpass_hz": 125
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.22
+      },
+      "visual_priority": 9,
+      "visual_mode": "fullscreen",
+      "rationale": "Feature Yellow Line's longest detected chorus vocal window as the sole lead during the role swap."
+    },
+    {
+      "clip_id": "yl_06_breakdown_percussion",
+      "track_id": "yellow_line",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 50,
+      "timeline_duration_bars": 14,
+      "source_start_sec": 251.039,
+      "source_end_sec": 274.924,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -15
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -18
+        }
+      ],
+      "filter": {
+        "highpass_hz": 250,
+        "lowpass_hz": 7800
+      },
+      "visual_priority": 3,
+      "visual_mode": "none",
+      "rationale": "Preserve a light pulse through the stripped middle section without restoring a full kick or competing with the returning primary kit."
+    },
+    {
+      "clip_id": "yl_07_final_kit",
+      "track_id": "yellow_line",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 26,
+      "source_start_sec": 268.185,
+      "source_end_sec": 312.315,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.3,
+      "fade_in_beats": 4,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -16
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 22,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 26,
+          "gain_db": -18
+        }
+      ],
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Approach the final chorus from four source bars earlier so the highest-energy Yellow Line passage resolves at timeline bar 64."
+    },
+    {
+      "clip_id": "yl_08_final_harmonic_bed",
+      "track_id": "yellow_line",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 268.185,
+      "source_end_sec": 308.89,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.0,
+      "fade_in_beats": 6,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 11.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 22,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -18
+        }
+      ],
+      "filter": {
+        "highpass_hz": 180,
+        "lowpass_hz": 4600
+      },
+      "eq": {
+        "mid_db": -1.5
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Bring the signature high-energy harmonic backing forward during the final build, with additional space for both sides of the vocal exchange."
+    },
+    {
+      "clip_id": "yl_09_final_bass",
+      "track_id": "yellow_line",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 62,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 271.609,
+      "source_end_sec": 305.517,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.7,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -14
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 1.75,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 19,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -15
+        }
+      ],
+      "visual_priority": 4,
+      "visual_mode": "none",
+      "rationale": "Restore the low end two bars after the drums begin rebuilding. Reach full weight precisely at the final chorus and exit before the remaining percussion."
+    },
+    {
+      "clip_id": "tc_07_final_hook_call",
+      "track_id": "the_cure",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 218.97,
+      "source_end_sec": 232.298,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.2,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.15,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0.2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -1
+        }
+      ],
+      "filter": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "reverb_send": 0.15
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Continue into the next eight source bars of the Cure chorus over Yellow Line's strongest instrumental passage."
+    },
+    {
+      "clip_id": "yl_10_peak_answer",
+      "track_id": "yellow_line",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 182.462,
+      "source_end_sec": 185.852,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.8,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.15,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 0.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": 0.3
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -1
+        }
+      ],
+      "filter": {
+        "highpass_hz": 125
+      },
+      "fx": {
+        "reverb_send": 0.15
+      },
+      "visual_priority": 10,
+      "visual_mode": "split_screen",
+      "rationale": "Give Yellow Line's isolated two-bar chorus response the entire lead pocket. Reserve split screen for this brief exchange."
+    },
+    {
+      "clip_id": "tc_08_final_hook_resolution",
+      "track_id": "the_cure",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 74,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 235.636,
+      "source_end_sec": 245.65,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.2,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0.2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -3
+        }
+      ],
+      "filter": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.26
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Resume the Cure chorus at its corresponding source position after the two-bar substitution. Allow the last phrase to dissolve over the continuing instrumental outro."
+    },
+    {
+      "clip_id": "tc_09_afterglow_motif",
+      "track_id": "the_cure",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 76,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 272.3,
+      "source_end_sec": 292.269,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.0,
+      "fade_in_beats": 6,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -12
+        }
+      ],
+      "filter": {
+        "highpass_hz": 145,
+        "lowpass_hz": 5000
+      },
+      "fx": {
+        "reverb_send": 0.24
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Introduce the vocal-free Cure breakdown four bars before the outro and make it the final exposed musical element."
+    }
+  ]
+}

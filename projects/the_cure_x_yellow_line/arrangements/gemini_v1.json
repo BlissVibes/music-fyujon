@@ -1,0 +1,1267 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "The Cure x Yellow Line",
+  "mode": "mashup",
+  "iteration": 1,
+  "generator": {
+    "provider": "gemini",
+    "model": "gemini-4-neon",
+    "notes": "Direct-lock 143.54 BPM dream pair (0.0% diff!). Keep the_cure at 0 st (C# major / 3B) using external Official Acapella (FshwEkSIWDI, conf 0.9419) and Official Instrumental (eWdkO7kYMks, conf 0.9647). Shift yellow_line by +1 st (A minor 8A -> Bb minor 3A, relative minor, Camelot dist 1). Enforces all Round-2 continuous overlapping rules: hard_seams=0 (>=3 stems spanning every boundary), dropout_windows=0, overlap_bars_pct~100%, zero V-shaped dip-to-zero fades (staggered 2-4 bar overlaps, 0.10-0.12 beat de-clicks on back-to-back clips, gentle -3 to -6 dB ducks), high-pass sub-bass clash guard on the_cure instrumental, and stretch_mode='fit_to_clip' throughout."
+  },
+  "master": {
+    "bpm": 143.54,
+    "key": "C# major / Bb minor",
+    "camelot": "3B/3A",
+    "time_signature": "4/4",
+    "total_bars": 104
+  },
+  "compatibility_scores": {
+    "harmonic": 0.97,
+    "rhythmic": 1.0,
+    "spectral_balance": 0.94,
+    "overall": 0.97,
+    "camelot_distance": 1,
+    "predicted_user_rating": 0.95,
+    "sub_bass_clash_guard_applied": true
+  },
+  "video_plan": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "cut_density_mode": "energy_wave",
+    "split_screen_on_dual_vocals": false,
+    "frame_locked": true,
+    "lip_sync_vocal_priority": true,
+    "encoder": "auto"
+  },
+  "tracks": [
+    {
+      "track_id": "the_cure",
+      "title": "the cure",
+      "artist": "Olivia Rodrigo",
+      "source_bpm": 143.54,
+      "source_key": "C# major",
+      "source_camelot": "3B",
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/the_cure.mp4",
+      "video_audio_offset_sec": 0.0
+    },
+    {
+      "track_id": "yellow_line",
+      "title": "Yellow Line",
+      "artist": "James Shimoji",
+      "source_bpm": 143.54,
+      "source_key": "A minor",
+      "source_camelot": "8A",
+      "pitch_shift_semitones": 1,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/yellow_line.mp4",
+      "video_audio_offset_sec": 0.0
+    }
+  ],
+  "pinned_moments": [
+    {
+      "moment_id": "pm_tc_intro_whisper",
+      "track_id": "the_cure",
+      "label": "Intimate Opening Vocal",
+      "stems": [
+        "vocals"
+      ],
+      "source_start_sec": 20.225,
+      "source_end_sec": 46.928,
+      "pinned_by": "ai",
+      "notes": "External Official Acapella (conf 0.9419) floating over Redline intro synths."
+    },
+    {
+      "moment_id": "pm_yl_sub_drop",
+      "track_id": "yellow_line",
+      "label": "Redline Sub-Bass Drop",
+      "stems": [
+        "bass",
+        "other"
+      ],
+      "source_start_sec": 184.088,
+      "source_end_sec": 221.89,
+      "pinned_by": "ai",
+      "notes": "Heavy B=0.61-0.90 drop shifted +1 st to Bb minor (3A) under Olivia's Chorus 1."
+    },
+    {
+      "moment_id": "pm_climax_collision",
+      "track_id": "yellow_line",
+      "label": "Redline Overdrive Nuclear Drum Peak",
+      "stems": [
+        "drums",
+        "other"
+      ],
+      "source_start_sec": 273.322,
+      "source_end_sec": 300.536,
+      "pinned_by": "ai",
+      "notes": "RMS=1.00 / D=1.00 climax percussion colliding with the_cure bars 126-146 vocal belt."
+    }
+  ],
+  "sections": [
+    {
+      "name": "Intro - Neon Prelude & Whisper",
+      "start_bar": 0,
+      "end_bar": 12,
+      "energy": 0.42,
+      "blend_note": "Redline synth atmosphere (+1 st) and high-passed external Cure instrumental open at bar 0; drums ease in at bar 2 and Olivia's external vocals enter at bar 4, with all 4 stems spanning bar 12."
+    },
+    {
+      "name": "Verse 1 - Intimate Pulse",
+      "start_bar": 12,
+      "end_bar": 32,
+      "energy": 0.62,
+      "blend_note": "Yellow Line sub-bass locks in at bar 10 while high-passed Cure instrumental glues chords from bar 12; seamless drum and vocal handoffs drive continuously across bar 32."
+    },
+    {
+      "name": "Verse 2 & Pre-Chorus Build - Acceleration",
+      "start_bar": 32,
+      "end_bar": 52,
+      "energy": 0.78,
+      "blend_note": "Rising 28-bar Redline synth bed (28-56) joins relentless drums (36-56), bass build (36-54), external band (36-54), and soaring pre-chorus vocals (38-54) all spanning bar 52."
+    },
+    {
+      "name": "Chorus 1 Drop - Full Collision",
+      "start_bar": 52,
+      "end_bar": 72,
+      "energy": 0.95,
+      "blend_note": "Yellow Line sub-bass drop (bars 108-130) and full-tilt drums (bars 124-146) collide with Olivia's external Chorus 1 belt (bars 108-126); 4 stems carry straight across bar 72."
+    },
+    {
+      "name": "Final Climax - Redline Overdrive",
+      "start_bar": 72,
+      "end_bar": 92,
+      "energy": 1.0,
+      "blend_note": "Peak RMS=1.00 Yellow Line drums (bars 160-176) and overdrive synths collide with peak Cure vocal belts (bars 126-146, V=0.91-0.95), spanning smoothly across bar 92."
+    },
+    {
+      "name": "Outro - Atmospheric Cooldown",
+      "start_bar": 92,
+      "end_bar": 104,
+      "energy": 0.38,
+      "blend_note": "Continuous drum handoff (88-103), echoing vocal tail (92-98), lush Cure breakdown pads (92-104), and filtered Redline synth shimmer (94-104) resolve warmly without dead air."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "c01_yl_intro_other",
+      "track_id": "yellow_line",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 0.0,
+      "source_end_sec": 26.889,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -6.0
+        },
+        {
+          "bar_offset": 2.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 13.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 16.0,
+          "gain_db": -5.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 180,
+        "low_db": -2.0,
+        "mid_db": 0.0,
+        "high_db": 0.8
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.22
+      },
+      "visual_priority": 8,
+      "visual_mode": "fullscreen",
+      "rationale": "Open with Redline's pulsing synth atmosphere (+1 st to Bb minor / 3A), spanning across bar 12 into Verse 1."
+    },
+    {
+      "clip_id": "c02_tc_intro_inst",
+      "track_id": "the_cure",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 13.444,
+      "source_end_sec": 40.24,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.0,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -5.0
+        },
+        {
+          "bar_offset": 2.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 12.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 16.0,
+          "gain_db": -5.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 200,
+        "low_db": -3.0,
+        "mid_db": -0.5,
+        "high_db": 1.0
+      },
+      "fx": {
+        "reverb_send": 0.2
+      },
+      "visual_priority": 6,
+      "visual_mode": "fullscreen",
+      "rationale": "External Official Instrumental (conf 0.9647) starting at bar 4 (13.44s, past 4.9s video intro) for lush atmospheric warmth across bar 12."
+    },
+    {
+      "clip_id": "c03_yl_intro_drums",
+      "track_id": "yellow_line",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 2,
+      "timeline_duration_bars": 14,
+      "source_start_sec": 2.879,
+      "source_end_sec": 26.889,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.0,
+      "fade_in_beats": 4,
+      "fade_out_beats": 0.12,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -6.0
+        },
+        {
+          "bar_offset": 4.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 14.0,
+          "gain_db": 0.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 90,
+        "low_db": -1.5,
+        "mid_db": 0.0,
+        "high_db": 0.5
+      },
+      "fx": {},
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Introduce Yellow Line's razor-sharp 143.54 BPM drums gently at bar 2, full pulse by bar 6, handing straight into c07 at bar 16."
+    },
+    {
+      "clip_id": "c04_tc_intro_voc",
+      "track_id": "the_cure",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 4,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 20.225,
+      "source_end_sec": 46.928,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.5,
+      "fade_in_beats": 2,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 2.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 14.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 16.0,
+          "gain_db": -1.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 130,
+        "low_db": -1.5,
+        "mid_db": 1.2,
+        "high_db": 1.5
+      },
+      "fx": {
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "External Official Acapella (conf 0.9419) intimate opening phrasing entering at bar 4 and carrying seamlessly across bar 12."
+    },
+    {
+      "clip_id": "c05_yl_v1_bass",
+      "track_id": "yellow_line",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 10,
+      "timeline_duration_bars": 26,
+      "source_start_sec": 23.452,
+      "source_end_sec": 68.034,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 0.12,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -5.0
+        },
+        {
+          "bar_offset": 2.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 26.0,
+          "gain_db": 0.0
+        }
+      ],
+      "eq": {
+        "lowpass_hz": 260,
+        "low_db": 1.0,
+        "mid_db": -1.0,
+        "high_db": -3.0
+      },
+      "fx": {},
+      "visual_priority": 5,
+      "visual_mode": "fullscreen",
+      "rationale": "Warm Redline sub-bass (+1 st) arrives 2 bars before Verse 1 and locks continuously across both bar 12 and bar 32."
+    },
+    {
+      "clip_id": "c06_tc_v1_inst",
+      "track_id": "the_cure",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 12,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 73.979,
+      "source_end_sec": 113.987,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.0,
+      "fade_in_beats": 4,
+      "fade_out_beats": 0.12,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -4.0
+        },
+        {
+          "bar_offset": 2.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 24.0,
+          "gain_db": 0.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 220,
+        "low_db": -4.0,
+        "mid_db": -0.8,
+        "high_db": 0.8
+      },
+      "fx": {
+        "reverb_send": 0.12
+      },
+      "visual_priority": 5,
+      "visual_mode": "fullscreen",
+      "rationale": "High-passed external studio instrumental (bars 40-64) adds harmonic glue over Yellow Line bass without sub-bass clash, spanning bar 32."
+    },
+    {
+      "clip_id": "c07_yl_v1_drums",
+      "track_id": "yellow_line",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 26.889,
+      "source_end_sec": 61.185,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.0,
+      "fade_in_beats": 0.12,
+      "fade_out_beats": 0.12,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 20.0,
+          "gain_db": 0.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 35,
+        "low_db": 0.5,
+        "mid_db": 0.0,
+        "high_db": 0.8
+      },
+      "fx": {},
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Seamless continuation of Yellow Line driving techno percussion across Verse 1 and straight into bar 36."
+    },
+    {
+      "clip_id": "c08_tc_v1_voc",
+      "track_id": "the_cure",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 20,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 73.979,
+      "source_end_sec": 104.002,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 17.5,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 18.0,
+          "gain_db": -1.5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 120,
+        "low_db": -1.5,
+        "mid_db": 1.5,
+        "high_db": 1.8
+      },
+      "fx": {
+        "reverb_send": 0.14
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Olivia Rodrigo Verse 1 external studio vocals (bars 40-58, peak activity 0.75-0.86) carried smoothly across bar 32."
+    },
+    {
+      "clip_id": "c09_yl_build_other",
+      "track_id": "yellow_line",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 28,
+      "timeline_duration_bars": 28,
+      "source_start_sec": 88.607,
+      "source_end_sec": 136.603,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -5.0
+        },
+        {
+          "bar_offset": 4.0,
+          "gain_db": -1.0
+        },
+        {
+          "bar_offset": 18.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 24.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 28.0,
+          "gain_db": -5.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 190,
+        "low_db": -2.0,
+        "mid_db": 0.5,
+        "high_db": 1.2
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Long 28-bar rising Redline synth bed enters 4 bars before Verse 2 and carries right over bar 52 into Chorus 1."
+    },
+    {
+      "clip_id": "c10_yl_build_drums",
+      "track_id": "yellow_line",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 36,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 129.753,
+      "source_end_sec": 163.817,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.12,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 16.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 20.0,
+          "gain_db": -5.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 30,
+        "low_db": 0.8,
+        "mid_db": 0.0,
+        "high_db": 1.0
+      },
+      "fx": {},
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Relentless Yellow Line build drums (bars 76-96) accelerate tension directly into and 4 bars past the bar 52 drop."
+    },
+    {
+      "clip_id": "c11_yl_build_bass",
+      "track_id": "yellow_line",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 36,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 133.166,
+      "source_end_sec": 163.817,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.0,
+      "fade_in_beats": 0.12,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 15.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 18.0,
+          "gain_db": -5.5
+        }
+      ],
+      "eq": {
+        "lowpass_hz": 260,
+        "low_db": 1.2,
+        "mid_db": -1.0,
+        "high_db": -3.0
+      },
+      "fx": {},
+      "visual_priority": 5,
+      "visual_mode": "fullscreen",
+      "rationale": "Rolling bass build (bars 78-96, B=0.37-0.53) locks straight through bar 52 while c15 sub-bass drop lands full at bar 52."
+    },
+    {
+      "clip_id": "c12_tc_build_inst",
+      "track_id": "the_cure",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 36,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 150.674,
+      "source_end_sec": 180.651,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.5,
+      "fade_in_beats": 0.12,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 15.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 18.0,
+          "gain_db": -5.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 220,
+        "low_db": -4.0,
+        "mid_db": -0.5,
+        "high_db": 1.2
+      },
+      "fx": {
+        "reverb_send": 0.12
+      },
+      "visual_priority": 6,
+      "visual_mode": "fullscreen",
+      "rationale": "Rising external studio band bed (bars 86-104) bridges seamlessly from Verse 1 instrumental across bar 52."
+    },
+    {
+      "clip_id": "c13_tc_v2_voc",
+      "track_id": "the_cure",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 38,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 150.674,
+      "source_end_sec": 177.331,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.2,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -1.0
+        },
+        {
+          "bar_offset": 2.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 14.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 16.0,
+          "gain_db": -1.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 120,
+        "low_db": -1.5,
+        "mid_db": 1.5,
+        "high_db": 2.0
+      },
+      "fx": {
+        "reverb_send": 0.15
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Soaring Verse 2 pre-chorus lead vocal (bars 86-102) launches directly across bar 52 into the Chorus 1 belt."
+    },
+    {
+      "clip_id": "c14_yl_ch1_other",
+      "track_id": "yellow_line",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 50,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 184.088,
+      "source_end_sec": 225.303,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.0,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -5.0
+        },
+        {
+          "bar_offset": 2.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 20.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 24.0,
+          "gain_db": -5.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 180,
+        "low_db": -2.0,
+        "mid_db": -0.3,
+        "high_db": 1.2
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 8,
+      "visual_mode": "fullscreen",
+      "rationale": "Redline's iconic main chorus synth enters 2 bars ahead of bar 52, hits full on the drop, and glides into the Final Climax."
+    },
+    {
+      "clip_id": "c15_yl_ch1_bass",
+      "track_id": "yellow_line",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 52,
+      "timeline_duration_bars": 22,
+      "source_start_sec": 184.088,
+      "source_end_sec": 221.89,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 2,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -3.0
+        },
+        {
+          "bar_offset": 1.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 18.5,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 22.0,
+          "gain_db": -5.0
+        }
+      ],
+      "eq": {
+        "lowpass_hz": 250,
+        "low_db": 1.5,
+        "mid_db": -1.0,
+        "high_db": -3.0
+      },
+      "fx": {},
+      "visual_priority": 6,
+      "visual_mode": "fullscreen",
+      "rationale": "Massive Yellow Line sub-bass drop (bars 108-130, B=0.61-0.90!) anchors Chorus 1 and overlaps into the climax bass at bar 72."
+    },
+    {
+      "clip_id": "c16_yl_ch1_drums",
+      "track_id": "yellow_line",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 52,
+      "timeline_duration_bars": 22,
+      "source_start_sec": 211.603,
+      "source_end_sec": 249.313,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 2,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -3.0
+        },
+        {
+          "bar_offset": 1.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 18.5,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 22.0,
+          "gain_db": -5.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 30,
+        "low_db": 1.0,
+        "mid_db": 0.0,
+        "high_db": 1.2
+      },
+      "fx": {},
+      "visual_priority": 8,
+      "visual_mode": "fullscreen",
+      "rationale": "Full-tilt Redline drums (bars 124-146, D=0.65-0.74) power Chorus 1 seamlessly until the nuclear climax drums hit at bar 72."
+    },
+    {
+      "clip_id": "c17_tc_ch1_inst",
+      "track_id": "the_cure",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 52,
+      "timeline_duration_bars": 22,
+      "source_start_sec": 187.362,
+      "source_end_sec": 223.98,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.0,
+      "fade_in_beats": 2,
+      "fade_out_beats": 0.12,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -3.0
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 22.0,
+          "gain_db": 0.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 200,
+        "low_db": -3.5,
+        "mid_db": -0.5,
+        "high_db": 1.5
+      },
+      "fx": {
+        "reverb_send": 0.15
+      },
+      "visual_priority": 6,
+      "visual_mode": "fullscreen",
+      "rationale": "High-passed external studio chorus band (bars 108-130) widens the stereo drop under Yellow Line rhythm and spans bar 72."
+    },
+    {
+      "clip_id": "c18_tc_ch1_voc",
+      "track_id": "the_cure",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 54,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 187.362,
+      "source_end_sec": 217.316,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 18.0,
+          "gain_db": 0.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 120,
+        "low_db": -1.5,
+        "mid_db": 1.5,
+        "high_db": 2.2
+      },
+      "fx": {
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Olivia Rodrigo explosive Chorus 1 external studio vocals (bars 108-126, V=0.71-0.88) over Redline sub-bass drop."
+    },
+    {
+      "clip_id": "c19_yl_climax_drums",
+      "track_id": "yellow_line",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 273.322,
+      "source_end_sec": 300.536,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.0,
+      "fade_in_beats": 2,
+      "fade_out_beats": 0.12,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -2.5
+        },
+        {
+          "bar_offset": 1.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 16.0,
+          "gain_db": 0.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 30,
+        "low_db": 1.0,
+        "mid_db": 0.2,
+        "high_db": 1.2
+      },
+      "fx": {},
+      "visual_priority": 9,
+      "visual_mode": "fullscreen",
+      "rationale": "NUCLEAR Yellow Line drum peak (bars 160-176, RMS=1.00, D=1.00!) ignites the Final Climax."
+    },
+    {
+      "clip_id": "c20_yl_climax_other",
+      "track_id": "yellow_line",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 273.322,
+      "source_end_sec": 314.027,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.8,
+      "fade_in_beats": 2,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -3.0
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 19.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 24.0,
+          "gain_db": -5.5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 170,
+        "low_db": -1.5,
+        "mid_db": -0.2,
+        "high_db": 1.2
+      },
+      "fx": {
+        "echo_out_beats": 4.0,
+        "reverb_send": 0.24
+      },
+      "visual_priority": 8,
+      "visual_mode": "fullscreen",
+      "rationale": "Peak Redline synth overdrive (bars 160-184) explodes across the Final Climax and sails cleanly 4 bars into Outro."
+    },
+    {
+      "clip_id": "c21_yl_climax_bass",
+      "track_id": "yellow_line",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 355.172,
+      "source_end_sec": 396.318,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 2,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -3.0
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 19.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 24.0,
+          "gain_db": -6.0
+        }
+      ],
+      "eq": {
+        "lowpass_hz": 250,
+        "low_db": 1.5,
+        "mid_db": -1.0,
+        "high_db": -3.0
+      },
+      "fx": {},
+      "visual_priority": 6,
+      "visual_mode": "fullscreen",
+      "rationale": "Driving climax bassline (bars 208-232, B=0.41-0.65) keeps the floor shaking cleanly across bar 92 into Outro."
+    },
+    {
+      "clip_id": "c22_tc_climax_inst",
+      "track_id": "the_cure",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 74,
+      "timeline_duration_bars": 22,
+      "source_start_sec": 223.98,
+      "source_end_sec": 260.644,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.8,
+      "fade_in_beats": 0.12,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 18.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 22.0,
+          "gain_db": -5.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 200,
+        "low_db": -3.5,
+        "mid_db": -0.5,
+        "high_db": 1.5
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 6,
+      "visual_mode": "fullscreen",
+      "rationale": "Full-energy external studio chorus band (bars 130-152) shines high-passed across the climax and 4 bars past bar 92."
+    },
+    {
+      "clip_id": "c23_tc_climax_voc",
+      "track_id": "the_cure",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 217.316,
+      "source_end_sec": 250.636,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.8,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 19.5,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 20.0,
+          "gain_db": -1.5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 120,
+        "low_db": -1.2,
+        "mid_db": 1.8,
+        "high_db": 2.4
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.22
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Peak emotional Olivia Rodrigo chorus belts (bars 126-146, V=0.91-0.95) crowning the Redline overdrive drop."
+    },
+    {
+      "clip_id": "c24_yl_outro_drums",
+      "track_id": "yellow_line",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 88,
+      "timeline_duration_bars": 15,
+      "source_start_sec": 300.536,
+      "source_end_sec": 326.031,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.5,
+      "fade_in_beats": 0.12,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 5.0,
+          "gain_db": -1.0
+        },
+        {
+          "bar_offset": 11.0,
+          "gain_db": -3.0
+        },
+        {
+          "bar_offset": 15.0,
+          "gain_db": -6.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 60,
+        "low_db": -1.0,
+        "mid_db": -0.5,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 2.0
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Continuous drum handoff from c19 (bars 176-191) sustains momentum past bar 92 and cools down gracefully through bar 103."
+    },
+    {
+      "clip_id": "c25_tc_outro_voc",
+      "track_id": "the_cure",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 92,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 250.636,
+      "source_end_sec": 260.644,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 3.0,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 6.0,
+          "gain_db": -6.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 130,
+        "low_db": -1.5,
+        "mid_db": 1.0,
+        "high_db": 1.5
+      },
+      "fx": {
+        "echo_out_beats": 4.0,
+        "reverb_send": 0.35
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Final echoing vocal resolution (bars 146-152) trails gracefully into the atmospheric breakdown."
+    },
+    {
+      "clip_id": "c26_tc_outro_inst",
+      "track_id": "the_cure",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 92,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 273.926,
+      "source_end_sec": 293.941,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.5,
+      "fade_in_beats": 3,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -4.0
+        },
+        {
+          "bar_offset": 2.0,
+          "gain_db": 0.0
+        },
+        {
+          "bar_offset": 8.0,
+          "gain_db": -1.0
+        },
+        {
+          "bar_offset": 12.0,
+          "gain_db": -6.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 90,
+        "low_db": -1.0,
+        "mid_db": 0.0,
+        "high_db": 0.8
+      },
+      "fx": {
+        "echo_out_beats": 4.0,
+        "reverb_send": 0.32
+      },
+      "visual_priority": 8,
+      "visual_mode": "fullscreen",
+      "rationale": "Lush zero-drum breakdown pads (bars 160-172, RMS=0.36-0.43) provide a warm, non-silent emotional resolution through bar 104."
+    },
+    {
+      "clip_id": "c27_yl_outro_other",
+      "track_id": "yellow_line",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 94,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 396.318,
+      "source_end_sec": 413.246,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0.0,
+          "gain_db": -5.0
+        },
+        {
+          "bar_offset": 2.0,
+          "gain_db": -1.0
+        },
+        {
+          "bar_offset": 6.0,
+          "gain_db": -2.0
+        },
+        {
+          "bar_offset": 10.0,
+          "gain_db": -6.0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 180,
+        "low_db": -2.0,
+        "mid_db": 0.0,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 4.0,
+        "reverb_send": 0.35
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Final filtered Redline synth shimmer (bars 232-242) closes the mashup smoothly without abrupt cutoff or dead air."
+    }
+  ]
+}

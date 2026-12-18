@@ -1,0 +1,35 @@
+{
+  "slug": "the_cure_x_yellow_line",
+  "project_name": "The Cure x Yellow Line",
+  "created_at": "2026-12-18T21:51:29.229143+00:00",
+  "updated_at": "2026-12-18T21:52:06.630917+00:00",
+  "tracks": [
+    {
+      "track_id": "the_cure",
+      "title": "the cure",
+      "artist": "Olivia Rodrigo",
+      "source_url": "https://www.youtube.com/watch?v=B402rKl4bUg",
+      "youtube_id": "B402rKl4bUg",
+      "audio_path": "media/the_cure.wav",
+      "video_path": "media/the_cure.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 314.236,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T21:52:06.630917+00:00"
+    },
+    {
+      "track_id": "yellow_line",
+      "title": "Yellow Line",
+      "artist": "James Shimoji",
+      "source_url": "https://www.youtube.com/watch?v=DAK24FQ7DrA",
+      "youtube_id": "DAK24FQ7DrA",
+      "audio_path": "media/yellow_line.wav",
+      "video_path": "media/yellow_line.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 419.4,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T21:50:23.224190+00:00"
+    }
+  ],
+  "pinned_moments": []
+}
