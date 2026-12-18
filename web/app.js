@@ -4044,7 +4044,13 @@ async function triggerOfflineRender() {
     if (res.ok && data.audio_url) {
       dom.renderAudioPlayer.src = `${data.audio_url}?t=${Date.now()}`;
       dom.renderPlayerWrap.classList.remove("hidden");
-      showToast(`Offline render complete: ${data.filename || arrName}`);
+      const dl = document.getElementById("renderDownloadLink");
+      if (dl) {
+        dl.href = data.audio_url;
+        dl.setAttribute("download", data.filename || `${arrName}.mp3`);
+      }
+      dom.renderPlayerWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      showToast(`Render done → projects/${state.currentSlug}/renders/${data.filename || arrName} (player at bottom of timeline)`);
     } else {
       showToast(data.message || data.detail || `Render returned status ${res.status}`, "warn");
     }
