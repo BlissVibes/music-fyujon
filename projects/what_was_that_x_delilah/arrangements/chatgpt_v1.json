@@ -1,0 +1,1223 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "What Was That X Delilah (pull me out of this)",
+  "mode": "mashup",
+  "iteration": 1,
+  "generator": {
+    "provider": "chatgpt",
+    "model": "gpt-6.3-astra",
+    "notes": "A 104-bar, approximately 188-second arrangement built around exchanging the two songs' vocal and instrumental roles. Lorde moves up two semitones into D major and Delilah moves down three into B minor, establishing a relative-major/minor relationship. Drums remain at their original pitch. Source selections use measured downbeat anchors, avoiding the anomalous opening grid interval on What Was That. Musical compatibility is estimated from the supplied analysis and has not been auditioned."
+  },
+  "master": {
+    "bpm": 132.6,
+    "key": "D major",
+    "camelot": "10B",
+    "time_signature": "4/4",
+    "total_bars": 104
+  },
+  "compatibility_scores": {
+    "camelot_distance": 1,
+    "sub_bass_clash_guard_applied": true
+  },
+  "video_plan": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "cut_density_mode": "energy_wave",
+    "split_screen_on_dual_vocals": false,
+    "frame_locked": true,
+    "lip_sync_vocal_priority": true,
+    "encoder": "auto"
+  },
+  "tracks": [
+    {
+      "track_id": "what_was_that",
+      "title": "What Was That",
+      "artist": "Lorde",
+      "source_bpm": 129.2,
+      "source_key": "C major",
+      "source_camelot": "8B",
+      "pitch_shift_semitones": 2,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/what_was_that.mp4",
+      "video_audio_offset_sec": 0
+    },
+    {
+      "track_id": "delilah_pull_me_out_of_this",
+      "title": "Delilah (pull me out of this)",
+      "artist": "Fred again..",
+      "source_bpm": 135.99,
+      "source_key": "D minor",
+      "source_camelot": "7A",
+      "pitch_shift_semitones": -3,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/delilah_pull_me_out_of_this.mp4",
+      "video_audio_offset_sec": 0
+    }
+  ],
+  "pinned_moments": [],
+  "parked_clips": [],
+  "sections": [
+    {
+      "name": "Intro — Under the Surface",
+      "start_bar": 0,
+      "end_bar": 8,
+      "energy": 0.36,
+      "blend_note": "Open with Delilah's atmospheric introduction. Introduce Lorde's filtered instrumental four bars before the percussion arrives."
+    },
+    {
+      "name": "Tease — First Contact",
+      "start_bar": 8,
+      "end_bar": 16,
+      "energy": 0.53,
+      "blend_note": "Bring in Lorde's kick pattern beneath the continuing Delilah atmosphere. A short Lorde vocal phrase gives way to Delilah's verse pickup."
+    },
+    {
+      "name": "Lock-In — Pull Me Out",
+      "start_bar": 16,
+      "end_bar": 32,
+      "energy": 0.7,
+      "blend_note": "Delilah leads over Lorde's rhythm section. Lorde answers at bar 24 as Delilah's melodic figure rises underneath. The original drum groove continues through the approaching bass swap."
+    },
+    {
+      "name": "Chorus 1 — What Was That",
+      "start_bar": 32,
+      "end_bar": 48,
+      "energy": 0.91,
+      "blend_note": "Move the low end to Delilah on bar 32 and exchange drum kits four bars later. Keep Lorde's uninterrupted lead centered while the two melodic layers trade prominence."
+    },
+    {
+      "name": "Breakdown — Afterimage",
+      "start_bar": 48,
+      "end_bar": 64,
+      "energy": 0.41,
+      "blend_note": "Remove the sub at bar 48. Let Delilah's percussion decay through bar 52 while the breakdown atmosphere carries Lorde's final response. Delilah returns over the emerging Lorde pulse."
+    },
+    {
+      "name": "Rebuild — Inside the Room",
+      "start_bar": 64,
+      "end_bar": 80,
+      "energy": 0.76,
+      "blend_note": "Restore Lorde's bass under Delilah's sustained verse. Gradually expose the upper register of the arrangement and introduce Lorde's final harmonic figure four bars before the drop."
+    },
+    {
+      "name": "Climax — Pull Me Out of This",
+      "start_bar": 80,
+      "end_bar": 96,
+      "energy": 0.99,
+      "blend_note": "Delilah's final drop supplies the bass. Its vocal resolves into Lorde's strongest continuous chorus at bar 81. Lorde's drums carry the first four bars before Delilah's full kit takes over."
+    },
+    {
+      "name": "Outro — What Remains",
+      "start_bar": 96,
+      "end_bar": 104,
+      "energy": 0.31,
+      "blend_note": "Release the sub first, retain four bars of percussion, and let Delilah answer Lorde's last phrase over the filtered outro texture."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "01_delilah_open_air",
+      "track_id": "delilah_pull_me_out_of_this",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 7.663,
+      "source_end_sec": 43.445,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 180,
+        "lowpass_hz": 4800
+      },
+      "fx": {
+        "reverb_send": 0.24
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Establish the emotional setting and maintain a continuous harmonic bridge through the first two transitions."
+    },
+    {
+      "clip_id": "02_lorde_distant_instrumental",
+      "track_id": "what_was_that",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 4,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 130.403,
+      "source_end_sec": 145.519,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -9
+        }
+      ],
+      "eq": {
+        "highpass_hz": 420,
+        "lowpass_hz": 1800,
+        "low_db": -8
+      },
+      "fx": {
+        "reverb_send": 0.2
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Preview Lorde's timbre through a narrow frequency window while leaving room for the incoming primary drums."
+    },
+    {
+      "clip_id": "03_lorde_first_groove",
+      "track_id": "what_was_that",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 8,
+      "timeline_duration_bars": 28,
+      "source_start_sec": 85.055,
+      "source_end_sec": 137.973,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.6,
+      "fade_in_beats": 4,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": -1
+        }
+      ],
+      "eq": {
+        "highpass_hz": 30
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Use one uninterrupted primary kit through the tease, vocal exchange and first four bars of the chorus. Preserve original drum pitch."
+    },
+    {
+      "clip_id": "04_lorde_vocal_question",
+      "track_id": "what_was_that",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 8,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 77.485,
+      "source_end_sec": 85.055,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.3,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 120,
+        "low_db": -1
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.27
+      },
+      "visual_priority": 9,
+      "visual_mode": "fullscreen",
+      "rationale": "Introduce Lorde with a naturally sparse four-bar source phrase and allow the delayed ending to hang in the gap."
+    },
+    {
+      "clip_id": "05_delilah_filtered_approach",
+      "track_id": "delilah_pull_me_out_of_this",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 12,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 21.966,
+      "source_end_sec": 36.27,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -9
+        }
+      ],
+      "eq": {
+        "highpass_hz": 520,
+        "lowpass_hz": 3200
+      },
+      "fx": {
+        "reverb_send": 0.18
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Use the verified instrumental's rising texture to connect the first vocal tease to the bass entrance."
+    },
+    {
+      "clip_id": "06_delilah_first_lead",
+      "track_id": "delilah_pull_me_out_of_this",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 15,
+      "timeline_duration_bars": 9,
+      "source_start_sec": 63.158,
+      "source_end_sec": 79.273,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.9,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 115,
+        "low_db": -1
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.2
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Retain the complete detected nine-bar vocal window, including its opening bar ahead of the main groove."
+    },
+    {
+      "clip_id": "07_lorde_lock_bass",
+      "track_id": "what_was_that",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 100.171,
+      "source_end_sec": 130.403,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.8,
+      "fade_in_beats": 1,
+      "fade_out_beats": 0.75,
+      "eq": {
+        "highpass_hz": 28,
+        "lowpass_hz": 950
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Anchor the first vocal exchange with Lorde's low end and vacate the sub range before Delilah's chorus bass begins."
+    },
+    {
+      "clip_id": "08_lorde_lock_harmony",
+      "track_id": "what_was_that",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 100.171,
+      "source_end_sec": 122.834,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 6,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -7
+        }
+      ],
+      "eq": {
+        "highpass_hz": 175,
+        "lowpass_hz": 4100,
+        "mid_db": -1.5
+      },
+      "fx": {
+        "reverb_send": 0.1
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Complete the first cross-song accompaniment and recede as the vocal ownership changes."
+    },
+    {
+      "clip_id": "09_lorde_first_answer",
+      "track_id": "what_was_that",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 24,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 85.055,
+      "source_end_sec": 100.171,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.7,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0.75,
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.17
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Answer Delilah with Lorde's first reliably measured continuous eight-bar vocal passage."
+    },
+    {
+      "clip_id": "10_delilah_signature_riff",
+      "track_id": "delilah_pull_me_out_of_this",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 24,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 79.273,
+      "source_end_sec": 107.926,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -7
+        }
+      ],
+      "eq": {
+        "highpass_hz": 165,
+        "lowpass_hz": 4700,
+        "mid_db": -1
+      },
+      "fx": {
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Reveal the defining Delilah melodic texture eight bars ahead of its bass and twelve bars ahead of its drums."
+    },
+    {
+      "clip_id": "11_delilah_chorus_bass",
+      "track_id": "delilah_pull_me_out_of_this",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 79.273,
+      "source_end_sec": 107.926,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 2,
+      "eq": {
+        "highpass_hz": 28,
+        "lowpass_hz": 1100
+      },
+      "fx": {
+        "sidechain_duck_db": -3.5
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Make the first drop audible through a clean bass handoff while Lorde's drums maintain momentum."
+    },
+    {
+      "clip_id": "12_lorde_chorus_lead",
+      "track_id": "what_was_that",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 17,
+      "source_start_sec": 102.075,
+      "source_end_sec": 134.188,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 110,
+        "low_db": -0.5
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.19
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Preserve the entire high-activity vocal passage, carrying its last bar across the breakdown for a natural release."
+    },
+    {
+      "clip_id": "13_lorde_chorus_synth",
+      "track_id": "what_was_that",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 145.519,
+      "source_end_sec": 183.321,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -10
+        }
+      ],
+      "eq": {
+        "highpass_hz": 190,
+        "lowpass_hz": 4400,
+        "mid_db": -2
+      },
+      "fx": {
+        "reverb_send": 0.13,
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Keep a recognizable Lorde harmonic layer above Delilah's rhythm section and dissolve it into the breakdown."
+    },
+    {
+      "clip_id": "14_delilah_chorus_kit",
+      "track_id": "delilah_pull_me_out_of_this",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 36,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 86.437,
+      "source_end_sec": 115.09,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.3,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 11.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -14
+        }
+      ],
+      "eq": {
+        "highpass_hz": 30
+      },
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Complete the staggered rhythm swap and retain a receding pulse for the first four breakdown bars. Preserve original drum pitch."
+    },
+    {
+      "clip_id": "15_delilah_breakdown_halo",
+      "track_id": "delilah_pull_me_out_of_this",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 120.465,
+      "source_end_sec": 163.004,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -10
+        }
+      ],
+      "eq": {
+        "highpass_hz": 160,
+        "lowpass_hz": 4800
+      },
+      "fx": {
+        "reverb_send": 0.3
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Carry a single long atmospheric phrase from the first chorus into the rebuild, supporting the arrangement's quietest interior passage."
+    },
+    {
+      "clip_id": "16_lorde_breakdown_response",
+      "track_id": "what_was_that",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 49,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 173.865,
+      "source_end_sec": 188.987,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.4,
+      "fade_in_beats": 1,
+      "fade_out_beats": 2,
+      "eq": {
+        "highpass_hz": 125,
+        "low_db": -1
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.3
+      },
+      "visual_priority": 9,
+      "visual_mode": "fullscreen",
+      "rationale": "Use the naturally spaced late-song vocal phrases to retain intimacy after the bass disappears."
+    },
+    {
+      "clip_id": "17_lorde_filtered_memory",
+      "track_id": "what_was_that",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 52,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 183.321,
+      "source_end_sec": 198.438,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 380,
+        "lowpass_hz": 1550,
+        "low_db": -8
+      },
+      "fx": {
+        "reverb_send": 0.25
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Recall the opening instrumental motif during the drum-free passage and provide movement through the vocal breath."
+    },
+    {
+      "clip_id": "18_delilah_second_lead",
+      "track_id": "delilah_pull_me_out_of_this",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 21,
+      "source_start_sec": 157.617,
+      "source_end_sec": 195.233,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 1,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 115,
+        "low_db": -1,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.21
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Preserve the complete second vocal build, including the approach to the detected vocal window and its one-bar resolution beyond the drop."
+    },
+    {
+      "clip_id": "19_lorde_returning_pulse",
+      "track_id": "what_was_that",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 130.403,
+      "source_end_sec": 175.752,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 19,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -1
+        }
+      ],
+      "eq": {
+        "highpass_hz": 30
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Reintroduce the primary pulse underneath Delilah and carry it four bars into the final drop. Preserve original drum pitch."
+    },
+    {
+      "clip_id": "20_delilah_rebuild_texture",
+      "track_id": "delilah_pull_me_out_of_this",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 157.617,
+      "source_end_sec": 200.609,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 180,
+        "lowpass_hz": 4500,
+        "mid_db": -1.5
+      },
+      "fx": {
+        "reverb_send": 0.16,
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Retain the harmonic development associated with Delilah's verse while Lorde supplies the rebuilding rhythm section."
+    },
+    {
+      "clip_id": "21_lorde_rebuild_bass",
+      "track_id": "what_was_that",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 137.973,
+      "source_end_sec": 168.205,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.7,
+      "fade_in_beats": 2,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.75,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 28,
+        "lowpass_hz": 1000
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Restore the dance-floor foundation after sixteen bars without dedicated sub-bass and create a small release before the final handoff."
+    },
+    {
+      "clip_id": "22_lorde_final_synth",
+      "track_id": "what_was_that",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 76,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 130.403,
+      "source_end_sec": 175.752,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -10
+        }
+      ],
+      "eq": {
+        "highpass_hz": 170,
+        "lowpass_hz": 4900,
+        "mid_db": -1.5
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5,
+        "reverb_send": 0.12
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Foreshadow the returning lead four bars early and keep Lorde's harmonic identity present through the final rhythm exchange."
+    },
+    {
+      "clip_id": "23_delilah_final_bass",
+      "track_id": "delilah_pull_me_out_of_this",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 80,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 193.469,
+      "source_end_sec": 222.114,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.2,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 2,
+      "eq": {
+        "highpass_hz": 27,
+        "lowpass_hz": 1150
+      },
+      "fx": {
+        "sidechain_duck_db": -3.5
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Place the strongest Delilah bass passage at the climax with exclusive ownership of the sub range."
+    },
+    {
+      "clip_id": "24_lorde_final_lead",
+      "track_id": "what_was_that",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 81,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 139.854,
+      "source_end_sec": 170.086,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.2,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 110,
+        "low_db": -0.5,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.2
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Let Delilah finish the opening drop bar before Lorde takes over with the complete sixteen-bar high-energy chorus."
+    },
+    {
+      "clip_id": "25_delilah_final_kit",
+      "track_id": "delilah_pull_me_out_of_this",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 84,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 200.609,
+      "source_end_sec": 229.332,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 11.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -14
+        }
+      ],
+      "eq": {
+        "highpass_hz": 30
+      },
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Deliver the final peak with Delilah's original-pitch percussion and let the groove linger after the bass exits."
+    },
+    {
+      "clip_id": "26_delilah_final_riff",
+      "track_id": "delilah_pull_me_out_of_this",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 84,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 200.609,
+      "source_end_sec": 222.114,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 200,
+        "lowpass_hz": 3900,
+        "mid_db": -2.5
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Add the recognizable Delilah drop texture behind Lorde's last chorus while protecting vocal intelligibility."
+    },
+    {
+      "clip_id": "27_delilah_outro_air",
+      "track_id": "delilah_pull_me_out_of_this",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 92,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 225.721,
+      "source_end_sec": 247.385,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -12
+        }
+      ],
+      "eq": {
+        "highpass_hz": 180,
+        "lowpass_hz": 3800
+      },
+      "fx": {
+        "reverb_send": 0.28
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Introduce the outro atmosphere four bars before the low end disappears and carry the final vocal release to silence."
+    },
+    {
+      "clip_id": "28_delilah_last_answer",
+      "track_id": "delilah_pull_me_out_of_this",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 97,
+      "timeline_duration_bars": 7,
+      "source_start_sec": 234.731,
+      "source_end_sec": 247.385,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.3,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 2,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -7
+        }
+      ],
+      "eq": {
+        "highpass_hz": 125,
+        "low_db": -1
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.28
+      },
+      "visual_priority": 9,
+      "visual_mode": "fullscreen",
+      "rationale": "Give Delilah the closing answer after Lorde's final phrase, resolving the vocal exchange over the disappearing beat."
+    }
+  ]
+}

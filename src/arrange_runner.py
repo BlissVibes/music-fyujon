@@ -70,6 +70,28 @@ or DJ-set remix strictly conforming to `arrangement.schema.json`.
 
 DEFAULT_EXTERNAL_CONFIDENCE = 0.25
 
+COMPACT_ASTRA_PLAYBOOK = """# Music Fyujon — Compact Arranger Rules (v0.2.0)
+
+Build a cohesive, club/radio-grade mashup JSON conforming to `arrangement.schema.json` (`schema_version: "0.2.0"`).
+- **Clip count & phrasing**: Target **18–36 cohesive musical clips** (4–16+ bar phrases aligned to 4/8/16-bar hypermeasures). NEVER chop into choppy 2-bar micro-samples. Respect pickup notes (`timeline_start_bar: 15.5/15.75` so accented words hit `16.0`).
+- **Tempo & chunk stretch**: Use `stretch_mode: "fit_to_clip"` (Rubber Band R3, formant-preserved) to warp `[source_start_sec, source_end_sec]` onto `timeline_duration_bars` cleanly for continuous blends (transparent ≤±8%, solid ±8%–±28%). For >±30% gaps use `metric_4_3`, `half_time`/`double_time`, or overlapping `tempo_automation` ramps.
+- **Harmony & pitch**: Keep lead vocal shifts within **±3 semitones** (`0/±1/±2` ideal; never `±4+` on continuous lead vocals). Camelot exact (`XA+XA`), relative (`XA+XB`), or adjacent (`XA+(X±1)A` at `0 st`). Never overlay tracks 1 semitone apart unshifted. Drums stay unpitched.
+- **Frequency pockets & gain**:
+  - Lead `vocals`: `0.0 to +1.5 dB`, `eq.highpass_hz: 100–130`. Max **1** dense lead vocal per bar (use 2–4 bar call-and-response or brief breath-gap ad-libs).
+  - Primary `drums`: `0.0 to -1.0 dB`. Max **1** full kick/snare kit.
+  - Primary `bass`: `0.0 to -1.5 dB`. **NEVER overlap two sub-basslines (<120 Hz).**
+  - Secondary `drums`/`full`: `-3 to -6 dB`, mandatory `eq.highpass_hz: 160–250`.
+  - Backing `other`/`guitar`/`piano` under vocals: `-3 to -6 dB`, optional HPF `140–200` / LPF `3200–5000`.
+  - Teases/swells/bridges: `-2 to -4.5 dB`, HPF `300–900` or LPF `800–1800`.
+- **Continuous overlapping blends (ZERO dropouts/cliffs)**:
+  - **NEVER end all Track A stems and start all Track B stems on the same bar.** Stagger **2–8 bar crossfade overlaps** across EVERY section boundary so ≥1 rhythmic or harmonic stem always bridges across.
+  - Zero empty interior bars. No `fade_out_beats: 0` on sustained stems unless `hard_cut: true` (at most **1** pre-drop breath in the whole song).
+  - Beds/pads/risers: `fade_in_beats: 4–8`, `fade_out_beats: 4–8`.
+  - Vocal exits: `fade_out_beats: 0.5–2.0`, `fx.echo_out_beats: 2–4`, `fx.reverb_send: 0.15–0.30`.
+  - Use `gain_curve` keyframes (`[{"bar_offset": 0, "gain_db": -12}, {"bar_offset": 2, "gain_db": 0}]`) for swells and ducking (`-3 to -5 dB` under lead vocals).
+- **Arc & stems**: Sculpt Intro (0.30–0.45) → Tease (0.45–0.60) → Lock-In (0.60–0.72) → Chorus 1 (0.85–0.95) → Breakdown/Swap (0.30–0.50) → Climax (0.92–1.00) → Outro (0.20–0.38). Set `stem_source: "external_found"` ONLY for verified external stems listed below (`confidence >= 0.25`); all others `"separated"`. Set `visual_priority: 9–10` on lead vocals, `6–7` on riffs, `3–5` on rhythm; `split_screen` only for brief dual-vocal hooks.
+- **Output**: Return ONLY valid JSON matching `arrangement.schema.json` (no surrounding prose)."""
+
 
 def _compact_analysis_for_prompt(analysis: dict[str, Any]) -> dict[str, Any]:
     """Keep all musical signal (sections, 4-bar anchors, vocal windows, mashability) while trimming per-bar bloat."""
@@ -334,6 +356,8 @@ def build_prompt_packet(
     feedback: str = "",
     audition_artifacts: Optional[list[dict[str, str] | str]] = None,
     auto_include_auditions: bool = True,
+    compact_playbook: bool = False,
+    omit_schema: bool = False,
 ) -> Path:
     """Build `projects/<slug>/prompts/brief_v<N>.md` combining playbook, schema, analysis, and notes."""
     clean_slug = resolve_project_slug(slug)
@@ -348,8 +372,11 @@ def build_prompt_packet(
     analysis = load_json(analysis_path)
     compact_analysis = _compact_analysis_for_prompt(analysis)
 
-    playbook_path = PROMPTS_DIR / "ARRANGER_PLAYBOOK.md"
-    playbook_text = playbook_path.read_text(encoding="utf-8") if playbook_path.exists() else DEFAULT_PLAYBOOK
+    if compact_playbook:
+        playbook_text = COMPACT_ASTRA_PLAYBOOK
+    else:
+        playbook_path = PROMPTS_DIR / "ARRANGER_PLAYBOOK.md"
+        playbook_text = playbook_path.read_text(encoding="utf-8") if playbook_path.exists() else DEFAULT_PLAYBOOK
 
     schema_path = SCHEMAS_DIR / "arrangement.schema.json"
     schema_text = schema_path.read_text(encoding="utf-8") if schema_path.exists() else "{}"
@@ -462,16 +489,32 @@ def build_prompt_packet(
             json.dumps(compact_analysis, separators=(",", ":"), ensure_ascii=False),
             "```",
             "",
-            "---",
-            "",
-            "## Required Output Contract (`schemas/arrangement.schema.json`)",
-            "Return ONLY a single valid JSON object conforming strictly to this schema (no markdown commentary outside the JSON):",
-            "```json",
-            _minify_schema_for_prompt(schema_text),
-            "```",
-            "",
         ]
     )
+
+    if omit_schema:
+        sections.extend(
+            [
+                "---",
+                "",
+                "## Required Output Contract",
+                "Return ONLY a single valid JSON object conforming strictly to the enforced `--output-schema` (`schemas/arrangement.schema.json`, no markdown commentary outside the JSON).",
+                "",
+            ]
+        )
+    else:
+        sections.extend(
+            [
+                "---",
+                "",
+                "## Required Output Contract (`schemas/arrangement.schema.json`)",
+                "Return ONLY a single valid JSON object conforming strictly to this schema (no markdown commentary outside the JSON):",
+                "```json",
+                _minify_schema_for_prompt(schema_text),
+                "```",
+                "",
+            ]
+        )
 
     brief_path = dirs["prompts"] / f"brief_v{version}.md"
     brief_path.write_text("\n".join(sections), encoding="utf-8")
@@ -552,6 +595,7 @@ def run_chatgpt_codex(
     image_paths: Optional[list[Path]] = None,
     timeout_sec: int = 600,
     reasoning_effort: Optional[str] = None,
+    output_schema_path: Optional[Path] = None,
 ) -> dict[str, Any]:
     """Invoke `codex exec` using the user's ChatGPT subscription and save validated arrangement JSON."""
     status = check_codex_status()
@@ -593,6 +637,8 @@ def run_chatgpt_codex(
             "--output-last-message",
             str(out_msg_file),
         ]
+        if output_schema_path is not None and Path(output_schema_path).exists():
+            cmd.extend(["--output-schema", str(output_schema_path)])
         if reasoning_effort and reasoning_effort.strip():
             cmd.extend(["-c", f"model_reasoning_effort={reasoning_effort.strip().lower()}"])
         for img in image_paths or []:
@@ -623,7 +669,7 @@ def run_chatgpt_codex(
             return {
                 "ok": False,
                 "needs_login": needs_login,
-                "error": f"codex exec failed (exit {proc.returncode}): {(proc.stderr or proc.stdout).strip()[:800]}",
+                "error": f"codex exec failed (exit {proc.returncode}): {(proc.stderr or proc.stdout).strip()[-1200:]}",
                 "brief_path": str(brief_path),
             }
 
@@ -689,6 +735,16 @@ def main(argv: Optional[list[str]] = None) -> int:
         default=600,
         help="Subprocess timeout in seconds for codex exec (default: 600)",
     )
+    parser.add_argument(
+        "--full-prompt",
+        action="store_true",
+        help="Use full ARRANGER_PLAYBOOK.md instead of compact Astra playbook for chatgpt runs",
+    )
+    parser.add_argument(
+        "--use-output-schema",
+        action="store_true",
+        help="Pass --output-schema schemas/arrangement.schema.json to codex exec and omit embedded schema from brief",
+    )
     parser.add_argument("--validate", help="Validate an existing arrangement JSON file against the schema and exit")
     args = parser.parse_args(argv)
 
@@ -711,6 +767,10 @@ def main(argv: Optional[list[str]] = None) -> int:
     if args.notes_file:
         notes = (notes + "\n\n" + Path(args.notes_file).read_text(encoding="utf-8")).strip()
 
+    use_compact = (args.provider == "chatgpt") and (not args.full_prompt)
+    schema_path = SCHEMAS_DIR / "arrangement.schema.json"
+    use_output_schema = (args.provider == "chatgpt") and args.use_output_schema and schema_path.exists()
+
     brief = build_prompt_packet(
         slug=args.slug,
         version=args.version,
@@ -719,6 +779,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         iterate_from=args.iterate_from,
         feedback=args.feedback,
         audition_artifacts=args.audition_files,
+        compact_playbook=use_compact,
+        omit_schema=use_output_schema,
     )
     brief_bytes = brief.stat().st_size
     print(f"Wrote arrangement prompt packet: {brief} ({brief_bytes / 1024.0:.1f} KB, ~{int(brief_bytes / 4):,} est. tokens)")
@@ -740,6 +802,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         image_paths=pngs,
         timeout_sec=args.timeout,
         reasoning_effort=args.reasoning_effort,
+        output_schema_path=schema_path if use_output_schema else None,
     )
     if not res["ok"]:
         print(f"[arrange_runner] {res.get('error')}")

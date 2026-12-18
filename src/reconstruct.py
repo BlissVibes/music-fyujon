@@ -48,7 +48,12 @@ from src.analyze import (
     camelot_distance,
     key_to_camelot,
 )
-from src.arrange_runner import validate_arrangement
+from src.arrange_runner import (
+    DEFAULT_CODEX_MODEL,
+    build_prompt_packet,
+    run_chatgpt_codex,
+    validate_arrangement,
+)
 from src.ingest import (
     _parse_artist_title,
     init_project,
@@ -1234,6 +1239,8 @@ def import_rave(
     reconstruct: bool = False,
     download_video: bool = False,
     device: str = "auto",
+    arranger: str = "astra",
+    reasoning_effort: str = "medium",
 ) -> dict[str, Any]:
     """Import a Rave.dj mashup (or direct media URL/file) into a Music Fyujon project."""
     direct_mode = _is_direct_media_source(target)
@@ -1368,9 +1375,30 @@ def import_rave(
         sep_res = separate_track(clean_slug, tid, model="htdemucs_ft", device=device)
         print(f"  -> device={sep_res['device']} skipped={sep_res['skipped']}")
 
-    # Separate rave_ref.wav into stems/_rave_ref/ (NOT registered in project.json)
-    print(f"[reconstruct] Separating rave_ref.wav -> stems/{RAVE_REF_DIRNAME}/ (htdemucs_ft, device={device})...")
-    _separate_rave_ref(root, rave_wav, model="htdemucs_ft", device=device)
+    arranger_mode = (arranger or "astra").strip().lower()
+    if arranger_mode == "dsp":
+        # Legacy DSP reference-stem separation (only when explicitly requested)
+        print(f"[reconstruct] Separating rave_ref.wav -> stems/{RAVE_REF_DIRNAME}/ (htdemucs_ft, device={device})...")
+        _separate_rave_ref(root, rave_wav, model="htdemucs_ft", device=device)
+    else:
+        print("[reconstruct] Keeping media/rave_ref.* strictly as listen-only reference audio (skipping _rave_ref separation).")
+        # Best-effort external studio stem hunt (YouTube acapella / instrumental + FFT align)
+        try:
+            print(f"[reconstruct] Hunting external studio stems for '{clean_slug}'...")
+            hunt_proc = subprocess.run(
+                [sys.executable, "-m", "src.ingest", "hunt", clean_slug],
+                cwd=str(Path(__file__).resolve().parent.parent),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=300,
+                check=False,
+            )
+            if hunt_proc.returncode != 0:
+                print(f"[reconstruct] External stem hunt exited {hunt_proc.returncode} (continuing with separated stems).")
+        except Exception as exc:
+            print(f"[reconstruct] External stem hunt skipped ({exc}).")
 
     # Save Rave.dj reference metadata alongside (outside project.json tracks[])
     save_json(
@@ -1414,8 +1442,43 @@ def import_rave(
     }
 
     if reconstruct:
-        recon = reconstruct_from_rave_ref(clean_slug, meta["url"], analysis=analysis)
-        arr_path = Path(recon["arrangement_path"])
+        if arranger_mode == "dsp":
+            recon = reconstruct_from_rave_ref(clean_slug, meta["url"], analysis=analysis)
+            arr_path = Path(recon["arrangement_path"])
+            out_name = "rave_ref_v1"
+        else:
+            brief_path = build_prompt_packet(
+                slug=clean_slug,
+                version=1,
+                provider_label="chatgpt",
+                creative_notes=(
+                    "Build a clean, cohesive 18-36 clip club/radio mashup with continuous "
+                    "staggered 2-8 bar overlapping blends. Never chop into 2-bar micro-samples."
+                ),
+                compact_playbook=True,
+            )
+            print(f"[reconstruct] Running Astra ({DEFAULT_CODEX_MODEL}, effort={reasoning_effort}) on '{clean_slug}'...")
+            astra_res = run_chatgpt_codex(
+                slug=clean_slug,
+                brief_path=brief_path,
+                version=1,
+                model=DEFAULT_CODEX_MODEL,
+                reasoning_effort=reasoning_effort,
+            )
+            if not astra_res.get("ok"):
+                raise RuntimeError(
+                    f"Astra arrangement failed for '{clean_slug}': {astra_res.get('error')}"
+                )
+            arr_path = Path(astra_res["arrangement_path"])
+            recon = {
+                "arranger": "astra",
+                "model": DEFAULT_CODEX_MODEL,
+                "reasoning_effort": reasoning_effort,
+                "arrangement_path": str(arr_path),
+                "brief_path": str(brief_path),
+            }
+            out_name = "chatgpt_v1"
+
         validation = validate_arrangement(arr_path)
         print(
             f"[reconstruct] Validation: valid={validation['valid']} "
@@ -1429,7 +1492,7 @@ def import_rave(
         render_res = render_arrangement(
             slug=clean_slug,
             arrangement_path=arr_path,
-            out_name="rave_ref_v1",
+            out_name=out_name,
             export_mp3=True,
             auto_bass_hpf=True,
             validate=True,
@@ -1477,7 +1540,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     )
     p_imp.add_argument("rave_url", help="Rave.dj mashup URL, direct .mp3/.mp4 URL, or local file path")
     p_imp.add_argument("--slug", help="Target project slug inside projects/")
-    p_imp.add_argument("--reconstruct", action="store_true", help="Run stem-level DSP reconstruction and render rave_ref_v1")
+    p_imp.add_argument("--reconstruct", action="store_true", help="Arrange and render a mashup after import (default arranger: astra)")
+    p_imp.add_argument("--arranger", default="astra", choices=["astra", "dsp"], help="Arranger backend (default: astra; dsp is legacy reference slicer)")
+    p_imp.add_argument("--reasoning-effort", default="medium", choices=["low", "medium", "high", "xhigh"], help="Astra reasoning effort (default: medium)")
     p_imp.add_argument("--download-video", action="store_true", help="Also download media/rave_ref.mp4")
     p_imp.add_argument("--device", default="cuda", choices=["auto", "cuda", "cpu"], help="Demucs device (default: cuda)")
 
@@ -1495,6 +1560,8 @@ def main(argv: Optional[list[str]] = None) -> int:
             reconstruct=args.reconstruct,
             download_video=args.download_video,
             device=args.device,
+            arranger=args.arranger,
+            reasoning_effort=args.reasoning_effort,
         )
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0

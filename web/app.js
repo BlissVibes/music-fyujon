@@ -1234,6 +1234,7 @@ const state = {
   stemPeaks: {}, // laneKey -> number[] (256-bin peak array)
   stemDurations: {}, // laneKey -> duration in seconds
   parkedBinsOpen: {}, // norm(trackId) -> boolean
+  extraSubLanes: {}, // norm(laneKey) -> min sub-lane count (default 1)
   dirty: false,
   trainingMode: false,
   trainingBrush: "good",
@@ -1349,6 +1350,7 @@ const dom = {
   inspLoop: document.getElementById("inspLoop"),
   inspFadeIn: document.getElementById("inspFadeIn"),
   inspFadeOut: document.getElementById("inspFadeOut"),
+  inspSubLane: document.getElementById("inspSubLane"),
   inspKfCount: document.getElementById("inspKfCount"),
   btnAddKfAtPlayhead: document.getElementById("btnAddKfAtPlayhead"),
   btnResetGainCurve: document.getElementById("btnResetGainCurve"),
@@ -1514,15 +1516,29 @@ async function initProjects(preferredSlug = null) {
     dom.projectSelect.appendChild(opt);
   }
 
-  // Select explicitly requested project (case-insensitive) if available, otherwise first ready project or Demo
+  // Select explicitly requested project, otherwise restore last opened project from localStorage, else first ready project or Demo
   let initialSlug = null;
   if (preferredSlug) {
     const targetNorm = norm(preferredSlug);
     const match = apiProjects.find((p) => norm(p.slug) === targetNorm);
     initialSlug = match ? match.slug : preferredSlug;
   } else {
-    const firstReady = apiProjects.find((p) => (p.arrangements?.length || 0) > 0);
-    initialSlug = firstReady ? firstReady.slug : DEMO_SLUG;
+    let savedSlug = null;
+    try {
+      savedSlug = localStorage.getItem("fyujon:last_project");
+    } catch {
+      savedSlug = null;
+    }
+    if (savedSlug && norm(savedSlug) === norm(DEMO_SLUG)) {
+      initialSlug = DEMO_SLUG;
+    } else if (savedSlug) {
+      const match = apiProjects.find((p) => norm(p.slug) === norm(savedSlug));
+      if (match) initialSlug = match.slug;
+    }
+    if (!initialSlug) {
+      const firstReady = apiProjects.find((p) => (p.arrangements?.length || 0) > 0);
+      initialSlug = firstReady ? firstReady.slug : DEMO_SLUG;
+    }
   }
   dom.projectSelect.value = initialSlug;
   await loadProject(initialSlug);
@@ -1679,11 +1695,15 @@ async function loadProject(slug) {
   }
   engine.stop(true);
   state.currentSlug = slug;
+  try {
+    localStorage.setItem("fyujon:last_project", slug);
+  } catch {}
   state.selectedClipId = null;
   state.revealed = false;
   state.blindMode = true;
   state.arrangementsCache = {};
   state.historyBySlot = {};
+  state.extraSubLanes = {};
   state.stemPeaks = {};
   state.stemDurations = {};
   state.activeSlot = "mix_a";
@@ -1770,7 +1790,14 @@ async function loadProject(slug) {
         })
       );
       if (loadToken !== projectLoadSeq) return;
-      const firstSlot = norm(slotList[0].blind_id);
+      let savedSlot = null;
+      try {
+        savedSlot = localStorage.getItem(`fyujon:last_slot:${norm(slug)}`);
+      } catch {
+        savedSlot = null;
+      }
+      const preferredSlot = savedSlot && state.arrangementsCache[norm(savedSlot)] ? norm(savedSlot) : null;
+      const firstSlot = preferredSlot || norm(slotList[0].blind_id);
       if (state.arrangementsCache[firstSlot]) {
         await selectSlot(firstSlot, { silent: true });
       } else {
@@ -1899,8 +1926,12 @@ async function selectSlot(slotId, { silent = false } = {}) {
   }
 
   state.activeSlot = slot;
+  try {
+    if (state.currentSlug) localStorage.setItem(`fyujon:last_slot:${norm(state.currentSlug)}`, slot);
+  } catch {}
   state.arrangement = candidate;
   state.selectedClipId = null;
+  state.extraSubLanes = {};
 
   ensureMixerLanesForArrangement(candidate);
   engine.syncMixerNodes();
@@ -2040,12 +2071,19 @@ function performRedo() {
 function getSlotDisplayLabel(slotId) {
   const meta = getSlotMeta(slotId);
   const base = meta?.label || `Mix ${String(slotId || "a").replace(/^mix_/i, "").toUpperCase()}`;
-  const iter = meta?.iteration ? ` v${meta.iteration}` : "";
+  const iter = meta?.iteration ? `v${meta.iteration}` : "";
+  const totalSlots = state.projectData?.blind_ab?.length || 0;
   if (!state.revealed || !meta) {
-    const showIter = (state.projectData?.blind_ab?.length || 0) > 2 && iter;
-    return showIter ? `${base}${iter}` : base;
+    return totalSlots > 2 && iter ? `${base} ${iter}` : base;
   }
-  return `${base}${iter} · ${meta.provider.toUpperCase()}`;
+  const shortLetter = String(meta.label || slotId || "A").replace(/^mix[\s_]*/i, "").trim().toUpperCase();
+  const provKey = norm(meta.provider);
+  const shortProv =
+    provKey === "chatgpt" ? "Astra" :
+    provKey === "gemini" ? "Gemini" :
+    provKey === "human" ? "Human" :
+    String(meta.provider || "");
+  return totalSlots > 2 && iter ? `${shortLetter}${iter}·${shortProv}` : `${shortLetter}·${shortProv}`;
 }
 
 function ensureMixerLanesForArrangement(arr) {
@@ -2128,7 +2166,7 @@ function renderTopbar() {
   }
 
   dom.btnRevealModels.classList.toggle("revealed", state.revealed);
-  dom.revealLabel.textContent = state.revealed ? "Hide Models (Blind)" : "Reveal Models";
+  dom.revealLabel.textContent = state.revealed ? "Hide" : "Reveal";
 
   const meta = getSlotMeta(state.activeSlot);
   if (state.revealed && meta) {
@@ -2160,7 +2198,7 @@ function syncMixerLaneUiStates() {
     mRow.querySelector('[data-action="solo"]')?.classList.toggle("active", Boolean(mCfg.solo));
     mRow.querySelector('[data-action="hpf"]')?.classList.toggle("active", Boolean(mCfg.hpf));
     const activityEl = mRow.querySelector(".lane-activity");
-    if (activityEl) {
+    if (activityEl && !mRow.classList.contains("is-sublane")) {
       activityEl.textContent = mCfg.hpf ? "HPF 140Hz" : "Full Band";
     }
   });
@@ -2171,6 +2209,51 @@ function syncMixerLaneUiStates() {
     const isEffectivelyMuted = Boolean(mCfg.mute || (anySolo && !mCfg.solo));
     tRow.classList.toggle("is-muted", isEffectivelyMuted);
   });
+}
+
+function packClipsIntoSubLanes(laneClips, minSubLanes = 1) {
+  const sorted = [...(laneClips || [])].sort((a, b) => {
+    const d = Number(a.timeline_start_bar || 0) - Number(b.timeline_start_bar || 0);
+    if (Math.abs(d) > 0.001) return d;
+    return String(a.clip_id || "").localeCompare(String(b.clip_id || ""));
+  });
+  const subLanes = [];
+  const ensureLane = (idx) => {
+    while (subLanes.length <= idx) subLanes.push([]);
+  };
+  const fitsInLane = (lane, start, end) =>
+    !lane.some((other) => {
+      const oStart = Number(other.timeline_start_bar || 0);
+      const oEnd = oStart + Math.max(0.05, Number(other.timeline_duration_bars || 0.25));
+      return Math.min(end, oEnd) > Math.max(start, oStart) + 0.01;
+    });
+
+  for (const clip of sorted) {
+    const start = Number(clip.timeline_start_bar || 0);
+    const end = start + Math.max(0.05, Number(clip.timeline_duration_bars || 0.25));
+    const pref = Number.isInteger(clip.sub_lane) && clip.sub_lane >= 0 ? clip.sub_lane : null;
+    if (pref !== null) {
+      ensureLane(pref);
+      if (fitsInLane(subLanes[pref], start, end)) {
+        subLanes[pref].push(clip);
+        continue;
+      }
+    }
+    let placed = false;
+    for (let i = 0; i < subLanes.length; i++) {
+      if (fitsInLane(subLanes[i], start, end)) {
+        subLanes[i].push(clip);
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) {
+      subLanes.push([clip]);
+    }
+  }
+  const targetCount = Math.max(1, Number(minSubLanes) || 1);
+  ensureLane(targetCount - 1);
+  return subLanes;
 }
 
 function renderMixerAndTimeline() {
@@ -2212,21 +2295,27 @@ function renderMixerAndTimeline() {
       const mCfg = state.mixer[key] || { mute: false, solo: false, hpf: false, volume: 0.9 };
       const isEffectivelyMuted = mCfg.mute || (anySolo && !mCfg.solo);
 
-      // Left Mixer Channel Strip
+      const laneClips = (arr.clips || []).filter((c) => norm(c.track_id) === norm(tid) && norm(c.stem) === norm(stem));
+      const minSubLanes = Math.max(1, Number(state.extraSubLanes[norm(key)] || 1));
+      const subLanes = packClipsIntoSubLanes(laneClips, minSubLanes);
+
+      // Left Mixer Channel Strip (Primary row, sub_lane 0)
       const mRow = document.createElement("div");
       mRow.className = `mixer-lane-row${isEffectivelyMuted ? " is-muted" : ""}`;
       mRow.dataset.laneKey = key;
+      mRow.dataset.subLane = "0";
       const initDb = gainToSliderDb(mCfg.volume);
       mRow.innerHTML = `
         <div class="lane-accent-bar" style="background:${style.color}"></div>
         <div class="lane-info">
           <span class="lane-stem-name" style="color:${style.color}">${style.label}</span>
-          <span class="lane-activity">${mCfg.hpf ? "HPF 140Hz" : "Full Band"}</span>
+          <span class="lane-activity">${mCfg.hpf ? "HPF 140Hz" : "Full Band"}${subLanes.length > 1 ? ` · ${subLanes.length} lanes` : ""}</span>
         </div>
         <div class="lane-buttons">
           <button class="ms-btn mute${mCfg.mute ? " active" : ""}" data-action="mute" title="Mute ${style.label}">M</button>
           <button class="ms-btn solo${mCfg.solo ? " active" : ""}" data-action="solo" title="Solo ${style.label}">S</button>
           <button class="ms-btn hpf${mCfg.hpf ? " active" : ""}" data-action="hpf" title="Toggle 140Hz Bass-Cut HPF">HPF</button>
+          <button class="ms-btn sublane-add" data-action="add-sublane" title="Spawn overlay sub-lane for overlapping ${style.label} clips">+</button>
         </div>
         <div class="lane-vol-wrap">
           <input class="lane-vol-slider" type="range" min="-48" max="10" step="0.5" value="${initDb.toFixed(1)}" title="Channel Gain (-∞ to +10 dB)" />
@@ -2252,6 +2341,13 @@ function renderMixerAndTimeline() {
         syncMixerLaneUiStates();
         renderMixRibbon();
       });
+      mRow.querySelector('[data-action="add-sublane"]').addEventListener("click", () => {
+        const nk = norm(key);
+        const cur = Math.max(subLanes.length, Number(state.extraSubLanes[nk] || 1));
+        state.extraSubLanes[nk] = cur + 1;
+        renderMixerAndTimeline();
+        showToast(`Spawned ${style.label} Overlay ${cur + 1}`);
+      });
       const volSlider = mRow.querySelector(".lane-vol-slider");
       const volDb = mRow.querySelector(".lane-vol-db");
       const applyChannelDb = (rawDb) => {
@@ -2273,20 +2369,45 @@ function renderMixerAndTimeline() {
 
       dom.mixerLanesList.appendChild(mRow);
 
-      // Right Timeline Stem Lane Row
-      const tRow = document.createElement("div");
-      tRow.className = `timeline-lane-row${isEffectivelyMuted ? " is-muted" : ""}`;
-      tRow.dataset.trackId = tid;
-      tRow.dataset.stem = stem;
-      tRow.dataset.laneKey = key;
+      // Right Timeline Stem Lane Rows (Primary + spawned Overlay sub-lanes)
+      for (let subIdx = 0; subIdx < subLanes.length; subIdx++) {
+        if (subIdx > 0) {
+          const mSub = document.createElement("div");
+          mSub.className = `mixer-lane-row is-sublane${isEffectivelyMuted ? " is-muted" : ""}`;
+          mSub.dataset.laneKey = key;
+          mSub.dataset.subLane = String(subIdx);
+          const isEmpty = subLanes[subIdx].length === 0;
+          mSub.innerHTML = `
+            <div class="lane-accent-bar sublane-bar" style="background:${style.color}"></div>
+            <div class="lane-info sublane-info">
+              <span class="sublane-label">↳ Overlay ${subIdx + 1}</span>
+              <span class="lane-activity">${isEmpty ? "Empty — drag clip here" : `${subLanes[subIdx].length} clip${subLanes[subIdx].length === 1 ? "" : "s"}`}</span>
+            </div>
+            ${isEmpty ? `<button class="ms-btn sublane-close" data-action="close-sublane" title="Collapse empty overlay lane">×</button>` : ""}
+          `;
+          if (isEmpty) {
+            mSub.querySelector('[data-action="close-sublane"]').addEventListener("click", () => {
+              const nk = norm(key);
+              state.extraSubLanes[nk] = Math.max(1, Number(state.extraSubLanes[nk] || subLanes.length) - 1);
+              renderMixerAndTimeline();
+            });
+          }
+          dom.mixerLanesList.appendChild(mSub);
+        }
 
-      // Render Clips on this Lane
-      const laneClips = (arr.clips || []).filter((c) => norm(c.track_id) === norm(tid) && norm(c.stem) === norm(stem));
-      for (const clip of laneClips) {
-        tRow.appendChild(createClipElement(clip, style));
+        const tRow = document.createElement("div");
+        tRow.className = `timeline-lane-row${subIdx > 0 ? " is-sublane" : ""}${isEffectivelyMuted ? " is-muted" : ""}`;
+        tRow.dataset.trackId = tid;
+        tRow.dataset.stem = stem;
+        tRow.dataset.laneKey = key;
+        tRow.dataset.subLane = String(subIdx);
+
+        for (const clip of subLanes[subIdx]) {
+          tRow.appendChild(createClipElement(clip, style));
+        }
+
+        dom.timelineLanes.appendChild(tRow);
       }
-
-      dom.timelineLanes.appendChild(tRow);
     }
 
     // Per-song Parked Clips Bin directly under each song's stem lanes
@@ -2819,6 +2940,9 @@ function createClipElement(clip, style) {
     const origStart = Number(clip.timeline_start_bar || 0);
     const origDur = Number(clip.timeline_duration_bars || 1);
     const origEnd = origStart + origDur;
+    const origSubLane = Number.isInteger(clip.sub_lane) && clip.sub_lane >= 0 ? clip.sub_lane : 0;
+    const thisLaneKey = norm(laneKey(clip.track_id, clip.stem));
+    let pendingSubLane = origSubLane;
     const origCurve = Array.isArray(clip.gain_curve) ? deepClone(clip.gain_curve) : null;
     const totalBars = Number(state.arrangement?.master?.total_bars || 40);
     const preDragArrangement = state.arrangement ? deepClone(state.arrangement) : null;
@@ -2923,16 +3047,36 @@ function createClipElement(clip, style) {
         if (Math.abs(clip.timeline_start_bar - origStart) > 0.001) {
           state.dirty = true;
         }
+        // Check vertical hover over another sub-lane of the same (track_id, stem)
+        const hitRows = dom.timelineLanes.querySelectorAll(".timeline-lane-row");
+        hitRows.forEach((row) => {
+          row.classList.remove("sublane-drop-target");
+          if (norm(row.dataset.laneKey) !== thisLaneKey) return;
+          const r = row.getBoundingClientRect();
+          if (moveEv.clientY >= r.top && moveEv.clientY <= r.bottom) {
+            const sl = parseInt(row.dataset.subLane || "0", 10) || 0;
+            pendingSubLane = sl;
+            if (sl !== origSubLane) row.classList.add("sublane-drop-target");
+          }
+        });
       }
       renderClipInspector();
     };
 
     const onUp = () => {
       el.classList.remove("dragging");
+      dom.timelineLanes.querySelectorAll(".sublane-drop-target").forEach((r) => r.classList.remove("sublane-drop-target"));
       hideFloatingReadout();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      const subLaneChanged = !isResize && pendingSubLane !== origSubLane;
+      if (subLaneChanged) {
+        if (pendingSubLane === 0) delete clip.sub_lane;
+        else clip.sub_lane = pendingSubLane;
+        state.dirty = true;
+      }
       const hasChanged =
+        subLaneChanged ||
         Math.abs(clip.timeline_start_bar - origStart) > 0.001 ||
         Math.abs(clip.timeline_duration_bars - origDur) > 0.001 ||
         Math.abs(Number(clip.source_start_sec || 0) - origSrcStart) > 0.001 ||
@@ -3168,6 +3312,19 @@ function renderClipInspector() {
   dom.inspLoop.checked = Boolean(clip.loop);
   dom.inspFadeIn.value = Number(clip.fade_in_beats || 0);
   dom.inspFadeOut.value = Number(clip.fade_out_beats || 0);
+  if (dom.inspSubLane) {
+    const sl = Number.isInteger(clip.sub_lane) && clip.sub_lane >= 0 ? clip.sub_lane : 0;
+    const maxOpt = Math.max(3, sl);
+    if (dom.inspSubLane.options.length <= maxOpt) {
+      for (let i = dom.inspSubLane.options.length; i <= maxOpt; i++) {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = i === 0 ? "Lane 1 (Primary)" : `Overlay ${i + 1}`;
+        dom.inspSubLane.appendChild(opt);
+      }
+    }
+    dom.inspSubLane.value = String(sl);
+  }
 
   if (dom.btnToggleDisableClip) {
     const isDisabled = Boolean(clip.disabled);
@@ -3408,6 +3565,23 @@ function bindInspectorControls() {
       }, true, "Reset volume curve");
       renderClipInspector();
       showToast("Reset clip volume curve");
+    });
+  }
+
+  if (dom.inspSubLane) {
+    dom.inspSubLane.addEventListener("change", () => {
+      const clip = getSelectedClip();
+      if (!clip) return;
+      const sl = Math.max(0, parseInt(dom.inspSubLane.value, 10) || 0);
+      const nk = norm(laneKey(clip.track_id, clip.stem));
+      if (sl + 1 > Number(state.extraSubLanes[nk] || 1)) {
+        state.extraSubLanes[nk] = sl + 1;
+      }
+      updateSelected((c) => {
+        if (sl === 0) delete c.sub_lane;
+        else c.sub_lane = sl;
+      }, true, sl === 0 ? "Move clip to Lane 1" : `Move clip to Overlay ${sl + 1}`);
+      renderMixerAndTimeline();
     });
   }
 
@@ -4597,6 +4771,7 @@ function getSelectedTrainingRegion() {
 function setTrainingMode(enabled) {
   state.trainingMode = Boolean(enabled);
   if (dom.btnTrainingMode) dom.btnTrainingMode.classList.toggle("active", state.trainingMode);
+  if (dom.btnOpenRate) dom.btnOpenRate.classList.toggle("hidden", !state.trainingMode);
   if (dom.trainingToolbar) dom.trainingToolbar.classList.toggle("hidden", !state.trainingMode);
   if (dom.mixerTrainingHeader) dom.mixerTrainingHeader.classList.toggle("hidden", !state.trainingMode);
   if (dom.trainingLane) dom.trainingLane.classList.toggle("hidden", !state.trainingMode);

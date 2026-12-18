@@ -920,6 +920,52 @@ textarea {
   color: #a5f3fc;
 }
 
+.ms-btn.sublane-add {
+  min-width: 19px;
+  padding: 0 3px;
+  color: var(--text-secondary);
+}
+
+.ms-btn.sublane-add:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.mixer-lane-row.is-sublane {
+  background: #0c111a;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  padding-right: 8px;
+}
+
+.mixer-lane-row.is-sublane .sublane-bar {
+  width: 3px;
+  opacity: 0.55;
+  margin-left: 10px;
+}
+
+.mixer-lane-row.is-sublane .sublane-info {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.sublane-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+
+.ms-btn.sublane-close {
+  min-width: 20px;
+  color: var(--text-muted);
+}
+
+.ms-btn.sublane-close:hover {
+  border-color: var(--danger);
+  color: #fca5a5;
+}
+
 .lane-vol-wrap {
   flex: 1;
   display: flex;
@@ -1123,6 +1169,16 @@ textarea {
 
 .timeline-lane-row.is-muted {
   opacity: 0.35;
+}
+
+.timeline-lane-row.is-sublane {
+  background-color: #070b11;
+  border-top: 1px dashed rgba(255, 255, 255, 0.09);
+}
+
+.timeline-lane-row.sublane-drop-target {
+  box-shadow: inset 0 0 0 1px var(--cyan);
+  background-color: rgba(34, 211, 238, 0.07);
 }
 
 .timeline-lane-row::before {
@@ -3569,7 +3625,7 @@ textarea {
 }
 
 .arr-save-status {
-  flex: 1 0 100%;
+  grid-column: 1 / -1;
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--text-muted);

@@ -352,6 +352,12 @@
             "default": false,
             "description": "When true, the clip stays on the timeline but is muted/skipped during playback and rendering."
           },
+          "sub_lane": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Optional visual overlay sub-lane index (0 = primary row, 1+ = stacked overlay row) for overlapping clips on the same track and stem."
+          },
           "hard_cut": {
             "type": "boolean",
             "default": false,

@@ -1,0 +1,1143 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "The JAWN X Me Gusta",
+  "mode": "mashup",
+  "iteration": 1,
+  "generator": {
+    "provider": "chatgpt",
+    "model": "gpt-6.3-astra",
+    "notes": "A 96-bar arrangement built around alternating vocal ownership, interlocking instrumental phrases and two distinct drops. Both tonal sources converge on E minor. Source timing follows the supplied downbeat anchors. Compatibility scores are arrangement estimates pending audio audition."
+  },
+  "master": {
+    "bpm": 136,
+    "key": "E minor",
+    "camelot": "9A",
+    "time_signature": "4/4",
+    "total_bars": 96,
+    "tempo_automation": []
+  },
+  "compatibility_scores": {
+    "harmonic": 0.92,
+    "rhythmic": 0.98,
+    "spectral_balance": 0.91,
+    "overall": 0.93,
+    "camelot_distance": 0,
+    "sub_bass_clash_guard_applied": true
+  },
+  "video_plan": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "cut_density_mode": "energy_wave",
+    "split_screen_on_dual_vocals": false,
+    "frame_locked": true,
+    "lip_sync_vocal_priority": true,
+    "encoder": "auto"
+  },
+  "tracks": [
+    {
+      "track_id": "the_jawn",
+      "title": "The JAWN",
+      "artist": "Jerri",
+      "source_bpm": 135.99,
+      "source_key": "F minor",
+      "source_camelot": "4A",
+      "pitch_shift_semitones": -1,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/the_jawn.mp4",
+      "video_audio_offset_sec": 0
+    },
+    {
+      "track_id": "me_gusta",
+      "title": "Me Gusta",
+      "artist": "Eli Brown x GeezLy",
+      "source_bpm": 135.99,
+      "source_key": "D minor",
+      "source_camelot": "7A",
+      "pitch_shift_semitones": 2,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/me_gusta.mp4",
+      "video_audio_offset_sec": 0
+    }
+  ],
+  "pinned_moments": [],
+  "parked_clips": [],
+  "sections": [
+    {
+      "name": "Intro — Signal",
+      "start_bar": 0,
+      "end_bar": 8,
+      "energy": 0.39,
+      "blend_note": "Establish the Me Gusta pulse beneath a filtered JAWN motif. Introduce the second harmonic texture at bar 6 and the vocal pickup at 7.75."
+    },
+    {
+      "name": "Tease — The JAWN",
+      "start_bar": 8,
+      "end_bar": 16,
+      "energy": 0.54,
+      "blend_note": "Expose Jerri's breakdown vocal over the continuing electronic groove. Let the outgoing motif dissolve into the Me Gusta breakdown."
+    },
+    {
+      "name": "Lock-In — Me Gusta",
+      "start_bar": 16,
+      "end_bar": 32,
+      "energy": 0.69,
+      "blend_note": "Introduce the Me Gusta bass and extended vocal build. Rotate the drum groove at bar 24 while the bass, vocal and JAWN harmonic phrase continue."
+    },
+    {
+      "name": "Chorus 1 — Crossover",
+      "start_bar": 32,
+      "end_bar": 48,
+      "energy": 0.91,
+      "blend_note": "Release the Me Gusta hook over JAWN drums and bass. Give Jerri the second eight bars while the Me Gusta riff carries the transition."
+    },
+    {
+      "name": "Breakdown — Switch",
+      "start_bar": 48,
+      "end_bar": 64,
+      "energy": 0.42,
+      "blend_note": "Withdraw the low end into overlapping harmonic tails. A short Me Gusta vocal statement gives way to the JAWN build. Reintroduce percussion at bar 56."
+    },
+    {
+      "name": "Climax — Double Take",
+      "start_bar": 64,
+      "end_bar": 88,
+      "energy": 0.99,
+      "blend_note": "Combine the second Me Gusta drop with the JAWN bass. Alternate eight-bar vocal phrases, change bass ownership at bar 80 and carry the final hook through the drum transition at bar 84."
+    },
+    {
+      "name": "Outro — Afterimage",
+      "start_bar": 88,
+      "end_bar": 96,
+      "energy": 0.33,
+      "blend_note": "Allow the final vocal echo to clear over the interwoven riffs. Withdraw the bass at bar 92 and resolve with a filtered JAWN tail."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "01_mg_intro_groove",
+      "track_id": "me_gusta",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 34.296,
+      "source_end_sec": 76.022,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.8,
+      "fade_in_beats": 4,
+      "fade_out_beats": 0.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 15,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": 0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 32,
+        "high_db": -1
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "One continuous unpitched kit establishes the pulse across the first three phrases."
+    },
+    {
+      "clip_id": "02_jawn_signature_intro",
+      "track_id": "the_jawn",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 23.638,
+      "source_end_sec": 44.815,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 340,
+        "lowpass_hz": 4200
+      },
+      "fx": {
+        "reverb_send": 0.19
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Introduce the JAWN identity immediately while reserving the sub frequencies for the later bass entrance."
+    },
+    {
+      "clip_id": "03_mg_tease_atmosphere",
+      "track_id": "me_gusta",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 6,
+      "timeline_duration_bars": 14,
+      "source_start_sec": 9.938,
+      "source_end_sec": 34.296,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 320,
+        "lowpass_hz": 3600
+      },
+      "fx": {
+        "reverb_send": 0.22
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "A six-bar overlap with the opening motif brings the second song into focus before its vocal arrives."
+    },
+    {
+      "clip_id": "04_jawn_first_call",
+      "track_id": "the_jawn",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 7.75,
+      "timeline_duration_bars": 8.25,
+      "source_start_sec": 9.079,
+      "source_end_sec": 23.638,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.9,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 115,
+        "mid_db": 0.6
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.19
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Preserve a one-beat pickup into the eight-bar breakdown vocal and land its main phrase at bar 8."
+    },
+    {
+      "clip_id": "05_mg_lock_bass",
+      "track_id": "me_gusta",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 34.296,
+      "source_end_sec": 62.09,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 0.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -1
+        }
+      ],
+      "eq": {
+        "highpass_hz": 28
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5
+      },
+      "visual_priority": 3,
+      "visual_mode": "none",
+      "rationale": "First full sub entrance. Maintain uninterrupted bass ownership through the drum exchange."
+    },
+    {
+      "clip_id": "06_mg_first_build",
+      "track_id": "me_gusta",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 6.432,
+      "source_end_sec": 34.296,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.8,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0.5,
+      "eq": {
+        "highpass_hz": 120,
+        "mid_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.15
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Retain the complete sixteen-bar Me Gusta vocal build and its original progression into the hook."
+    },
+    {
+      "clip_id": "07_jawn_lock_harmony",
+      "track_id": "the_jawn",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 16.579,
+      "source_end_sec": 51.873,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 175,
+        "lowpass_hz": 4600,
+        "mid_db": -1
+      },
+      "fx": {
+        "sidechain_duck_db": -1.5,
+        "reverb_send": 0.12
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Let the JAWN breakdown expand into its chorus underneath the contrasting Me Gusta lead, continuing four bars past the first drop."
+    },
+    {
+      "clip_id": "08_jawn_crossover_kit",
+      "track_id": "the_jawn",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 24,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 37.756,
+      "source_end_sec": 80.109,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.4,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 2,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 22,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -2
+        }
+      ],
+      "eq": {
+        "highpass_hz": 30
+      },
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Place the JAWN source chorus at timeline bar 32 by introducing its unpitched verse drums eight bars earlier."
+    },
+    {
+      "clip_id": "09_mg_hook_riff",
+      "track_id": "me_gusta",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 28,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 27.33,
+      "source_end_sec": 55.147,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 185,
+        "lowpass_hz": 4900,
+        "mid_db": -1
+      },
+      "fx": {
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Reunite the Me Gusta hook with its native riff while the JAWN rhythm section supplies the drop."
+    },
+    {
+      "clip_id": "10_jawn_first_drop_bass",
+      "track_id": "the_jawn",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 51.873,
+      "source_end_sec": 80.109,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 2,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 28
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5
+      },
+      "visual_priority": 4,
+      "visual_mode": "none",
+      "rationale": "Align the JAWN chorus bass with its native drums and take exclusive control of the sub range."
+    },
+    {
+      "clip_id": "11_mg_first_hook",
+      "track_id": "me_gusta",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 34.296,
+      "source_end_sec": 48.181,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.1,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 120,
+        "mid_db": 0.7
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.17
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Complete the uninterrupted source vocal sequence with the first eight bars of the Me Gusta chorus."
+    },
+    {
+      "clip_id": "12_jawn_first_answer",
+      "track_id": "the_jawn",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 40,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 37.756,
+      "source_end_sec": 51.873,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 110,
+        "mid_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.24
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Answer the electronic hook with Jerri's sustained verse phrase and extend its last syllable into the breakdown."
+    },
+    {
+      "clip_id": "13_jawn_chorus_tail",
+      "track_id": "the_jawn",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 40,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 65.991,
+      "source_end_sec": 87.168,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 195,
+        "lowpass_hz": 3800
+      },
+      "fx": {
+        "reverb_send": 0.26
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Carry a recognizable harmonic phrase four bars beyond the rhythm withdrawal so the breakdown remains connected."
+    },
+    {
+      "clip_id": "14_mg_breakdown_bed",
+      "track_id": "me_gusta",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 46,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 76.022,
+      "source_end_sec": 110.782,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 300,
+        "lowpass_hz": 3200
+      },
+      "fx": {
+        "reverb_send": 0.28
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Use the naturally sparse Me Gusta breakdown as a continuous bridge from the first chorus through the second drop."
+    },
+    {
+      "clip_id": "15_mg_breakdown_call",
+      "track_id": "me_gusta",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 48,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 82.965,
+      "source_end_sec": 89.931,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.5,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 2,
+      "eq": {
+        "highpass_hz": 125,
+        "high_db": -0.5
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.3
+      },
+      "visual_priority": 9,
+      "visual_mode": "fullscreen",
+      "rationale": "Isolate the complete four-bar vocal window and leave its echo room to decay before Jerri returns."
+    },
+    {
+      "clip_id": "16_jawn_breakdown_response",
+      "track_id": "the_jawn",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 55,
+      "timeline_duration_bars": 9,
+      "source_start_sec": 7.755,
+      "source_end_sec": 23.638,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.2,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 0.75,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -1
+        }
+      ],
+      "eq": {
+        "highpass_hz": 115,
+        "mid_db": 0.7
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.21
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Recall the opening vocal with its full preceding bar, turning the familiar phrase into the main pre-drop build."
+    },
+    {
+      "clip_id": "17_mg_second_drop_kit",
+      "track_id": "me_gusta",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 56,
+      "timeline_duration_bars": 28,
+      "source_start_sec": 117.772,
+      "source_end_sec": 166.441,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.2,
+      "fade_in_beats": 4,
+      "fade_out_beats": 0.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": 0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 30
+      },
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Use the original unpitched eight-bar percussion build and its native transition into the second Me Gusta chorus."
+    },
+    {
+      "clip_id": "18_jawn_climax_riff",
+      "track_id": "the_jawn",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 44.815,
+      "source_end_sec": 73.05,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 170,
+        "lowpass_hz": 5000,
+        "mid_db": -1.2
+      },
+      "fx": {
+        "sidechain_duck_db": -2,
+        "reverb_send": 0.12
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Align the JAWN chorus riff and bass at bar 64 while retaining four bars of anticipation."
+    },
+    {
+      "clip_id": "19_jawn_climax_bass",
+      "track_id": "the_jawn",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 51.873,
+      "source_end_sec": 80.109,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.3,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0.5,
+      "eq": {
+        "highpass_hz": 28
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 4,
+      "visual_mode": "none",
+      "rationale": "Return the established bass motif beneath a different drum source for a stronger second drop."
+    },
+    {
+      "clip_id": "20_mg_climax_hook",
+      "track_id": "me_gusta",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 131.68,
+      "source_end_sec": 145.566,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.3,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 120,
+        "mid_db": 0.7
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.16
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Anchor the climax with the high-activity second chorus vocal synchronized to its original drum drop."
+    },
+    {
+      "clip_id": "21_mg_final_riff",
+      "track_id": "me_gusta",
+      "stem": "other",
+      "stem_source": "separated",
+      "sub_lane": 1,
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 131.68,
+      "source_end_sec": 162.97,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 180,
+        "lowpass_hz": 4800,
+        "mid_db": -1
+      },
+      "fx": {
+        "sidechain_duck_db": -1.8,
+        "reverb_send": 0.14
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Exchange the foreground riff over four bars, supporting Jerri's response and carrying the final Me Gusta hook into the outro."
+    },
+    {
+      "clip_id": "22_jawn_climax_answer",
+      "track_id": "the_jawn",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 65.991,
+      "source_end_sec": 80.109,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.2,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 110,
+        "mid_db": 0.6
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Use Jerri's later chorus performance for a fresh eight-bar response over the Me Gusta electronic groove."
+    },
+    {
+      "clip_id": "23_mg_final_bass",
+      "track_id": "me_gusta",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 80,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 145.566,
+      "source_end_sec": 166.441,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 28
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5
+      },
+      "visual_priority": 4,
+      "visual_mode": "none",
+      "rationale": "Transfer exclusive bass ownership to Me Gusta for the last hook and taper the sub through the first half of the outro."
+    },
+    {
+      "clip_id": "24_mg_final_word",
+      "track_id": "me_gusta",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 80,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 145.566,
+      "source_end_sec": 159.498,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.3,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 120,
+        "mid_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.27
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Resume the second Me Gusta chorus where the earlier lead left off and mark the final vocal exit with a one-bar echo."
+    },
+    {
+      "clip_id": "25_jawn_exit_kit",
+      "track_id": "the_jawn",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 84,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 76.579,
+      "source_end_sec": 97.756,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.8,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -14
+        }
+      ],
+      "eq": {
+        "highpass_hz": 35,
+        "high_db": -1
+      },
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Exchange unpitched kits four bars before the last vocal exit, leaving bass and harmony intact through the handoff."
+    },
+    {
+      "clip_id": "26_jawn_afterimage",
+      "track_id": "the_jawn",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 86,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 80.109,
+      "source_end_sec": 97.756,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -12
+        }
+      ],
+      "eq": {
+        "highpass_hz": 320,
+        "lowpass_hz": 1800
+      },
+      "fx": {
+        "reverb_send": 0.28,
+        "echo_out_beats": 2
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Resolve on the final JAWN instrumental phrase, filtered into the distance as the drums fade."
+    }
+  ]
+}

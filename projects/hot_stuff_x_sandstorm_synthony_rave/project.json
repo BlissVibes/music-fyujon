@@ -1,0 +1,35 @@
+{
+  "slug": "hot_stuff_x_sandstorm_synthony_rave",
+  "project_name": "Synthony Orchestra perform Darude's Sandstorm (and it is everything!) X Hot Stuff",
+  "created_at": "2026-12-18T21:54:06.316176+00:00",
+  "updated_at": "2026-12-18T21:55:21.055876+00:00",
+  "tracks": [
+    {
+      "track_id": "synthony_orchestra_perform_darude_s_sandstorm_and_it_is_everything",
+      "title": "Synthony Orchestra perform Darude's Sandstorm (and it is everything!)",
+      "artist": "Synthony Show",
+      "source_url": "https://www.youtube.com/watch?v=_AwoBmfi08w",
+      "youtube_id": "_AwoBmfi08w",
+      "audio_path": "media/synthony_orchestra_perform_darude_s_sandstorm_and_it_is_everything.wav",
+      "video_path": "media/synthony_orchestra_perform_darude_s_sandstorm_and_it_is_everything.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 263.4,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T21:55:21.055876+00:00"
+    },
+    {
+      "track_id": "hot_stuff",
+      "title": "Hot Stuff",
+      "artist": "Donna Summer",
+      "source_url": "https://www.youtube.com/watch?v=EWlBSw77Dgc",
+      "youtube_id": "EWlBSw77Dgc",
+      "audio_path": "media/hot_stuff.wav",
+      "video_path": "media/hot_stuff.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 314.76,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T10:04:54.412586+00:00"
+    }
+  ],
+  "pinned_moments": []
+}

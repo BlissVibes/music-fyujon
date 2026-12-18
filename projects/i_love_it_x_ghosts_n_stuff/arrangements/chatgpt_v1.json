@@ -1,0 +1,1200 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "I Love It (feat. Charli XCX) X Ghosts 'n Stuff [Instrumental Mix]",
+  "mode": "mashup",
+  "iteration": 1,
+  "generator": {
+    "provider": "chatgpt",
+    "model": "gpt-6.3-astra",
+    "notes": "96-bar arrangement at 126.1 BPM, approximately 3:03. Icona Pop shifts down one semitone and Deadmau5 shifts up two semitones to converge on C major. Source timings follow the supplied downbeat anchors, with external stems referenced in aligned source coordinates. The arrangement alternates separated rhythm sections with the verified instrumental for the two main drops. Compatibility and energy values are arrangement estimates pending audio rendering."
+  },
+  "master": {
+    "bpm": 126.1,
+    "key": "C major",
+    "camelot": "8B",
+    "time_signature": "4/4",
+    "total_bars": 96
+  },
+  "compatibility_scores": {
+    "harmonic": 0.88,
+    "rhythmic": 0.97,
+    "spectral_balance": 0.91,
+    "overall": 0.92,
+    "camelot_distance": 0,
+    "sub_bass_clash_guard_applied": true
+  },
+  "video_plan": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "cut_density_mode": "energy_wave",
+    "split_screen_on_dual_vocals": false,
+    "frame_locked": true,
+    "lip_sync_vocal_priority": true,
+    "encoder": "auto"
+  },
+  "tracks": [
+    {
+      "track_id": "i_love_it",
+      "title": "I Love It (feat. Charli XCX)",
+      "artist": "Icona Pop",
+      "source_bpm": 123.05,
+      "source_key": "C# major",
+      "source_camelot": "3B",
+      "pitch_shift_semitones": -1,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/i_love_it.mp4",
+      "video_audio_offset_sec": 0
+    },
+    {
+      "track_id": "ghosts_n_stuff",
+      "title": "Ghosts 'n Stuff [Instrumental Mix]",
+      "artist": "Deadmau5",
+      "source_bpm": 129.2,
+      "source_key": "Bb major",
+      "source_camelot": "6B",
+      "pitch_shift_semitones": 2,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/ghosts_n_stuff.mp4",
+      "video_audio_offset_sec": 0
+    }
+  ],
+  "pinned_moments": [],
+  "parked_clips": [],
+  "sections": [
+    {
+      "name": "Intro — Ghost Signal",
+      "start_bar": 0,
+      "end_bar": 8,
+      "energy": 0.38,
+      "blend_note": "Introduce the Deadmau5 pulse and filtered organ. Bring the Icona Pop synth texture into the final two bars before the vocal pickup."
+    },
+    {
+      "name": "Tease — First Confession",
+      "start_bar": 8,
+      "end_bar": 16,
+      "energy": 0.55,
+      "blend_note": "The opening vocal rides the existing percussion with the Icona Pop bass underneath. Exchange the two harmonic beds gradually while the next riff approaches."
+    },
+    {
+      "name": "Lock-In — Engines Together",
+      "start_bar": 16,
+      "end_bar": 32,
+      "energy": 0.7,
+      "blend_note": "Establish the Deadmau5 rhythm section beneath consecutive Icona Pop vocal phrases. Open the organ between lines and introduce a filtered pop synth swell four bars before the drop."
+    },
+    {
+      "name": "Chorus 1 — I Love the Ghosts",
+      "start_bar": 32,
+      "end_bar": 48,
+      "energy": 0.92,
+      "blend_note": "Release the verified instrumental against the continuing vocal hook. Leave space for the organ to answer the sparse opening refrain, then tuck it beneath the returning dense vocal."
+    },
+    {
+      "name": "Breakdown / Swap — Lights Out",
+      "start_bar": 48,
+      "end_bar": 64,
+      "energy": 0.43,
+      "blend_note": "Carry the filtered organ and pop synth across the drop exit. Strip the sub for eight bars, expose the vocals over the quieter breakdown, then rebuild with the Icona Pop rhythm section."
+    },
+    {
+      "name": "Climax — Double Impact",
+      "start_bar": 64,
+      "end_bar": 88,
+      "energy": 0.98,
+      "blend_note": "Resolve the continuous vocal build into the later Deadmau5 instrumental chorus. Give the organ a short solo response before the final vocal reprise, then widen the last four bars into an instrumental release."
+    },
+    {
+      "name": "Outro — Afterglow",
+      "start_bar": 88,
+      "end_bar": 96,
+      "energy": 0.32,
+      "blend_note": "Retain the pop synth across the rhythm change. Remove the sub, return to the opening percussion and let a filtered organ tail close the arrangement."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "g01_intro_drums",
+      "track_id": "ghosts_n_stuff",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 1.95,
+      "source_end_sec": 31.951,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.8,
+      "fade_in_beats": 2,
+      "fade_out_beats": 0.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 32,
+        "high_db": -1
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "A single unpitched drum groove establishes the dance pulse through the opening vocal entrance."
+    },
+    {
+      "clip_id": "g02_filtered_organ_intro",
+      "track_id": "ghosts_n_stuff",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 9.45,
+      "source_end_sec": 31.951,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.75,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8.5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 340,
+        "lowpass_hz": 1800
+      },
+      "fx": {
+        "reverb_send": 0.22
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Reveal the organ silhouette early while preserving the impact of its full-bandwidth entrance."
+    },
+    {
+      "clip_id": "i01_synth_tease",
+      "track_id": "i_love_it",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 6,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 68.267,
+      "source_end_sec": 91.115,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -7
+        }
+      ],
+      "eq": {
+        "highpass_hz": 380,
+        "lowpass_hz": 4200
+      },
+      "fx": {
+        "reverb_send": 0.18,
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Connect the opening percussion, first vocal and incoming Deadmau5 riff with a recognizable upper-register texture."
+    },
+    {
+      "clip_id": "i02_opening_vocal",
+      "track_id": "i_love_it",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 7.75,
+      "timeline_duration_bars": 8.25,
+      "source_start_sec": 22.071,
+      "source_end_sec": 37.779,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.8,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0,
+      "eq": {
+        "highpass_hz": 115,
+        "mid_db": 0.5,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Preserve the one-beat pickup before the first analyzed vocal downbeat and establish the lead immediately after the intro."
+    },
+    {
+      "clip_id": "i03_tease_bass",
+      "track_id": "i_love_it",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 8,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 22.547,
+      "source_end_sec": 37.779,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.3,
+      "fade_in_beats": 2,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 30,
+        "lowpass_hz": 1100
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Introduce the first dedicated sub-bass underneath its matching vocal phrase and relinquish it at bar 16."
+    },
+    {
+      "clip_id": "g03_organ_lock",
+      "track_id": "ghosts_n_stuff",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 14,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 43.201,
+      "source_end_sec": 80.701,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 17,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -14
+        }
+      ],
+      "eq": {
+        "highpass_hz": 185,
+        "lowpass_hz": 4800,
+        "mid_db": -1.5
+      },
+      "fx": {
+        "sidechain_duck_db": -2,
+        "reverb_send": 0.1
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Use the two-bar approach into the source chorus to carry the bass exchange and establish the main melodic identity."
+    },
+    {
+      "clip_id": "g04_lock_drums",
+      "track_id": "ghosts_n_stuff",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 17,
+      "source_start_sec": 46.951,
+      "source_end_sec": 78.826,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.3,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 3.75,
+      "eq": {
+        "highpass_hz": 30
+      },
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Bring the full unpitched chorus kit beneath the organ without doubling the kick."
+    },
+    {
+      "clip_id": "g05_lock_bass",
+      "track_id": "ghosts_n_stuff",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 46.951,
+      "source_end_sec": 91.951,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.7,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 5.25,
+      "eq": {
+        "highpass_hz": 28,
+        "lowpass_hz": 1400
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Synchronize the bass and organ from the same source passage, maintaining exclusive ownership of the sub range."
+    },
+    {
+      "clip_id": "i04_second_vocal",
+      "track_id": "i_love_it",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 45.418,
+      "source_end_sec": 60.65,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0,
+      "eq": {
+        "highpass_hz": 115,
+        "mid_db": 0.6,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.17
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Place the second active vocal window on the stronger rhythm section for an eight-bar escalation."
+    },
+    {
+      "clip_id": "i05_verse_into_hook",
+      "track_id": "i_love_it",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 24,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 68.267,
+      "source_end_sec": 98.731,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.2,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0.5,
+      "eq": {
+        "highpass_hz": 120,
+        "mid_db": 0.7,
+        "high_db": 0.4
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Keep the source verse-to-chorus transition intact so its chorus downbeat lands precisely on the instrumental drop at bar 32."
+    },
+    {
+      "clip_id": "i06_predrop_swell",
+      "track_id": "i_love_it",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 28,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 75.883,
+      "source_end_sec": 91.115,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 3.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -10
+        }
+      ],
+      "eq": {
+        "highpass_hz": 650,
+        "lowpass_hz": 4800
+      },
+      "fx": {
+        "reverb_send": 0.24,
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Carry the original pop buildup across the instrumental handoff while leaving the kick and bass completely clear."
+    },
+    {
+      "clip_id": "g06_first_drop_instrumental",
+      "track_id": "ghosts_n_stuff",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 121.928,
+      "source_end_sec": 166.956,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.8,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 7.75,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -2
+        }
+      ],
+      "eq": {
+        "highpass_hz": 28,
+        "mid_db": -1.5,
+        "high_db": -0.4
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "The verified studio instrumental supplies the sole full-band rhythm and bass foundation for the first drop. Its midrange recedes as vocal density increases."
+    },
+    {
+      "clip_id": "i07_chorus_answer",
+      "track_id": "i_love_it",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 40,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 98.731,
+      "source_end_sec": 113.987,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.3,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0,
+      "eq": {
+        "highpass_hz": 125,
+        "mid_db": 0.6,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.24
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Continue the source vocal in sequence through the second half of the drop and let its echo lead into the breakdown."
+    },
+    {
+      "clip_id": "i08_breakdown_bridge",
+      "track_id": "i_love_it",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 112.083,
+      "source_end_sec": 134.931,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 420,
+        "lowpass_hz": 1650
+      },
+      "fx": {
+        "reverb_send": 0.28
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Carry a muffled version of the pop harmony through the removal of the studio instrumental."
+    },
+    {
+      "clip_id": "g07_organ_breakdown",
+      "track_id": "ghosts_n_stuff",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 46,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 103.201,
+      "source_end_sec": 125.696,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -9
+        }
+      ],
+      "eq": {
+        "highpass_hz": 310,
+        "lowpass_hz": 3200
+      },
+      "fx": {
+        "reverb_send": 0.27
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Align the quieter source breakdown with bar 48 and let its natural harmonic decay create the central contrast."
+    },
+    {
+      "clip_id": "i09_breakdown_percussion",
+      "track_id": "i_love_it",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 48,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 68.267,
+      "source_end_sec": 98.731,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 4,
+      "fade_out_beats": 3.25,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 220,
+        "lowpass_hz": 4600
+      },
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Maintain a quiet, unpitched rhythmic reference during the eight-bar sub-free breakdown."
+    },
+    {
+      "clip_id": "i10_breakdown_vocal",
+      "track_id": "i_love_it",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 48,
+      "timeline_duration_bars": 7,
+      "source_start_sec": 113.987,
+      "source_end_sec": 127.315,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.5,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 4.5,
+      "eq": {
+        "highpass_hz": 105,
+        "high_db": -0.5
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.27
+      },
+      "visual_priority": 9,
+      "visual_mode": "fullscreen",
+      "rationale": "Continue the previous vocal narrative over the exposed breakdown, with a softer presence and a wider ambience."
+    },
+    {
+      "clip_id": "i11_rebuild_synth",
+      "track_id": "i_love_it",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 54,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 123.507,
+      "source_end_sec": 153.971,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 9.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10.5,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -10
+        }
+      ],
+      "eq": {
+        "highpass_hz": 190,
+        "lowpass_hz": 4000,
+        "mid_db": -1
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5,
+        "reverb_send": 0.16
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Reintroduce the pop harmonic bed under the verse and sustain it two bars beyond the second drop.",
+      "disabled": false
+    },
+    {
+      "clip_id": "i12_climax_vocal",
+      "track_id": "i_love_it",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 55,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 127.315,
+      "source_end_sec": 161.613,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.4,
+      "fade_in_beats": 1.5,
+      "fade_out_beats": 5.75,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 3.75,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 13.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 17,
+          "gain_db": -0.5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 120,
+        "mid_db": 0.5,
+        "high_db": 0.6
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.21
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Use the highest-activity vocal passage as one continuous performance, preserving its pickup and placing the final source chorus at bar 64."
+    },
+    {
+      "clip_id": "i13_rebuild_drums",
+      "track_id": "i_love_it",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 55.25,
+      "timeline_duration_bars": 9,
+      "source_start_sec": 125.887,
+      "source_end_sec": 143.023,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.6,
+      "fade_in_beats": 4.5,
+      "fade_out_beats": 3.25,
+      "gain_curve": [
+        {
+          "bar_offset": 0.75,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4.75,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8.75,
+          "gain_db": 0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 35
+      },
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Restore the full unpitched Icona Pop drums for the final eight-bar vocal build."
+    },
+    {
+      "clip_id": "i14_rebuild_bass",
+      "track_id": "i_love_it",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 55,
+      "timeline_duration_bars": 9.5,
+      "source_start_sec": 125.411,
+      "source_end_sec": 143.499,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4.5,
+      "gain_curve": [
+        {
+          "bar_offset": 1,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": 0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 30,
+        "lowpass_hz": 1200
+      },
+      "fx": {
+        "sidechain_duck_db": -3.5
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Rebuild low-frequency pressure gradually and release the sub precisely at the instrumental entrance."
+    },
+    {
+      "clip_id": "g08_climax_swell",
+      "track_id": "ghosts_n_stuff",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 204.452,
+      "source_end_sec": 219.446,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 3.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -18
+        }
+      ],
+      "eq": {
+        "highpass_hz": 850,
+        "lowpass_hz": 4800
+      },
+      "fx": {
+        "reverb_send": 0.26,
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Preview the later organ entrance through a narrow frequency pocket, then dissolve it into the full instrumental."
+    },
+    {
+      "clip_id": "g09_climax_instrumental",
+      "track_id": "ghosts_n_stuff",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 211.952,
+      "source_end_sec": 256.946,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.3,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 2,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.8
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -1.2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -0.8
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 11.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12.25,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -1.2
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 22,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 27,
+        "mid_db": -1.3,
+        "high_db": -0.3
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Preserve an uninterrupted 24-bar studio instrumental passage for the peak, opening its level during the instrumental response and final release."
+    },
+    {
+      "clip_id": "i15_final_refrain",
+      "track_id": "i_love_it",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 75.75,
+      "timeline_duration_bars": 8.25,
+      "source_start_sec": 96.351,
+      "source_end_sec": 112.083,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.5,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 2,
+      "eq": {
+        "highpass_hz": 125,
+        "mid_db": 0.6,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Return the refrain after nearly three bars of organ response, then leave the final four peak bars open for the instrumental."
+    },
+    {
+      "clip_id": "i16_outro_synth",
+      "track_id": "i_love_it",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 84,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 142.547,
+      "source_end_sec": 161.626,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -9
+        }
+      ],
+      "eq": {
+        "highpass_hz": 450,
+        "lowpass_hz": 1800
+      },
+      "fx": {
+        "reverb_send": 0.28
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Retain the pop identity through the exit from the final drop and connect the stripped percussion to the closing organ."
+    },
+    {
+      "clip_id": "g10_outro_drums",
+      "track_id": "ghosts_n_stuff",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 88,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 16.951,
+      "source_end_sec": 31.951,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -10
+        }
+      ],
+      "eq": {
+        "highpass_hz": 90,
+        "lowpass_hz": 6500
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Return to the opening drum palette with progressively less low-end weight and a two-bar closing fade."
+    },
+    {
+      "clip_id": "g11_organ_afterglow",
+      "track_id": "ghosts_n_stuff",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 90,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 35.695,
+      "source_end_sec": 46.951,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -12
+        }
+      ],
+      "eq": {
+        "highpass_hz": 360,
+        "lowpass_hz": 1500
+      },
+      "fx": {
+        "reverb_send": 0.3
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Close with the quieter organ breakdown, recalling the filtered opening while the remaining rhythm and harmony fade together."
+    }
+  ]
+}

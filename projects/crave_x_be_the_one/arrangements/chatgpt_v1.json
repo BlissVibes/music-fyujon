@@ -1,0 +1,1323 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "Crave X Be The One",
+  "mode": "mashup",
+  "iteration": 1,
+  "generator": {
+    "provider": "chatgpt",
+    "model": "gpt-6.3-astra",
+    "notes": "A 96-bar techno arrangement built around reciprocal vocal swaps, a stripped-back central breakdown and a three-phrase final drop. Crave moves up two semitones to B major and Be The One moves down two to its relative G# minor. Drums remain unpitched. The verified instrumental appears in its original key during the isolated breakdown, with percussion bridging both harmonic transitions. Compatibility estimates are based on the supplied analysis and have not been auditioned."
+  },
+  "master": {
+    "bpm": 136,
+    "key": "B major",
+    "camelot": "1B",
+    "time_signature": "4/4",
+    "total_bars": 96,
+    "tempo_automation": []
+  },
+  "compatibility_scores": {
+    "harmonic": 0.85,
+    "rhythmic": 0.99,
+    "spectral_balance": 0.91,
+    "overall": 0.91,
+    "camelot_distance": 0,
+    "sub_bass_clash_guard_applied": true
+  },
+  "video_plan": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "cut_density_mode": "energy_wave",
+    "split_screen_on_dual_vocals": false,
+    "frame_locked": true,
+    "lip_sync_vocal_priority": true,
+    "encoder": "auto"
+  },
+  "tracks": [
+    {
+      "track_id": "crave",
+      "title": "Crave",
+      "artist": "Lilly Palmer",
+      "source_bpm": 135.99,
+      "source_key": "A major",
+      "source_camelot": "11B",
+      "pitch_shift_semitones": 2,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/crave.mp4",
+      "video_audio_offset_sec": 0
+    },
+    {
+      "track_id": "be_the_one",
+      "title": "Be The One",
+      "artist": "Eli Brown",
+      "source_bpm": 135.99,
+      "source_key": "Bb minor",
+      "source_camelot": "3A",
+      "pitch_shift_semitones": -2,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/be_the_one.mp4",
+      "video_audio_offset_sec": 0
+    }
+  ],
+  "pinned_moments": [],
+  "parked_clips": [],
+  "sections": [
+    {
+      "name": "Intro — First Pulse",
+      "start_bar": 0,
+      "end_bar": 8,
+      "energy": 0.39,
+      "blend_note": "Filtered Crave percussion establishes the pulse. A distant Be The One texture enters halfway through the phrase."
+    },
+    {
+      "name": "Tease — The Invitation",
+      "start_bar": 8,
+      "end_bar": 16,
+      "energy": 0.55,
+      "blend_note": "Introduce the first Be The One vocal over the developing Crave groove. Bring the bass forward gradually while retaining space around the voice."
+    },
+    {
+      "name": "Lock-In — Crave Takes Control",
+      "start_bar": 16,
+      "end_bar": 32,
+      "energy": 0.71,
+      "blend_note": "The Crave vocal pickup leads into a sustained sixteen-bar groove. Be The One supplies the answering synth motif before its chorus arrives."
+    },
+    {
+      "name": "Chorus 1 — Be The One",
+      "start_bar": 32,
+      "end_bar": 48,
+      "energy": 0.92,
+      "blend_note": "Run the Be The One hook against Crave's driving rhythm section. Exchange the upper synth layers over four bars and progressively strip the harmony before the breakdown."
+    },
+    {
+      "name": "Breakdown — The Other Side",
+      "start_bar": 48,
+      "end_bar": 64,
+      "energy": 0.42,
+      "blend_note": "Return to the original Bb minor Be The One verse using the verified studio instrumental. Filtered, unpitched Crave percussion carries the entrance and rebuilds the exit. Leave the final bar free of sustained pitched material before returning to B major."
+    },
+    {
+      "name": "Climax — Double Impact",
+      "start_bar": 64,
+      "end_bar": 88,
+      "energy": 0.99,
+      "blend_note": "Launch the second Crave drop with three eight-bar vocal exchanges. The Be The One refrain returns for the final eight bars while the Crave kick and bass remain continuous."
+    },
+    {
+      "name": "Outro — Afterglow",
+      "start_bar": 88,
+      "end_bar": 96,
+      "energy": 0.32,
+      "blend_note": "Remove the sub after the final refrain, retain the rhythmic tail and let the filtered Be The One motif dissolve into the closing Crave atmosphere."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "c01_intro_pulse",
+      "track_id": "crave",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 0,
+      "source_end_sec": 28.073,
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.7,
+      "fade_in_beats": 8,
+      "fade_out_beats": 0,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 32,
+        "high_db": -1
+      },
+      "visual_priority": 4,
+      "rationale": "Establish a restrained pulse with room for the first vocal reveal."
+    },
+    {
+      "clip_id": "c02_intro_haze",
+      "track_id": "crave",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 140.016,
+      "source_end_sec": 160.891,
+      "pitch_shift_semitones": 2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -7
+        }
+      ],
+      "eq": {
+        "highpass_hz": 350,
+        "lowpass_hz": 1800
+      },
+      "fx": {
+        "reverb_send": 0.24
+      },
+      "visual_priority": 6
+    },
+    {
+      "clip_id": "c03_tease_signature",
+      "track_id": "be_the_one",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 4,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 22.523,
+      "source_end_sec": 50.736,
+      "pitch_shift_semitones": -2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 180,
+        "lowpass_hz": 4200
+      },
+      "fx": {
+        "reverb_send": 0.16
+      },
+      "visual_priority": 7
+    },
+    {
+      "clip_id": "c04_tease_voice",
+      "track_id": "be_the_one",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 7.5,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 21.641,
+      "source_end_sec": 35.759,
+      "pitch_shift_semitones": -2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.7,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 120,
+        "low_db": -1,
+        "mid_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.23
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Preserve the half-bar pickup into the first verse accent at bar 8.",
+      "disabled": true
+    },
+    {
+      "clip_id": "c05_tease_bass",
+      "track_id": "crave",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 8,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 28.073,
+      "source_end_sec": 42.005,
+      "pitch_shift_semitones": 2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.3,
+      "fade_in_beats": 8,
+      "fade_out_beats": 0.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 28,
+        "lowpass_hz": 1200
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5
+      },
+      "visual_priority": 3
+    },
+    {
+      "clip_id": "c06_lock_riser",
+      "track_id": "crave",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 12,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 176.35,
+      "source_end_sec": 190.241,
+      "pitch_shift_semitones": 2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.8,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 550,
+        "lowpass_hz": 5000
+      },
+      "fx": {
+        "reverb_send": 0.2
+      },
+      "visual_priority": 6
+    },
+    {
+      "clip_id": "c07_lock_voice",
+      "track_id": "crave",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 40.256,
+      "source_end_sec": 62.197,
+      "pitch_shift_semitones": 2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.9,
+      "fade_in_beats": 4,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 110,
+        "low_db": -1,
+        "mid_db": 0.6
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.2
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Answer the opening voice with Crave's verse pickup and carry its first chorus phrase into the locked groove."
+    },
+    {
+      "clip_id": "c08_lock_drums",
+      "track_id": "crave",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 32,
+      "source_start_sec": 49.157,
+      "source_end_sec": 105.047,
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.3,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 30,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 32,
+          "gain_db": -4
+        }
+      ],
+      "eq": {
+        "highpass_hz": 26
+      },
+      "visual_priority": 5,
+      "rationale": "Keep one continuous kick and snare foundation across the lock-in and first chorus."
+    },
+    {
+      "clip_id": "c09_lock_sub",
+      "track_id": "crave",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 30,
+      "source_start_sec": 49.157,
+      "source_end_sec": 101.564,
+      "pitch_shift_semitones": 2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.7,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 30,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 27,
+        "lowpass_hz": 1800
+      },
+      "fx": {
+        "sidechain_duck_db": -2.8
+      },
+      "visual_priority": 4,
+      "rationale": "Sustain a single sub voice and release it two bars before the original-key breakdown."
+    },
+    {
+      "clip_id": "c10_lock_riff",
+      "track_id": "crave",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 18,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 49.157,
+      "source_end_sec": 83.94,
+      "pitch_shift_semitones": 2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -7
+        }
+      ],
+      "eq": {
+        "highpass_hz": 165,
+        "lowpass_hz": 4600,
+        "mid_db": -1.5
+      },
+      "fx": {
+        "sidechain_duck_db": -1.5
+      },
+      "visual_priority": 7,
+      "sub_lane": 1
+    },
+    {
+      "clip_id": "c11_answer_motif",
+      "track_id": "be_the_one",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 24,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 36.641,
+      "source_end_sec": 50.736,
+      "pitch_shift_semitones": -2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 320,
+        "lowpass_hz": 4800
+      },
+      "fx": {
+        "reverb_send": 0.16
+      },
+      "visual_priority": 7
+    },
+    {
+      "clip_id": "c12_chorus_pickup",
+      "track_id": "be_the_one",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 31.5,
+      "timeline_duration_bars": 17,
+      "source_start_sec": 49.854,
+      "source_end_sec": 79.881,
+      "pitch_shift_semitones": -2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.2,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 5.25,
+      "eq": {
+        "highpass_hz": 120,
+        "low_db": -1.2,
+        "mid_db": 0.8,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.19
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Land the Be The One chorus accent on bar 32 and clear the vocal tail before the key change."
+    },
+    {
+      "clip_id": "c13_chorus_synth",
+      "track_id": "be_the_one",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 14,
+      "source_start_sec": 50.736,
+      "source_end_sec": 75.465,
+      "pitch_shift_semitones": -2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.6,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 180,
+        "lowpass_hz": 5000,
+        "mid_db": -1.5
+      },
+      "fx": {
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 7,
+      "rationale": "Bring the hook's original harmonic identity over Crave's rhythm section."
+    },
+    {
+      "clip_id": "c14_chorus_air",
+      "track_id": "be_the_one",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 36,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 57.801,
+      "source_end_sec": 71.936,
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "eq": {
+        "highpass_hz": 250,
+        "low_db": -12,
+        "mid_db": -6,
+        "high_db": 0.5
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 3,
+      "rationale": "Add restrained upper percussion in the middle of the chorus without doubling its low-end impact."
+    },
+    {
+      "clip_id": "c15_breakdown_percussion_bridge",
+      "track_id": "crave",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 237.215,
+      "source_end_sec": 251.124,
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 240,
+        "low_db": -10,
+        "mid_db": -5,
+        "lowpass_hz": 7500
+      },
+      "visual_priority": 4,
+      "rationale": "Carry a pitch-neutral rhythmic thread through the transition to the native Be The One verse."
+    },
+    {
+      "clip_id": "c16_studio_breakdown",
+      "track_id": "be_the_one",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 48,
+      "timeline_duration_bars": 15,
+      "source_start_sec": 22.523,
+      "source_end_sec": 48.971,
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.2,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 13,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 15,
+          "gain_db": -9
+        }
+      ],
+      "eq": {
+        "highpass_hz": 48,
+        "lowpass_hz": 9000,
+        "mid_db": -1.5
+      },
+      "visual_priority": 6,
+      "rationale": "Use the verified aligned studio instrumental at its original pitch as the sole full-spectrum backing during the breakdown. Source timing assumes manifest alignment has already been applied."
+    },
+    {
+      "clip_id": "c17_breakdown_voice",
+      "track_id": "be_the_one",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 47,
+      "timeline_duration_bars": 15,
+      "source_start_sec": 20.76,
+      "source_end_sec": 47.212,
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.5,
+      "fade_in_beats": 2,
+      "fade_out_beats": 2,
+      "eq": {
+        "highpass_hz": 115,
+        "low_db": -0.8,
+        "mid_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.29
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Restore the original vocal timbre alongside the matching native-key studio backing.",
+      "sub_lane": 1
+    },
+    {
+      "clip_id": "c18_rebuild_ticks",
+      "track_id": "crave",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 56,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 21.13,
+      "source_end_sec": 42.005,
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.6,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 7.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 230,
+        "low_db": -10,
+        "mid_db": -4,
+        "high_db": 1
+      },
+      "fx": {
+        "reverb_send": 0.1
+      },
+      "visual_priority": 4,
+      "rationale": "Reintroduce Crave's rhythmic fingerprint and maintain momentum while the native-key backing fades away."
+    },
+    {
+      "clip_id": "c19_predrop_tension",
+      "track_id": "be_the_one",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 43.694,
+      "source_end_sec": 50.736,
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.8,
+      "fade_in_beats": 4,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 250,
+        "low_db": -12,
+        "mid_db": -5,
+        "lowpass_hz": 6500
+      },
+      "visual_priority": 3,
+      "rationale": "Use the original pre-chorus percussion to build tension through the one-bar harmonic clearing."
+    },
+    {
+      "clip_id": "c20_climax_kick",
+      "track_id": "crave",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 28,
+      "source_start_sec": 190.241,
+      "source_end_sec": 238.951,
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 23.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 26,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 25
+      },
+      "visual_priority": 5,
+      "rationale": "Give the second Crave drop a long, uninterrupted rhythmic runway through the final vocal exchanges and into the outro."
+    },
+    {
+      "clip_id": "c21_climax_sub",
+      "track_id": "crave",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 190.241,
+      "source_end_sec": 231.991,
+      "pitch_shift_semitones": 2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.4,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 2,
+      "eq": {
+        "highpass_hz": 27,
+        "lowpass_hz": 1900,
+        "low_db": -0.3
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 4,
+      "rationale": "Keep the entire climax anchored to one bassline."
+    },
+    {
+      "clip_id": "c22_climax_riff",
+      "track_id": "crave",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 190.241,
+      "source_end_sec": 225.042,
+      "pitch_shift_semitones": 2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 15,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 155,
+        "lowpass_hz": 4800,
+        "mid_db": -1.5
+      },
+      "fx": {
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 7
+    },
+    {
+      "clip_id": "c23_climax_call",
+      "track_id": "be_the_one",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 91.347,
+      "source_end_sec": 105.465,
+      "pitch_shift_semitones": -2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 120,
+        "low_db": -1,
+        "mid_db": 0.8
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.17
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Place the later Be The One verse over the fresh Crave drop for the first eight-bar call."
+    },
+    {
+      "clip_id": "c24_climax_counterline",
+      "track_id": "be_the_one",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 68,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 134.072,
+      "source_end_sec": 155.318,
+      "pitch_shift_semitones": -2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 190,
+        "lowpass_hz": 3900,
+        "mid_db": -2
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5
+      },
+      "visual_priority": 6,
+      "rationale": "Introduce the opposing synth texture before the lead changes hands."
+    },
+    {
+      "clip_id": "c25_climax_response",
+      "track_id": "crave",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 167.648,
+      "source_end_sec": 181.557,
+      "pitch_shift_semitones": 2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.2,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 110,
+        "low_db": -1,
+        "mid_db": 0.8,
+        "high_db": 0.4
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.19
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Move Crave's exposed breakdown vocal onto the full drop as an eight-bar answer."
+    },
+    {
+      "clip_id": "c26_final_hook_lift",
+      "track_id": "be_the_one",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 76,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 134.072,
+      "source_end_sec": 155.318,
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.3,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 250,
+        "low_db": -12,
+        "mid_db": -6,
+        "high_db": 0.8
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 3
+    },
+    {
+      "clip_id": "c27_final_hook",
+      "track_id": "be_the_one",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 80,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 148.259,
+      "source_end_sec": 162.377,
+      "pitch_shift_semitones": -2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.4,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 2,
+      "eq": {
+        "highpass_hz": 120,
+        "low_db": -1,
+        "mid_db": 0.8,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.26
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Reserve the final Be The One vocal window for the last eight bars of maximum energy."
+    },
+    {
+      "clip_id": "c28_final_hook_synth",
+      "track_id": "be_the_one",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 80,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 50.736,
+      "source_end_sec": 71.936,
+      "pitch_shift_semitones": -2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.4,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -9
+        }
+      ],
+      "eq": {
+        "highpass_hz": 180,
+        "lowpass_hz": 4600,
+        "mid_db": -1.8
+      },
+      "fx": {
+        "sidechain_duck_db": -2,
+        "reverb_send": 0.14
+      },
+      "visual_priority": 7,
+      "rationale": "Recall the first chorus motif and let it bridge the final vocal exit."
+    },
+    {
+      "clip_id": "c29_outro_halo",
+      "track_id": "crave",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 84,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 146.982,
+      "source_end_sec": 167.648,
+      "pitch_shift_semitones": 2,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.2,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -10
+        }
+      ],
+      "eq": {
+        "highpass_hz": 340,
+        "lowpass_hz": 1750
+      },
+      "fx": {
+        "reverb_send": 0.28
+      },
+      "visual_priority": 6,
+      "rationale": "Return to the opening atmospheric palette while the final hook is still present."
+    },
+    {
+      "clip_id": "c30_outro_ticks",
+      "track_id": "be_the_one",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 88,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 148.259,
+      "source_end_sec": 162.377,
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.8,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -12
+        }
+      ],
+      "eq": {
+        "highpass_hz": 230,
+        "low_db": -10,
+        "mid_db": -4,
+        "lowpass_hz": 6200
+      },
+      "visual_priority": 4,
+      "rationale": "Maintain a light rhythmic tail after the main kick recedes and close the arrangement on the 96-bar boundary."
+    }
+  ]
+}

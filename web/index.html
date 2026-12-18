@@ -15,7 +15,7 @@
           <span class="brand-dot" id="audioStatusLed"></span>
           <span class="brand-title">MUSIC <strong>FYUJON</strong></span>
           <span class="brand-tag">STUDIO</span>
-          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.5.2</span>
+          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.5.3</span>
         </div>
 
         <div class="project-picker">
@@ -91,14 +91,14 @@
         </button>
 
         <button id="btnRevealModels" class="pill-btn reveal-btn" title="Reveal which AI model produced Mix A and Mix B">
-          <span id="revealLabel">Reveal Models</span>
+          <span id="revealLabel">Reveal</span>
         </button>
 
         <button id="btnOpenLeaderboard" type="button" class="pill-btn leaderboard-btn" title="View ranked mashup leaderboard across all projects">
           🏆 Leaderboard
         </button>
 
-        <button id="btnOpenRate" class="pill-btn accent-btn" title="Score Mix A vs Mix B for Blind Epistemic Calibration">
+        <button id="btnOpenRate" class="pill-btn accent-btn hidden" title="Score Mix A vs Mix B for Blind Epistemic Calibration">
           Rate &amp; Calibrate
         </button>
       </div>
@@ -331,6 +331,16 @@
                   <input id="inspFadeOut" type="number" min="0" max="32" step="0.25" />
                 </label>
               </div>
+
+              <label class="field">
+                <span>Overlay Sub-Lane</span>
+                <select id="inspSubLane" class="studio-select">
+                  <option value="0">Lane 1 (Primary)</option>
+                  <option value="1">Overlay 2</option>
+                  <option value="2">Overlay 3</option>
+                  <option value="3">Overlay 4</option>
+                </select>
+              </label>
 
               <div class="field">
                 <div class="field-row">
