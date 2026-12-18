@@ -1,0 +1,1337 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "Do It Again x Baby One More Time",
+  "mode": "hybrid",
+  "iteration": 1,
+  "generator": {
+    "provider": "gemini",
+    "model": "gemini-4-neon",
+    "notes": "Two-act tempo-automated hybrid mashup exploiting the exact 4:3 rhythmic ratio (92.29 * 4/3 = 123.05 BPM) and Camelot-adjacent 5A/4A harmony (0 semitone shift on both artists to preserve 100% natural vocal formants). Act 1 opens at 92.29 BPM with Britney's iconic piano hits and Verse 1 woven over Do It Again's high-passed ambient synth pads, drops into a drumless piano+vocal bridge (bars 18-22) with echo tails, and ramps smoothly across bars 22-24 into Act 2 at 123.05 BPM. Act 2 locks onto Royksopp & Robyn's native club groove while slicing Britney's 1-2 bar chorus hooks ('My loneliness is killing me', 'Give me a sign', 'Hit me baby one more time') into tight call-and-response exchanges with 2-beat pre-drop micro-silences, PCHIP gain_curve breathing, and beat-synced echo_out_beats tails."
+  },
+  "master": {
+    "bpm": 92.29,
+    "tempo_automation": [
+      {
+        "bar": 22,
+        "bpm": 92.29,
+        "curve": "step"
+      },
+      {
+        "bar": 24,
+        "bpm": 123.05,
+        "curve": "linear"
+      }
+    ],
+    "key": "C minor",
+    "camelot": "5A",
+    "time_signature": "4/4",
+    "total_bars": 80
+  },
+  "compatibility_scores": {
+    "harmonic": 0.92,
+    "rhythmic": 0.94,
+    "spectral_balance": 0.91,
+    "overall": 0.92,
+    "camelot_distance": 1,
+    "predicted_user_rating": 0.89,
+    "sub_bass_clash_guard_applied": true
+  },
+  "video_plan": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "cut_density_mode": "energy_wave",
+    "split_screen_on_dual_vocals": true,
+    "frame_locked": true,
+    "lip_sync_vocal_priority": true,
+    "encoder": "auto"
+  },
+  "tracks": [
+    {
+      "track_id": "baby_one_more_time",
+      "title": "...Baby One More Time",
+      "artist": "Britney Spears",
+      "source_bpm": 92.29,
+      "source_key": "C minor",
+      "source_camelot": "5A",
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "normal",
+      "video_source": "media/baby_one_more_time.mp4",
+      "video_audio_offset_sec": 0.0
+    },
+    {
+      "track_id": "do_it_again",
+      "title": "Do It Again",
+      "artist": "Royksopp & Robyn",
+      "source_bpm": 123.05,
+      "source_key": "F minor",
+      "source_camelot": "4A",
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "normal",
+      "video_source": "media/do_it_again.mp4",
+      "video_audio_offset_sec": 0.0
+    }
+  ],
+  "pinned_moments": [
+    {
+      "moment_id": "bomt_iconic_piano_intro",
+      "track_id": "baby_one_more_time",
+      "label": "Iconic 3-note piano hit + Oh baby baby",
+      "stems": ["drums", "other", "vocals"],
+      "source_start_sec": 15.511,
+      "source_end_sec": 26.471,
+      "pinned_by": "ai",
+      "notes": "1-beat anacrusis before bar 5 downbeat (16.161s)."
+    },
+    {
+      "moment_id": "bomt_drumless_bridge",
+      "track_id": "baby_one_more_time",
+      "label": "Drumless piano + vocal breakdown",
+      "stems": ["vocals", "other"],
+      "source_start_sec": 142.687,
+      "source_end_sec": 152.95,
+      "pinned_by": "ai",
+      "notes": "Natural drumless bridge ideal for tempo transition."
+    },
+    {
+      "moment_id": "dia_club_instrumental_groove",
+      "track_id": "do_it_again",
+      "label": "Pure club instrumental groove (bars 91-97)",
+      "stems": ["drums", "bass", "other"],
+      "source_start_sec": 234.011,
+      "source_end_sec": 245.644,
+      "pinned_by": "ai",
+      "notes": "Clean 6-bar instrumental groove with zero vocal bleed."
+    }
+  ],
+  "sections": [
+    {
+      "name": "Intro — Synth Awakening & Iconic Piano Hit",
+      "start_bar": 0,
+      "end_bar": 6,
+      "energy": 0.36,
+      "blend_note": "Do It Again ambient synth pad swells in at 92.29 BPM; Britney's iconic 3-note piano+drum hit lands on bar 2.0."
+    },
+    {
+      "name": "Verse 1 Blend — Britney over Pulsing Synth Bed",
+      "start_bar": 6,
+      "end_bar": 14,
+      "energy": 0.58,
+      "blend_note": "Britney Verse 1 with 1-beat anacrusis over Do It Again high-passed synth bed breathing via PCHIP gain_curve."
+    },
+    {
+      "name": "Act 1 Hook — My Loneliness Is Killing Me",
+      "start_bar": 14,
+      "end_bar": 18,
+      "energy": 0.80,
+      "blend_note": "First chorus surge at 92.29 BPM with 2-beat pre-bridge drum/bass cutout at bar 17.5."
+    },
+    {
+      "name": "Drumless Bridge & Tempo Surge (92.3 -> 123.1 BPM)",
+      "start_bar": 18,
+      "end_bar": 24,
+      "energy": 0.44,
+      "blend_note": "Drumless Britney piano+vocal bridge dissolves via 4-beat echo_out into a smooth 2-bar linear tempo ramp (bars 22-24) with Do It Again synth + filtered snare build."
+    },
+    {
+      "name": "Act 2 Club Drop — 4:3 Sliced Chorus Hooks",
+      "start_bar": 24,
+      "end_bar": 40,
+      "energy": 0.88,
+      "blend_note": "Full 123.05 BPM Do It Again club pocket with Britney's 2-bar sliced hooks riding bars 24-32, handing off to Robyn's peak chorus on bars 32-39 and a Britney breath-gap tag at bar 39."
+    },
+    {
+      "name": "Role-Swap Breakdown & Collision Build",
+      "start_bar": 40,
+      "end_bar": 56,
+      "energy": 0.72,
+      "blend_note": "Stripped Robyn vocal+synth breakdown (bars 40-44) into Britney over Do It Again intro drums (bars 44-48), escalating into rapid 2-bar call-and-response (bars 48-55.5) and 2-beat silence before climax."
+    },
+    {
+      "name": "Final Climax — Dual-Artist Peak Synthesis",
+      "start_bar": 56,
+      "end_bar": 72,
+      "energy": 0.98,
+      "blend_note": "Maximum-energy 16-bar finale combining Britney's final chorus peak and Robyn's anthemic 'Do it again!' hooks over full Royksopp drums & sub-bass."
+    },
+    {
+      "name": "Outro — Club Tail & Ghost Echo",
+      "start_bar": 72,
+      "end_bar": 80,
+      "energy": 0.24,
+      "blend_note": "Clean 8-bar club instrumental outro with a final filtered 'Oh baby, baby' ghost echo dissolving into reverb."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "intro_dia_pad",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 14.0,
+      "source_end_sec": 27.5,
+      "loop": true,
+      "gain_db": -4.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 2,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -10 },
+        { "bar_offset": 1.5, "gain_db": -3 },
+        { "bar_offset": 3.0, "gain_db": -6.5 },
+        { "bar_offset": 5.5, "gain_db": -4 }
+      ],
+      "eq": {
+        "highpass_hz": 220,
+        "lowpass_hz": 3600,
+        "mid_db": -2.0
+      },
+      "fx": {
+        "reverb_send": 0.2
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Atmospheric Scandi synth pad sets the minor-key mood before Britney's piano hits."
+    },
+    {
+      "clip_id": "intro_bomt_drums",
+      "track_id": "baby_one_more_time",
+      "stem": "drums",
+      "timeline_start_bar": 1.75,
+      "timeline_duration_bars": 4.25,
+      "source_start_sec": 15.511,
+      "source_end_sec": 26.471,
+      "loop": false,
+      "gain_db": -0.5,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.0,
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "1-beat pickup lands the iconic drum intro squarely on bar 2.0."
+    },
+    {
+      "clip_id": "intro_bomt_piano",
+      "track_id": "baby_one_more_time",
+      "stem": "other",
+      "timeline_start_bar": 1.75,
+      "timeline_duration_bars": 4.25,
+      "source_start_sec": 15.511,
+      "source_end_sec": 26.471,
+      "loop": false,
+      "gain_db": -1.5,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 2.0,
+      "eq": {
+        "highpass_hz": 150
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Iconic 3-note piano motif."
+    },
+    {
+      "clip_id": "intro_bomt_oh_baby",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "timeline_start_bar": 2.75,
+      "timeline_duration_bars": 3.25,
+      "source_start_sec": 18.088,
+      "source_end_sec": 26.471,
+      "loop": false,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.0,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.22
+      },
+      "visual_priority": 10,
+      "visual_mode": "auto",
+      "rationale": "Opening 'Oh baby, baby' phrase with 1-beat anacrusis."
+    },
+    {
+      "clip_id": "v1_bomt_vocals",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "timeline_start_bar": 5.75,
+      "timeline_duration_bars": 8.25,
+      "source_start_sec": 28.421,
+      "source_end_sec": 49.714,
+      "loop": false,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.0,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "reverb_send": 0.14
+      },
+      "visual_priority": 10,
+      "visual_mode": "auto",
+      "rationale": "Verse 1 lead vocal with natural pickup into bar 6.0."
+    },
+    {
+      "clip_id": "v1_bomt_drums",
+      "track_id": "baby_one_more_time",
+      "stem": "drums",
+      "timeline_start_bar": 6,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 29.048,
+      "source_end_sec": 49.714,
+      "loop": false,
+      "gain_db": -0.5,
+      "fade_in_beats": 1.0,
+      "fade_out_beats": 1.5,
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Verse 1 pocket drums."
+    },
+    {
+      "clip_id": "v1_bomt_bass",
+      "track_id": "baby_one_more_time",
+      "stem": "bass",
+      "timeline_start_bar": 6,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 29.048,
+      "source_end_sec": 49.714,
+      "loop": false,
+      "gain_db": -1.0,
+      "fade_in_beats": 1.0,
+      "fade_out_beats": 1.5,
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Sole sub-bass owner in Act 1."
+    },
+    {
+      "clip_id": "v1_dia_synth_weave",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "timeline_start_bar": 6,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 15.0,
+      "source_end_sec": 27.5,
+      "loop": true,
+      "gain_db": -4.0,
+      "fade_in_beats": 2.0,
+      "fade_out_beats": 2.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -8 },
+        { "bar_offset": 3.5, "gain_db": -2 },
+        { "bar_offset": 4.5, "gain_db": -7.5 },
+        { "bar_offset": 7.5, "gain_db": -2 },
+        { "bar_offset": 8.0, "gain_db": -6 }
+      ],
+      "eq": {
+        "highpass_hz": 240,
+        "lowpass_hz": 4000,
+        "mid_db": -2.5
+      },
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Do It Again synth texture swells into Verse 1 breath gaps without masking vocals."
+    },
+    {
+      "clip_id": "c1_bomt_vocals",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "timeline_start_bar": 14,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 49.714,
+      "source_end_sec": 60.047,
+      "loop": false,
+      "gain_db": 1.2,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 10,
+      "visual_mode": "auto",
+      "rationale": "Act 1 Chorus 1 opening phrase with smooth echo release into bridge."
+    },
+    {
+      "clip_id": "c1_bomt_drums",
+      "track_id": "baby_one_more_time",
+      "stem": "drums",
+      "timeline_start_bar": 14,
+      "timeline_duration_bars": 3.5,
+      "source_start_sec": 49.714,
+      "source_end_sec": 58.746,
+      "loop": false,
+      "gain_db": 0.0,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 0.5,
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Cuts 2 beats early at bar 17.5 to create dramatic space before the drumless bridge."
+    },
+    {
+      "clip_id": "c1_bomt_bass",
+      "track_id": "baby_one_more_time",
+      "stem": "bass",
+      "timeline_start_bar": 14,
+      "timeline_duration_bars": 3.5,
+      "source_start_sec": 49.714,
+      "source_end_sec": 58.746,
+      "loop": false,
+      "gain_db": -0.8,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 0.5,
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Cuts 2 beats early alongside drums before bridge."
+    },
+    {
+      "clip_id": "c1_bomt_other",
+      "track_id": "baby_one_more_time",
+      "stem": "other",
+      "timeline_start_bar": 14,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 49.714,
+      "source_end_sec": 60.047,
+      "loop": false,
+      "gain_db": -3.5,
+      "fade_in_beats": 1.0,
+      "fade_out_beats": 2.0,
+      "eq": {
+        "highpass_hz": 180,
+        "mid_db": -2.0
+      },
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Supporting harmony bed under Act 1 Chorus."
+    },
+    {
+      "clip_id": "bridge_bomt_vocals",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "timeline_start_bar": 18,
+      "timeline_duration_bars": 3,
+      "source_start_sec": 142.687,
+      "source_end_sec": 150.442,
+      "loop": false,
+      "gain_db": 1.2,
+      "fade_in_beats": 1.0,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 4.0,
+        "reverb_send": 0.32
+      },
+      "visual_priority": 10,
+      "visual_mode": "auto",
+      "rationale": "Drumless emotional bridge phrase dissolving into a 4-beat echo tail over the tempo ramp."
+    },
+    {
+      "clip_id": "bridge_bomt_piano",
+      "track_id": "baby_one_more_time",
+      "stem": "other",
+      "timeline_start_bar": 18,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 142.687,
+      "source_end_sec": 152.95,
+      "loop": false,
+      "gain_db": -2.0,
+      "fade_in_beats": 1.0,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 150
+      },
+      "fx": {
+        "reverb_send": 0.25
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Bare piano chord progression sustains through bar 22 before tempo ramp begins."
+    },
+    {
+      "clip_id": "bridge_dia_synth_riser",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "timeline_start_bar": 20,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 16.0,
+      "source_end_sec": 27.9,
+      "loop": true,
+      "gain_db": -1.5,
+      "fade_in_beats": 6.0,
+      "fade_out_beats": 1.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -16 },
+        { "bar_offset": 2.0, "gain_db": -4 },
+        { "bar_offset": 3.75, "gain_db": 0.5 }
+      ],
+      "eq": {
+        "highpass_hz": 260,
+        "lowpass_hz": 5200
+      },
+      "fx": {
+        "reverb_send": 0.2
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Swells cleanly through the 92.29 -> 123.05 BPM linear ramp into Act 2 drop."
+    },
+    {
+      "clip_id": "bridge_dia_drum_tease",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "timeline_start_bar": 23,
+      "timeline_duration_bars": 1,
+      "source_start_sec": 28.35,
+      "source_end_sec": 30.3,
+      "loop": false,
+      "gain_db": -3.5,
+      "fade_in_beats": 2.0,
+      "fade_out_beats": 0.5,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -10 },
+        { "bar_offset": 0.9, "gain_db": -1 }
+      ],
+      "eq": {
+        "highpass_hz": 320
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "High-passed 1-bar rhythmic pulse lifts energy into the 123.05 BPM drop."
+    },
+    {
+      "clip_id": "drop1_dia_drums",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "timeline_start_bar": 24,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 234.011,
+      "source_end_sec": 241.766,
+      "loop": true,
+      "gain_db": 0.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Native 123.05 BPM four-on-the-floor club drums from Do It Again instrumental break."
+    },
+    {
+      "clip_id": "drop1_dia_bass",
+      "track_id": "do_it_again",
+      "stem": "bass",
+      "timeline_start_bar": 24,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 234.011,
+      "source_end_sec": 241.766,
+      "loop": true,
+      "gain_db": -0.5,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Driving F minor club bassline (zero stretch distortion)."
+    },
+    {
+      "clip_id": "drop1_dia_other",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "timeline_start_bar": 24,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 234.011,
+      "source_end_sec": 241.766,
+      "loop": true,
+      "gain_db": -3.0,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -2.5 },
+        { "bar_offset": 2.0, "gain_db": 0.5 },
+        { "bar_offset": 4.0, "gain_db": -2.5 },
+        { "bar_offset": 7.5, "gain_db": -1.5 }
+      ],
+      "eq": {
+        "highpass_hz": 160,
+        "mid_db": -2.0
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Carved synth stabs swell in bars 26-28 between Britney vocal hooks."
+    },
+    {
+      "clip_id": "drop1_bomt_hook_loneliness",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "timeline_start_bar": 24,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 49.714,
+      "source_end_sec": 54.869,
+      "loop": false,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.22
+      },
+      "visual_priority": 9,
+      "visual_mode": "auto",
+      "rationale": "4:3 rhythmic hook slice ('My loneliness is killing me') riding cleanly on bars 24-26."
+    },
+    {
+      "clip_id": "drop1_bomt_hook_give_sign",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "timeline_start_bar": 28,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 70.356,
+      "source_end_sec": 80.666,
+      "loop": false,
+      "gain_db": 1.2,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 3.0,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 10,
+      "visual_mode": "auto",
+      "rationale": "4:3 sliced 'Give me a sign / Hit me baby one more time!' hook resolving into Robyn's entrance."
+    },
+    {
+      "clip_id": "drop2_dia_vocals",
+      "track_id": "do_it_again",
+      "stem": "vocals",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 7,
+      "source_start_sec": 181.766,
+      "source_end_sec": 195.303,
+      "loop": false,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.2
+      },
+      "visual_priority": 10,
+      "visual_mode": "auto",
+      "rationale": "Robyn's peak 'Do It Again' chorus enters cleanly at bar 32."
+    },
+    {
+      "clip_id": "drop2_dia_drums",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 7.5,
+      "source_start_sec": 181.766,
+      "source_end_sec": 196.278,
+      "loop": false,
+      "gain_db": 0.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0.5,
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Cuts 2 beats early at bar 39.5 for pre-breakdown micro-silence."
+    },
+    {
+      "clip_id": "drop2_dia_bass",
+      "track_id": "do_it_again",
+      "stem": "bass",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 7.5,
+      "source_start_sec": 181.766,
+      "source_end_sec": 196.278,
+      "loop": false,
+      "gain_db": -0.5,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0.5,
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Full sub-bass pocket cutting cleanly at bar 39.5."
+    },
+    {
+      "clip_id": "drop2_dia_other",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 181.766,
+      "source_end_sec": 197.254,
+      "loop": false,
+      "gain_db": -3.0,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 2.0,
+      "eq": {
+        "highpass_hz": 160,
+        "mid_db": -1.5
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Synth chords sustain cleanly through bar 40."
+    },
+    {
+      "clip_id": "drop2_bomt_tag",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "timeline_start_bar": 39,
+      "timeline_duration_bars": 1,
+      "source_start_sec": 18.088,
+      "source_end_sec": 20.666,
+      "loop": false,
+      "gain_db": 0.5,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.28
+      },
+      "visual_priority": 9,
+      "visual_mode": "split_screen",
+      "rationale": "Britney 'Oh baby, baby' tag fills Robyn's bar-39 breath gap over the 2-beat drum cutout."
+    },
+    {
+      "clip_id": "brk_dia_vocals",
+      "track_id": "do_it_again",
+      "stem": "vocals",
+      "timeline_start_bar": 40,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 133.375,
+      "source_end_sec": 137.253,
+      "loop": false,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.26
+      },
+      "visual_priority": 10,
+      "visual_mode": "auto",
+      "rationale": "Robyn stripped breakdown vocal phrase."
+    },
+    {
+      "clip_id": "brk_dia_other",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "timeline_start_bar": 40,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 133.375,
+      "source_end_sec": 141.131,
+      "loop": false,
+      "gain_db": -2.5,
+      "fade_in_beats": 1.0,
+      "fade_out_beats": 2.0,
+      "eq": {
+        "highpass_hz": 180
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Atmospheric breakdown synth bed."
+    },
+    {
+      "clip_id": "brk_dia_drums_snap",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "timeline_start_bar": 42,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 137.253,
+      "source_end_sec": 141.131,
+      "loop": false,
+      "gain_db": -1.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Kick snaps back in at bar 42 to propel into Britney's call-and-response."
+    },
+    {
+      "clip_id": "brk_swap_dia_drums",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 3.5,
+      "source_start_sec": 28.35,
+      "source_end_sec": 35.176,
+      "loop": false,
+      "gain_db": -0.5,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0.5,
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Pulsing intro drums without bass leave low-end tension before bar 48 drop; cuts 2 beats early at 47.5."
+    },
+    {
+      "clip_id": "brk_swap_dia_other",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 28.35,
+      "source_end_sec": 36.152,
+      "loop": false,
+      "gain_db": -3.0,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 180,
+        "mid_db": -2.0
+      },
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Pulsing synth arpeggio under Britney's final chorus lift."
+    },
+    {
+      "clip_id": "brk_swap_bomt_vocals",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 209.746,
+      "source_end_sec": 220.079,
+      "loop": false,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 3.0,
+        "reverb_send": 0.28
+      },
+      "visual_priority": 10,
+      "visual_mode": "auto",
+      "rationale": "Britney final chorus belt soaring over bassless Do It Again groove."
+    },
+    {
+      "clip_id": "build_dia_drums",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "timeline_start_bar": 48,
+      "timeline_duration_bars": 7.5,
+      "source_start_sec": 197.254,
+      "source_end_sec": 211.766,
+      "loop": false,
+      "gain_db": 0.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0.5,
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Full drums enter at bar 48 and cut 2 beats before bar 56 Final Climax."
+    },
+    {
+      "clip_id": "build_dia_bass",
+      "track_id": "do_it_again",
+      "stem": "bass",
+      "timeline_start_bar": 48,
+      "timeline_duration_bars": 7.5,
+      "source_start_sec": 197.254,
+      "source_end_sec": 211.766,
+      "loop": false,
+      "gain_db": -0.5,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0.5,
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Full sub-bass returns at bar 48 and cuts 2 beats early at bar 55.5."
+    },
+    {
+      "clip_id": "build_dia_other",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "timeline_start_bar": 48,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 197.254,
+      "source_end_sec": 212.741,
+      "loop": false,
+      "gain_db": -3.0,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 160,
+        "mid_db": -2.0
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Sustaining synth chords across rapid vocal trade."
+    },
+    {
+      "clip_id": "trade_robyn_1",
+      "track_id": "do_it_again",
+      "stem": "vocals",
+      "timeline_start_bar": 48,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 197.254,
+      "source_end_sec": 201.108,
+      "loop": false,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.2
+      },
+      "visual_priority": 10,
+      "visual_mode": "split_screen",
+      "rationale": "Call-and-response leg 1: Robyn."
+    },
+    {
+      "clip_id": "trade_britney_1",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "timeline_start_bar": 50,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 75.511,
+      "source_end_sec": 80.666,
+      "loop": false,
+      "gain_db": 1.2,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.22
+      },
+      "visual_priority": 10,
+      "visual_mode": "split_screen",
+      "rationale": "Call-and-response leg 2: Britney 'Hit me baby one more time!'."
+    },
+    {
+      "clip_id": "trade_robyn_2",
+      "track_id": "do_it_again",
+      "stem": "vocals",
+      "timeline_start_bar": 52,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 204.986,
+      "source_end_sec": 208.863,
+      "loop": false,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.2
+      },
+      "visual_priority": 10,
+      "visual_mode": "split_screen",
+      "rationale": "Call-and-response leg 3: Robyn."
+    },
+    {
+      "clip_id": "trade_britney_2_pickup",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "timeline_start_bar": 54,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 18.088,
+      "source_end_sec": 23.243,
+      "loop": false,
+      "gain_db": 1.2,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.28
+      },
+      "visual_priority": 10,
+      "visual_mode": "auto",
+      "rationale": "Bare 'Oh baby, baby' over the 2-beat pre-climax drum mute launches bar 56."
+    },
+    {
+      "clip_id": "climax_dia_drums_a",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "timeline_start_bar": 56,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 181.766,
+      "source_end_sec": 197.254,
+      "loop": false,
+      "gain_db": 0.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0.5,
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Final Climax part A drums."
+    },
+    {
+      "clip_id": "climax_dia_bass_a",
+      "track_id": "do_it_again",
+      "stem": "bass",
+      "timeline_start_bar": 56,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 181.766,
+      "source_end_sec": 197.254,
+      "loop": false,
+      "gain_db": -0.3,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0.5,
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Final Climax part A bass."
+    },
+    {
+      "clip_id": "climax_dia_other_a",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "timeline_start_bar": 56,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 181.766,
+      "source_end_sec": 197.254,
+      "loop": false,
+      "gain_db": -3.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0.5,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -3.5 },
+        { "bar_offset": 3.5, "gain_db": -1.5 },
+        { "bar_offset": 4.5, "gain_db": -3.5 },
+        { "bar_offset": 7.5, "gain_db": -1.0 }
+      ],
+      "eq": {
+        "highpass_hz": 160,
+        "mid_db": -2.0
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Synth pocket ducks gracefully under vocal climax."
+    },
+    {
+      "clip_id": "climax_bomt_vocals",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "timeline_start_bar": 56,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 160.705,
+      "source_end_sec": 171.038,
+      "loop": false,
+      "gain_db": 1.4,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.24
+      },
+      "visual_priority": 10,
+      "visual_mode": "auto",
+      "rationale": "Britney final chorus explosive vocal over Do It Again peak drop."
+    },
+    {
+      "clip_id": "climax_robyn_vocals_a",
+      "track_id": "do_it_again",
+      "stem": "vocals",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 3,
+      "source_start_sec": 189.498,
+      "source_end_sec": 195.303,
+      "loop": false,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.22
+      },
+      "visual_priority": 10,
+      "visual_mode": "auto",
+      "rationale": "Robyn's 'Do it again!' hook answers Britney cleanly."
+    },
+    {
+      "clip_id": "climax_bomt_pickup_63",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "timeline_start_bar": 63,
+      "timeline_duration_bars": 1,
+      "source_start_sec": 18.088,
+      "source_end_sec": 20.666,
+      "loop": false,
+      "gain_db": 0.8,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.24
+      },
+      "visual_priority": 9,
+      "visual_mode": "split_screen",
+      "rationale": "1-bar 'Oh baby, baby' turn-around into final 8-bar surge."
+    },
+    {
+      "clip_id": "climax_dia_drums_b",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 212.741,
+      "source_end_sec": 228.206,
+      "loop": false,
+      "gain_db": 0.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Final Climax part B drums."
+    },
+    {
+      "clip_id": "climax_dia_bass_b",
+      "track_id": "do_it_again",
+      "stem": "bass",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 212.741,
+      "source_end_sec": 228.206,
+      "loop": false,
+      "gain_db": -0.3,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Final Climax part B bass."
+    },
+    {
+      "clip_id": "climax_dia_other_b",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 212.741,
+      "source_end_sec": 228.206,
+      "loop": false,
+      "gain_db": -3.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "eq": {
+        "highpass_hz": 160,
+        "mid_db": -2.0
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Final Climax part B synth layer."
+    },
+    {
+      "clip_id": "climax_robyn_vocals_b",
+      "track_id": "do_it_again",
+      "stem": "vocals",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 212.741,
+      "source_end_sec": 216.596,
+      "loop": false,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.22
+      },
+      "visual_priority": 10,
+      "visual_mode": "split_screen",
+      "rationale": "Final rapid trade: Robyn."
+    },
+    {
+      "clip_id": "climax_bomt_hit_me_b",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "timeline_start_bar": 66,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 75.511,
+      "source_end_sec": 80.666,
+      "loop": false,
+      "gain_db": 1.3,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.0,
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 10,
+      "visual_mode": "split_screen",
+      "rationale": "Final rapid trade: Britney 'Hit me baby one more time!'."
+    },
+    {
+      "clip_id": "climax_robyn_vocals_c",
+      "track_id": "do_it_again",
+      "stem": "vocals",
+      "timeline_start_bar": 68,
+      "timeline_duration_bars": 3,
+      "source_start_sec": 220.474,
+      "source_end_sec": 226.279,
+      "loop": false,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 3.0,
+        "reverb_send": 0.26
+      },
+      "visual_priority": 10,
+      "visual_mode": "auto",
+      "rationale": "Robyn's closing refrain dissolving via 3-beat echo tail."
+    },
+    {
+      "clip_id": "climax_bomt_one_more_time_tag",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "timeline_start_bar": 71,
+      "timeline_duration_bars": 1,
+      "source_start_sec": 78.089,
+      "source_end_sec": 80.666,
+      "loop": false,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 4.0,
+        "reverb_send": 0.35
+      },
+      "visual_priority": 10,
+      "visual_mode": "split_screen",
+      "rationale": "Signature 'One more time!' button echoing into the outro."
+    },
+    {
+      "clip_id": "outro_dia_drums",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 294.011,
+      "source_end_sec": 301.767,
+      "loop": false,
+      "gain_db": -1.0,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 4.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0 },
+        { "bar_offset": 2.5, "gain_db": -3 },
+        { "bar_offset": 4.0, "gain_db": -18 }
+      ],
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Clean club drum wind-down across first 4 bars of outro."
+    },
+    {
+      "clip_id": "outro_dia_bass",
+      "track_id": "do_it_again",
+      "stem": "bass",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 294.011,
+      "source_end_sec": 301.767,
+      "loop": false,
+      "gain_db": -1.5,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 4.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0 },
+        { "bar_offset": 2.5, "gain_db": -4 },
+        { "bar_offset": 4.0, "gain_db": -20 }
+      ],
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Sub-bass tapers smoothly before the final ambient synth tail."
+    },
+    {
+      "clip_id": "outro_dia_other",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 294.011,
+      "source_end_sec": 309.568,
+      "loop": false,
+      "gain_db": -3.0,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 8.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0 },
+        { "bar_offset": 4.0, "gain_db": -4 },
+        { "bar_offset": 7.5, "gain_db": -14 },
+        { "bar_offset": 8.0, "gain_db": -24 }
+      ],
+      "eq": {
+        "highpass_hz": 160,
+        "lowpass_hz": 4200
+      },
+      "fx": {
+        "echo_out_beats": 4.0,
+        "reverb_send": 0.35
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Warm synth pad tail gently resolves the 80-bar journey."
+    },
+    {
+      "clip_id": "outro_bomt_ghost_echo",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "timeline_start_bar": 74,
+      "timeline_duration_bars": 1.25,
+      "source_start_sec": 18.088,
+      "source_end_sec": 20.666,
+      "loop": false,
+      "gain_db": -3.5,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 300,
+        "lowpass_hz": 2800
+      },
+      "fx": {
+        "echo_out_beats": 6.0,
+        "reverb_send": 0.45
+      },
+      "visual_priority": 8,
+      "visual_mode": "auto",
+      "rationale": "Final telephone-filtered 'Oh baby, baby' ghost motif floating into reverb."
+    }
+  ]
+}

@@ -154,6 +154,28 @@ def validate_arrangement(
                     f"on bars {max(a0, b0):.1f}-{min(a1, b1):.1f} (ensure intentional duet / split_screen)."
                 )
 
+    # Warn on hard section seams where zero clips span across a section boundary
+    sections = data.get("sections", []) if isinstance(data, dict) else []
+    clip_spans = [
+        (float(c["timeline_start_bar"]), float(c["timeline_start_bar"]) + float(c["timeline_duration_bars"]))
+        for c in clips
+        if isinstance(c, dict)
+    ]
+    for sec in sections:
+        if not isinstance(sec, dict):
+            continue
+        b = float(sec.get("start_bar", 0.0))
+        if b <= 0.0:
+            continue
+        spanning = any(s0 < b - 0.05 and s1 > b + 0.05 for s0, s1 in clip_spans)
+        ending_at_b = any(abs(s1 - b) <= 0.05 for _, s1 in clip_spans)
+        starting_at_b = any(abs(s0 - b) <= 0.05 for s0, _ in clip_spans)
+        if not spanning and ending_at_b and starting_at_b:
+            warnings.append(
+                f"[musical] Hard section seam at bar {b:g} ('{sec.get('name', 'section')}'): "
+                "zero overlapping stems span across boundary — stagger/overlap clips by 2-4 bars for a smooth blend."
+            )
+
     return {"valid": len(errors) == 0, "errors": errors, "warnings": warnings}
 
 

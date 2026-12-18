@@ -1,0 +1,35 @@
+{
+  "slug": "hot_stuff_x_sandstorm_orchestra",
+  "project_name": "Hot Stuff X Sandstorm Orchestra",
+  "created_at": "2026-12-18T10:04:33.107048+00:00",
+  "updated_at": "2026-12-18T10:05:27.262144+00:00",
+  "tracks": [
+    {
+      "track_id": "hot_stuff",
+      "title": "Hot Stuff",
+      "artist": "Donna Summer",
+      "source_url": "https://www.youtube.com/watch?v=EWlBSw77Dgc",
+      "youtube_id": "EWlBSw77Dgc",
+      "audio_path": "media/hot_stuff.wav",
+      "video_path": "media/hot_stuff.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 314.76,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T10:04:54.412586+00:00"
+    },
+    {
+      "track_id": "sandstorm_orchestra",
+      "title": "Sandstorm (Orchestral)",
+      "artist": "Darude & Auckland Symphony Orchestra",
+      "source_url": "https://www.youtube.com/watch?v=H9r597vJbSQ",
+      "youtube_id": "H9r597vJbSQ",
+      "audio_path": "media/sandstorm_orchestra.wav",
+      "video_path": "media/sandstorm_orchestra.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 278.523,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T10:05:27.261144+00:00"
+    }
+  ],
+  "pinned_moments": []
+}

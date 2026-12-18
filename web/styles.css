@@ -546,6 +546,17 @@ textarea {
   color: var(--text-primary);
 }
 
+.history-btn:not(:disabled) {
+  border-color: rgba(148, 163, 184, 0.35);
+  color: var(--text-primary);
+}
+
+.history-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 .pin-tool-btn {
   background: var(--amber-dim);
   border-color: rgba(245, 158, 11, 0.45);
@@ -713,6 +724,7 @@ textarea {
   box-shadow: 0 0 8px rgba(255, 255, 255, 0.75);
   pointer-events: none;
   z-index: 5;
+  will-change: transform;
 }
 
 /* ==================== DAW GRID (MIXER + TIMELINE) ==================== */
@@ -1228,6 +1240,7 @@ textarea {
   pointer-events: none;
   z-index: 25;
   transform: translateX(0px);
+  will-change: transform;
 }
 
 .playhead-cap {

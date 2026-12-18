@@ -85,17 +85,22 @@ Avoid flatlining at `energy: 0.9`. Sculpt a 7-stage narrative arc via `sections[
 6. **Final Climax (`64–80` bars, `energy: 0.92–1.00`):** Highest-payoff call-and-response synthesis of both signature hooks.
 7. **Outro (`80–88` bars, `energy: 0.20–0.38`):** Subtract vocals first, then resolve cleanly on a single signature riff/drum tail.
 
-* **Mandatory Pre-Drop Micro-Silence:** Cut `drums` and `bass` for **1–2 beats** right before `Chorus 1` and `Final Climax` (leaving a bare vocal pickup, clap, or snare fill) so the drop hits twice as hard.
+* **Pre-Drop Breath (Use Sparingly — NEVER at Every Section!):** Reserve a brief `1–2` beat drum cutout for at most **one** true peak climax in the entire track. **NEVER drop out instruments or leave empty gaps at regular section boundaries** — sections must *blend* seamlessly, not stop-and-start.
 
 ---
 
-## 6B. Smooth Humanlike Envelopes & Anti-Cliff Rules (Cocktailpeanut Standard)
+## 6B. Smooth Humanlike Envelopes, Overlapping Blends & Anti-Cliff Rules (Cocktailpeanut Standard)
 
-Robotic AI mashups fail because clips cut in/out like harsh rectangular bricks. Sculpt **organic, breathing mixes**:
-* **Zero Abrupt Dropoffs:** Never leave `fade_out_beats: 0` on sustained stems unless explicitly crafting a dramatic pre-drop stop (`hard_cut: true`).
+Robotic AI mashups fail for two reasons: (1) clips cut out like harsh rectangular bricks, and (2) all stems of Song A end on the exact same bar where Song B starts, creating an awkward dropout/seam at every section boundary. Sculpt **continuous, overlapping, breathing blends**:
+* **Mandatory Staggered 2–8 Bar Crossfade Overlaps (No Section Dropouts!):**
+  * **NEVER end all stems of Track A and start all stems of Track B on the exact same bar.**
+  * Bring Track B's harmonic bed (`other`, synths, guitars) or high-passed percussion in **2–4 bars BEFORE** a section boundary using a smooth upward `gain_curve` (`-18 dB → 0 dB`).
+  * Let Track A's `other`/riff/echo tail carry **2–4 bars PAST** the section boundary (`gain_curve` gliding `0 dB → -18 dB`) while drums/bass perform a clean staggered EQ swap (high-pass outgoing bass/drums over 2–4 bars while incoming bass/drums enter smoothly).
+  * Guarantee that **at least one continuous rhythmic or harmonic stem stays glued across every section boundary** so the groove never drops out.
+* **Zero Abrupt Dropoffs:** Never leave `fade_out_beats: 0` on sustained stems unless explicitly crafting a rare single-climax stop (`hard_cut: true`).
 * **Use `gain_curve` Keyframes for Organic Breathing:** On beds, riffs, and vocal overlaps, specify `gain_curve` (`[{"bar_offset": 0, "gain_db": -12}, {"bar_offset": 2, "gain_db": 0}, ...]`) so instruments swell naturally into vocal breath gaps and duck gracefully (`-3` to `-5 dB`) when a lead vocal re-enters.
 * **Generous Fades & Echo Tails:**
-  * Instrumental beds / risers / pads: `fade_in_beats: 2–8`, `fade_out_beats: 2–8`.
+  * Instrumental beds / risers / pads: `fade_in_beats: 4–8`, `fade_out_beats: 4–8`.
   * Vocal exits into instrumental breaks or track swaps: `fade_out_beats: 0.5–2.0` paired with **`fx.echo_out_beats: 2–4`** and **`fx.reverb_send: 0.15–0.30`** so the last lyric dissolves into musical space instead of snapping off mid-breath.
 
 ---

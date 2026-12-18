@@ -12,17 +12,26 @@ import inspect
 import json
 import mimetypes
 import re
+import shutil
 import subprocess
 import sys
+import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
+import numpy as np
+import soundfile as sf
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
+
+try:
+    from src import find_ffmpeg as _pkg_find_ffmpeg
+except Exception:
+    _pkg_find_ffmpeg = None
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = REPO_ROOT / "web"
@@ -217,6 +226,45 @@ def _guess_stem_name(filename: str) -> str:
     return stem_lower
 
 
+WEB_CACHE_DIRNAME = "_web_cache"
+PEAKS_BINS = 256
+_CACHE_LOCKS_GUARD = threading.Lock()
+_CACHE_LOCKS: dict[str, threading.Lock] = {}
+
+
+def _get_cache_lock(key: str) -> threading.Lock:
+    norm_key = key.lower()
+    with _CACHE_LOCKS_GUARD:
+        lock = _CACHE_LOCKS.get(norm_key)
+        if lock is None:
+            lock = threading.Lock()
+            _CACHE_LOCKS[norm_key] = lock
+        return lock
+
+
+def _get_ffmpeg() -> str:
+    if callable(_pkg_find_ffmpeg):
+        try:
+            return _pkg_find_ffmpeg()
+        except FileNotFoundError:
+            pass
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    win_default = Path(r"C:\ffmpeg\bin\ffmpeg.exe")
+    if win_default.exists():
+        return str(win_default)
+    raise HTTPException(status_code=500, detail="ffmpeg executable not found")
+
+
+def _is_in_web_cache(path: Path, stems_root: Path) -> bool:
+    try:
+        rel_parts = path.relative_to(stems_root).parts
+    except ValueError:
+        rel_parts = path.parts
+    return any(part.lower() == WEB_CACHE_DIRNAME for part in rel_parts)
+
+
 def _scan_stems(project_dir: Path) -> tuple[dict[str, dict[str, dict[str, Any]]], list[dict[str, Any]]]:
     """Scan projects/{slug}/stems for separated or external stems."""
     stems_root = _find_child_ci(project_dir, "stems", want_dir=True)
@@ -228,6 +276,8 @@ def _scan_stems(project_dir: Path) -> tuple[dict[str, dict[str, dict[str, Any]]]
     slug = project_dir.name
     for file_path in sorted(stems_root.rglob("*")):
         if not file_path.is_file():
+            continue
+        if _is_in_web_cache(file_path, stems_root):
             continue
         if file_path.suffix.lower() not in AUDIO_EXTS:
             continue
@@ -241,11 +291,207 @@ def _scan_stems(project_dir: Path) -> tuple[dict[str, dict[str, dict[str, Any]]]
             "filename": file_path.name,
             "relative_path": rel,
             "url": f"/media/{slug}/stems/{rel}",
+            "web_url": f"/api/projects/{slug}/web-stems/{track_key}/{stem_key}",
             "size_bytes": file_path.stat().st_size,
         }
         grouped.setdefault(track_key, {})[stem_key] = item
         flat.append(item)
     return grouped, flat
+
+
+def _find_stem_wav_ci(project_dir: Path, track_id: str, stem: str) -> tuple[Path, Path, str, str]:
+    """Resolve matching stem WAV case-insensitively: returns (stems_root, wav_path, track_key, stem_key)."""
+    stems_root = _find_child_ci(project_dir, "stems", want_dir=True)
+    if stems_root is None:
+        raise HTTPException(status_code=404, detail=f"No stems folder in project '{project_dir.name}'")
+
+    raw_track = _safe_segment(track_id).lower()
+    raw_stem = stem.strip()
+    for ext in AUDIO_EXTS:
+        if raw_stem.lower().endswith(ext):
+            raw_stem = raw_stem[: -len(ext)]
+            break
+    stem_clean = _safe_segment(raw_stem).lower()
+
+    if raw_track == "default":
+        search_dir = _find_child_ci(stems_root, "default", want_dir=True) or stems_root
+    else:
+        search_dir = _find_child_ci(stems_root, raw_track, want_dir=True)
+        if search_dir is None:
+            raise HTTPException(status_code=404, detail=f"Track '{track_id}' stems not found")
+
+    target_wav = f"{stem_clean}.wav"
+    exact_match: Optional[Path] = None
+    fallback_match: Optional[Path] = None
+    for entry in sorted(search_dir.iterdir()):
+        if not entry.is_file() or entry.suffix.lower() != ".wav":
+            continue
+        name_lower = entry.name.lower()
+        if name_lower == target_wav:
+            exact_match = entry
+            break
+        if _guess_stem_name(entry.name) == stem_clean or entry.stem.lower() == stem_clean:
+            fallback_match = fallback_match or entry
+
+    wav_path = exact_match or fallback_match
+    if wav_path is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"WAV stem '{stem}' not found for track '{track_id}' in project '{project_dir.name}'",
+        )
+    return stems_root, wav_path, raw_track, _guess_stem_name(wav_path.name)
+
+
+def _ensure_web_stem_mp3(project_dir: Path, track_id: str, stem: str) -> Path:
+    """Transcode stem WAV to cached 128k stereo MP3 once (atomic rename, mtime-checked)."""
+    stems_root, wav_path, track_key, stem_key = _find_stem_wav_ci(project_dir, track_id, stem)
+    cache_dir = stems_root / WEB_CACHE_DIRNAME
+    cache_path = cache_dir / f"{track_key}__{stem_key}.mp3"
+
+    wav_mtime = wav_path.stat().st_mtime
+    if cache_path.exists() and cache_path.stat().st_size > 0 and cache_path.stat().st_mtime >= wav_mtime:
+        return cache_path
+
+    lock = _get_cache_lock(f"mp3::{cache_path}")
+    with lock:
+        wav_mtime = wav_path.stat().st_mtime
+        if cache_path.exists() and cache_path.stat().st_size > 0 and cache_path.stat().st_mtime >= wav_mtime:
+            return cache_path
+
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        ffmpeg_bin = _get_ffmpeg()
+        tmp_path = cache_dir / f".{track_key}__{stem_key}.{uuid.uuid4().hex[:8]}.tmp.mp3"
+        try:
+            proc = subprocess.run(
+                [
+                    ffmpeg_bin,
+                    "-y",
+                    "-hide_banner",
+                    "-loglevel",
+                    "error",
+                    "-i",
+                    str(wav_path),
+                    "-vn",
+                    "-c:a",
+                    "libmp3lame",
+                    "-b:a",
+                    "128k",
+                    "-ar",
+                    "44100",
+                    "-ac",
+                    "2",
+                    str(tmp_path),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=180,
+                check=False,
+            )
+            if proc.returncode != 0 or not tmp_path.exists() or tmp_path.stat().st_size == 0:
+                err_msg = (proc.stderr or proc.stdout or f"exit code {proc.returncode}").strip()
+                raise HTTPException(status_code=500, detail=f"ffmpeg transcode failed: {err_msg}")
+            tmp_path.replace(cache_path)
+        finally:
+            if tmp_path.exists():
+                try:
+                    tmp_path.unlink()
+                except OSError:
+                    pass
+    return cache_path
+
+
+def _compute_wav_peaks(wav_path: Path, bins: int = PEAKS_BINS) -> list[float]:
+    """Compute normalized max-abs peak bins [0.0..1.0] via block-wise SoundFile + numpy."""
+    with sf.SoundFile(str(wav_path)) as sf_file:
+        total_frames = int(sf_file.frames)
+        if total_frames <= 0:
+            return [0.0] * bins
+        peaks = np.zeros(bins, dtype=np.float32)
+        edges = np.linspace(0, total_frames, bins + 1, dtype=np.int64)
+        pos = 0
+        bin_idx = 0
+        for block in sf_file.blocks(blocksize=65536, dtype="float32", always_2d=True):
+            n = block.shape[0]
+            if n == 0:
+                continue
+            block_end = pos + n
+            while bin_idx < bins and edges[bin_idx] < block_end:
+                lo = max(0, int(edges[bin_idx] - pos))
+                hi = min(n, int(edges[bin_idx + 1] - pos))
+                if hi > lo:
+                    val = float(np.abs(block[lo:hi]).max())
+                    if val > peaks[bin_idx]:
+                        peaks[bin_idx] = val
+                if edges[bin_idx + 1] <= block_end:
+                    bin_idx += 1
+                else:
+                    break
+            pos = block_end
+    max_peak = float(peaks.max()) if peaks.size else 0.0
+    if max_peak > 1.0:
+        peaks = peaks / max_peak
+    peaks = np.clip(peaks, 0.0, 1.0)
+    return [round(float(v), 3) for v in peaks]
+
+
+def _get_or_compute_peaks(project_dir: Path) -> dict[str, Any]:
+    """Return cached or freshly computed 256-bin stem waveform peaks for a project."""
+    stems_root = _find_child_ci(project_dir, "stems", want_dir=True)
+    if stems_root is None:
+        return {"slug": project_dir.name, "bins": PEAKS_BINS, "peaks": {}}
+
+    wav_entries: dict[str, Path] = {}
+    latest_mtime = 0.0
+    for file_path in sorted(stems_root.rglob("*")):
+        if not file_path.is_file() or _is_in_web_cache(file_path, stems_root):
+            continue
+        if file_path.suffix.lower() != ".wav":
+            continue
+        rel_parts = file_path.relative_to(stems_root).parts
+        track_key = rel_parts[0].lower() if len(rel_parts) > 1 else "default"
+        stem_key = _guess_stem_name(file_path.name)
+        wav_entries[f"{track_key}::{stem_key}"] = file_path
+        mtime = file_path.stat().st_mtime
+        if mtime > latest_mtime:
+            latest_mtime = mtime
+
+    cache_dir = stems_root / WEB_CACHE_DIRNAME
+    cache_path = cache_dir / "peaks.json"
+
+    def _valid_cached() -> Optional[dict[str, Any]]:
+        if not cache_path.exists():
+            return None
+        if wav_entries and cache_path.stat().st_mtime < latest_mtime:
+            return None
+        data = _read_json(cache_path)
+        if not isinstance(data, dict):
+            return None
+        if data.get("bins") != PEAKS_BINS or data.get("slug") != project_dir.name:
+            return None
+        peaks_obj = data.get("peaks")
+        if not isinstance(peaks_obj, dict) or set(peaks_obj.keys()) != set(wav_entries.keys()):
+            return None
+        return data
+
+    cached = _valid_cached()
+    if cached is not None:
+        return cached
+
+    lock = _get_cache_lock(f"peaks::{cache_path}")
+    with lock:
+        cached = _valid_cached()
+        if cached is not None:
+            return cached
+        peaks_map: dict[str, list[float]] = {}
+        for key, wav_path in wav_entries.items():
+            peaks_map[key] = _compute_wav_peaks(wav_path, bins=PEAKS_BINS)
+        payload: dict[str, Any] = {
+            "slug": project_dir.name,
+            "bins": PEAKS_BINS,
+            "peaks": peaks_map,
+        }
+        _write_json_atomic(cache_path, payload)
+        return payload
 
 
 def _scan_renders(project_dir: Path) -> list[dict[str, Any]]:
@@ -396,16 +642,18 @@ def _mask_blind_arrangement(data: dict[str, Any], blind_label: Optional[str] = N
 
 
 def _serve_media_file(file_path: Path) -> FileResponse:
-    media_type = MIME_OVERRIDES.get(file_path.suffix.lower())
+    ext = file_path.suffix.lower()
+    media_type = MIME_OVERRIDES.get(ext)
     if not media_type:
         guessed, _ = mimetypes.guess_type(str(file_path))
         media_type = guessed or "application/octet-stream"
+    cache_control = "public, max-age=86400" if ext in AUDIO_EXTS else "no-cache"
     return FileResponse(
         path=str(file_path),
         media_type=media_type,
         headers={
             "Accept-Ranges": "bytes",
-            "Cache-Control": "no-cache",
+            "Cache-Control": cache_control,
         },
     )
 
@@ -492,6 +740,30 @@ def get_project(slug: str) -> dict[str, Any]:
         "renders": renders,
         "pinned_moments": pinned_moments,
     }
+
+
+@app.get("/api/projects/{slug}/web-stems/{track_id}/{stem}")
+def get_web_stem(slug: str, track_id: str, stem: str) -> FileResponse:
+    project_dir = _require_project_dir(slug)
+    mp3_path = _ensure_web_stem_mp3(project_dir, track_id, stem)
+    return FileResponse(
+        path=str(mp3_path),
+        media_type="audio/mpeg",
+        headers={
+            "Cache-Control": "public, max-age=86400",
+            "Accept-Ranges": "bytes",
+        },
+    )
+
+
+@app.get("/api/projects/{slug}/peaks")
+def get_project_peaks(slug: str) -> JSONResponse:
+    project_dir = _require_project_dir(slug)
+    payload = _get_or_compute_peaks(project_dir)
+    return JSONResponse(
+        content=payload,
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
 
 
 @app.get("/api/projects/{slug}/arrangements/{name}")

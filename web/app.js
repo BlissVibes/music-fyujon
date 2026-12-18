@@ -35,6 +35,15 @@ function norm(val) {
   return String(val ?? "").trim().toLowerCase();
 }
 
+function escapeHtml(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function clamp(val, min, max) {
   return Math.max(min, Math.min(max, val));
 }
@@ -311,7 +320,11 @@ class FyujonAudioEngine {
     this.meterData = null;
 
     this.laneNodes = new Map(); // laneKey -> { input, hpf, gain }
-    this.stemBuffers = new Map(); // laneKey -> AudioBuffer (for real audio stems)
+    this.stemBuffers = new Map(); // laneKey -> AudioBuffer (active project stems)
+    this.stemCache = new Map(); // `${norm(slug)}::${laneKey}` -> AudioBuffer (LRU max 24)
+    this.maxStemCacheSize = 24;
+    this._loadToken = 0;
+    this._abortController = null;
     this.activeSources = new Set();
 
     this.isPlaying = false;
@@ -399,32 +412,130 @@ class FyujonAudioEngine {
     }
   }
 
-  async loadRealStems(stemsGrouped) {
+  resetActiveStems() {
+    this._loadToken += 1;
+    if (this._abortController) {
+      this._abortController.abort();
+      this._abortController = null;
+    }
     this.stemBuffers.clear();
-    if (!stemsGrouped || typeof stemsGrouped !== "object") return 0;
-    this.ensureContext();
-    let loaded = 0;
-    const tasks = [];
-    for (const [trackId, stemMap] of Object.entries(stemsGrouped)) {
-      for (const [stemName, info] of Object.entries(stemMap || {})) {
-        if (!info || !info.url) continue;
-        const key = laneKey(trackId, stemName);
-        tasks.push(
-          fetch(info.url)
-            .then((r) => (r.ok ? r.arrayBuffer() : null))
-            .then((buf) => (buf ? this.ctx.decodeAudioData(buf) : null))
-            .then((decoded) => {
-              if (decoded) {
-                this.stemBuffers.set(key, decoded);
-                loaded += 1;
-              }
-            })
-            .catch(() => {})
-        );
+  }
+
+  _getCachedStem(cacheKey) {
+    if (!this.stemCache.has(cacheKey)) return null;
+    const buf = this.stemCache.get(cacheKey);
+    this.stemCache.delete(cacheKey);
+    this.stemCache.set(cacheKey, buf);
+    return buf;
+  }
+
+  _setCachedStem(cacheKey, buffer) {
+    if (!buffer) return;
+    if (this.stemCache.has(cacheKey)) {
+      this.stemCache.delete(cacheKey);
+    }
+    this.stemCache.set(cacheKey, buffer);
+    while (this.stemCache.size > this.maxStemCacheSize) {
+      const oldestKey = this.stemCache.keys().next().value;
+      this.stemCache.delete(oldestKey);
+    }
+  }
+
+  async loadRealStems(slug, stemsGrouped, arrangements = [], options = {}) {
+    const { onProgress, onStemReady, onComplete } = options;
+    const token = ++this._loadToken;
+    if (this._abortController) {
+      this._abortController.abort();
+      this._abortController = null;
+    }
+    this.stemBuffers.clear();
+
+    if (!stemsGrouped || typeof stemsGrouped !== "object") {
+      onComplete?.(0);
+      return 0;
+    }
+
+    // Collect stems actually referenced in loaded arrangements (+ default 4-stem core)
+    const referencedStems = new Set(DEFAULT_STEMS.map(norm));
+    for (const arr of arrangements || []) {
+      for (const clip of arr?.clips || []) {
+        if (clip?.stem) {
+          referencedStems.add(norm(clip.stem));
+        }
       }
     }
+
+    const slugNorm = norm(slug);
+    const cachedHits = [];
+    const toFetch = [];
+
+    for (const [trackId, stemMap] of Object.entries(stemsGrouped)) {
+      for (const [stemName, info] of Object.entries(stemMap || {})) {
+        const fetchUrl = info?.web_url || info?.url;
+        if (!fetchUrl) continue;
+        const sNorm = norm(stemName);
+        if (!referencedStems.has(sNorm)) continue;
+
+        const lKey = laneKey(trackId, sNorm);
+        const cKey = `${slugNorm}::${lKey}`;
+        const cached = this._getCachedStem(cKey);
+        if (cached) {
+          this.stemBuffers.set(lKey, cached);
+          cachedHits.push({ lKey, trackId: norm(trackId), stem: sNorm, buffer: cached });
+        } else {
+          toFetch.push({ lKey, cKey, fetchUrl, trackId: norm(trackId), stem: sNorm });
+        }
+      }
+    }
+
+    for (const hit of cachedHits) {
+      onStemReady?.(hit.lKey, hit.trackId, hit.stem, hit.buffer);
+    }
+
+    const total = cachedHits.length + toFetch.length;
+    if (toFetch.length === 0) {
+      if (this.isPlaying && cachedHits.length > 0) {
+        this.onArrangementSwapped();
+      }
+      onComplete?.(cachedHits.length);
+      return cachedHits.length;
+    }
+
+    this.ensureContext();
+    const controller = new AbortController();
+    this._abortController = controller;
+
+    let loaded = cachedHits.length;
+    onProgress?.(loaded, total);
+
+    const tasks = toFetch.map((item) =>
+      fetch(item.fetchUrl, { signal: controller.signal })
+        .then((r) => (r.ok ? r.arrayBuffer() : null))
+        .then((buf) => {
+          if (!buf || token !== this._loadToken) return null;
+          return this.ctx.decodeAudioData(buf);
+        })
+        .then((decoded) => {
+          if (!decoded || token !== this._loadToken) return;
+          this._setCachedStem(item.cKey, decoded);
+          this.stemBuffers.set(item.lKey, decoded);
+          loaded += 1;
+          onProgress?.(loaded, total);
+          onStemReady?.(item.lKey, item.trackId, item.stem, decoded);
+          if (this.isPlaying && token === this._loadToken) {
+            this.onArrangementSwapped();
+          }
+        })
+        .catch(() => {})
+    );
+
     await Promise.all(tasks);
-    return loaded;
+    if (this._abortController === controller) {
+      this._abortController = null;
+    }
+    if (token !== this._loadToken) return 0;
+    onComplete?.(this.stemBuffers.size);
+    return this.stemBuffers.size;
   }
 
   hasRealStems() {
@@ -456,10 +567,10 @@ class FyujonAudioEngine {
     this._stopAllActiveSources();
   }
 
-  stop() {
+  stop(resetToZero = false) {
     this.pause();
     const state = this.getState();
-    this.playheadBar = state.loopEnabled ? state.loopStartBar : 0;
+    this.playheadBar = !resetToZero && state.loopEnabled ? state.loopStartBar : 0;
     this.lastStepBar = -1;
   }
 
@@ -867,12 +978,20 @@ const state = {
   mixer: {}, // laneKey -> { mute, solo, hpf, volume }
   barWidthPx: 40,
   snapBars: 1,
-  loopEnabled: true,
-  loopStartBar: 8, // 0-indexed (displays as Bar 9)
-  loopEndBar: 16, // 0-indexed (displays as Bar 17)
+  loopEnabled: false,
+  loopStartBar: 0, // 0-indexed (displays as Bar 1)
+  loopEndBar: 8, // 0-indexed (displays as Bar 9)
   pins: [],
+  historyBySlot: {}, // slot -> { undo: [], redo: [] }
+  stemPeaks: {}, // laneKey -> number[] (256-bin peak array)
+  stemDurations: {}, // laneKey -> duration in seconds
   dirty: false,
 };
+
+let projectLoadSeq = 0;
+let lastMixRibbonLegendHtml = "";
+let lastBarBeatText = "";
+let lastTimeText = "";
 
 const engine = new FyujonAudioEngine(() => state);
 
@@ -904,6 +1023,8 @@ const dom = {
   btnOpenRate: document.getElementById("btnOpenRate"),
   audioModeBadge: document.getElementById("audioModeBadge"),
   activeMixSubtitle: document.getElementById("activeMixSubtitle"),
+  btnUndo: document.getElementById("btnUndo"),
+  btnRedo: document.getElementById("btnRedo"),
   btnQuickPin: document.getElementById("btnQuickPin"),
   btnQuickAudition: document.getElementById("btnQuickAudition"),
   snapSelect: document.getElementById("snapSelect"),
@@ -1052,14 +1173,156 @@ async function initProjects() {
   await loadProject(initialSlug);
 }
 
+function normalizePeaksKey(rawKey) {
+  const parts = String(rawKey ?? "").split("::");
+  if (parts.length >= 2) {
+    return laneKey(parts[0], parts.slice(1).join("::"));
+  }
+  return norm(rawKey);
+}
+
+function ingestStemPeaks(peaksData) {
+  if (!peaksData || typeof peaksData !== "object") return;
+  const rawPeaks = peaksData.peaks;
+  if (rawPeaks && typeof rawPeaks === "object") {
+    for (const [k, v] of Object.entries(rawPeaks)) {
+      if (Array.isArray(v)) {
+        state.stemPeaks[normalizePeaksKey(k)] = v;
+      } else if (v && typeof v === "object") {
+        if (Array.isArray(v.peaks)) {
+          const pk = normalizePeaksKey(k);
+          state.stemPeaks[pk] = v.peaks;
+          const dur = Number(v.duration_sec ?? v.duration ?? 0);
+          if (dur > 0) state.stemDurations[pk] = dur;
+        } else {
+          for (const [stemName, inner] of Object.entries(v)) {
+            const pk = laneKey(k, stemName);
+            if (Array.isArray(inner)) {
+              state.stemPeaks[pk] = inner;
+            } else if (inner && typeof inner === "object" && Array.isArray(inner.peaks)) {
+              state.stemPeaks[pk] = inner.peaks;
+              const dur = Number(inner.duration_sec ?? inner.duration ?? 0);
+              if (dur > 0) state.stemDurations[pk] = dur;
+            }
+          }
+        }
+      }
+    }
+  }
+  if (peaksData.durations && typeof peaksData.durations === "object") {
+    for (const [k, d] of Object.entries(peaksData.durations)) {
+      const dur = Number(d || 0);
+      if (dur > 0) state.stemDurations[normalizePeaksKey(k)] = dur;
+    }
+  }
+}
+
+function getStemDurationSec(trackId, stem, clip = null) {
+  const key = laneKey(trackId, stem);
+  const buf = engine.stemBuffers.get(key);
+  if (buf && buf.duration > 0) return buf.duration;
+  if (state.stemDurations[key] > 0) return state.stemDurations[key];
+
+  const tidNorm = norm(trackId);
+  const stemNorm = norm(stem);
+  const stemsObj = state.projectData?.stems;
+  if (stemsObj && typeof stemsObj === "object") {
+    for (const [tKey, stemMap] of Object.entries(stemsObj)) {
+      if (norm(tKey) !== tidNorm || !stemMap) continue;
+      for (const [sKey, info] of Object.entries(stemMap)) {
+        if (norm(sKey) === stemNorm && info) {
+          const d = Number(info.duration_sec ?? info.duration ?? 0);
+          if (d > 0) return d;
+        }
+      }
+    }
+  }
+
+  const analysisTrack = (state.projectData?.analysis?.tracks || []).find((t) => norm(t.track_id) === tidNorm);
+  if (analysisTrack) {
+    const d = Number(analysisTrack.duration_sec ?? analysisTrack.duration ?? 0);
+    if (d > 0) return d;
+  }
+
+  const arrTrack = (state.arrangement?.tracks || []).find((t) => norm(t.track_id) === tidNorm);
+  if (arrTrack) {
+    const d = Number(arrTrack.duration_sec ?? arrTrack.duration ?? 0);
+    if (d > 0) return d;
+  }
+
+  return Math.max(Number(clip?.source_end_sec || 0), 180);
+}
+
+function getStemPeaks(trackId, stem) {
+  const key = laneKey(trackId, stem);
+  const existing = state.stemPeaks[key];
+  if (Array.isArray(existing) && existing.length > 0) {
+    return existing;
+  }
+  const buf = engine.stemBuffers.get(key);
+  if (!buf) return null;
+
+  const bins = 256;
+  const ch = buf.getChannelData(0);
+  const len = ch.length;
+  if (len === 0) return null;
+
+  const peaks = new Array(bins);
+  const binSize = Math.max(1, Math.floor(len / bins));
+  const stride = Math.max(1, Math.floor(binSize / 64));
+
+  for (let i = 0; i < bins; i++) {
+    const start = Math.floor((i * len) / bins);
+    const end = Math.min(len, Math.floor(((i + 1) * len) / bins));
+    let peak = 0;
+    for (let j = start; j < end; j += stride) {
+      const v = Math.abs(ch[j]);
+      if (v > peak) peak = v;
+    }
+    peaks[i] = peak;
+  }
+  state.stemPeaks[key] = peaks;
+  if (buf.duration > 0) state.stemDurations[key] = buf.duration;
+  return peaks;
+}
+
+function refreshClipWaveformsForLane(targetLaneKey) {
+  const clips = state.arrangement?.clips || [];
+  if (clips.length === 0 || !dom.timelineLanes) return;
+  const clipById = new Map();
+  for (const c of clips) {
+    if (laneKey(c.track_id, c.stem) === targetLaneKey) {
+      clipById.set(norm(c.clip_id), c);
+    }
+  }
+  if (clipById.size === 0) return;
+  dom.timelineLanes.querySelectorAll(".clip-block").forEach((el) => {
+    const clip = clipById.get(norm(el.dataset.clipId));
+    if (!clip) return;
+    const canvas = el.querySelector(".clip-wave-canvas");
+    if (!canvas) return;
+    const style = getStemStyle(clip.stem);
+    drawClipWaveform(canvas, clip, style.color);
+  });
+}
+
 async function loadProject(slug) {
-  engine.stop();
+  const loadToken = ++projectLoadSeq;
+  engine.stop(true);
   state.currentSlug = slug;
   state.selectedClipId = null;
   state.revealed = false;
   state.blindMode = true;
   state.arrangementsCache = {};
+  state.historyBySlot = {};
+  state.stemPeaks = {};
+  state.stemDurations = {};
   state.activeSlot = "mix_a";
+  lastMixRibbonLegendHtml = "";
+  if (dom.renderAudioPlayer) {
+    dom.renderAudioPlayer.pause();
+    dom.renderAudioPlayer.removeAttribute("src");
+  }
   dom.renderPlayerWrap.classList.add("hidden");
 
   if (norm(slug) === norm(DEMO_SLUG)) {
@@ -1070,7 +1333,7 @@ async function loadProject(slug) {
       mix_b: deepClone(demo.arrangementsMap.mix_b),
     };
     state.pins = deepClone(demo.pinned_moments);
-    engine.stemBuffers.clear();
+    engine.resetActiveStems();
     updateAudioModeBadge();
     await selectSlot("mix_a", { silent: true });
     showToast("Loaded Interactive Demo: Teen Titans × Rebel Yell — press Space to play!", "info");
@@ -1078,27 +1341,58 @@ async function loadProject(slug) {
   }
 
   try {
-    const res = await fetch(`/api/projects/${encodeURIComponent(slug)}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    const encodedSlug = encodeURIComponent(slug);
+    const [projRes, peaksRes] = await Promise.all([
+      fetch(`/api/projects/${encodedSlug}`),
+      fetch(`/api/projects/${encodedSlug}/peaks`).catch(() => null),
+    ]);
+    if (loadToken !== projectLoadSeq) return;
+    if (!projRes.ok) throw new Error(`HTTP ${projRes.status}`);
+
+    const data = await projRes.json();
+    if (loadToken !== projectLoadSeq) return;
+
     state.projectData = data;
     state.pins = Array.isArray(data.pinned_moments) ? data.pinned_moments : [];
 
-    // Load real stems if present
-    const loadedStems = await engine.loadRealStems(data.stems);
-    updateAudioModeBadge(loadedStems);
+    if (peaksRes && peaksRes.ok) {
+      try {
+        const peaksData = await peaksRes.json();
+        if (loadToken !== projectLoadSeq) return;
+        ingestStemPeaks(peaksData);
+      } catch {
+        // Graceful fallback if peaks endpoint returns malformed JSON
+      }
+    }
 
-    // Preload Mix A and Mix B if available
+    // Fetch Mix A and Mix B arrangements in parallel FIRST, then render UI immediately
     const slots = data.blind_ab || [];
     if (slots.length > 0) {
-      for (const slot of slots.slice(0, 2)) {
-        const arrRes = await fetch(`/api/projects/${encodeURIComponent(slug)}/arrangements/${encodeURIComponent(slot.arrangement_id)}`);
-        if (arrRes.ok) {
-          const arrJson = await arrRes.json();
-          state.arrangementsCache[norm(slot.blind_id)] = arrJson.arrangement;
+      const slotList = slots.slice(0, 2);
+      await Promise.all(
+        slotList.map(async (slot) => {
+          const arrRes = await fetch(`/api/projects/${encodedSlug}/arrangements/${encodeURIComponent(slot.arrangement_id)}`);
+          if (arrRes.ok) {
+            const arrJson = await arrRes.json();
+            if (loadToken === projectLoadSeq && arrJson?.arrangement) {
+              state.arrangementsCache[norm(slot.blind_id)] = arrJson.arrangement;
+            }
+          }
+        })
+      );
+      if (loadToken !== projectLoadSeq) return;
+      const firstSlot = norm(slotList[0].blind_id);
+      if (state.arrangementsCache[firstSlot]) {
+        await selectSlot(firstSlot, { silent: true });
+      } else {
+        const fallbackKey = Object.keys(state.arrangementsCache)[0];
+        if (fallbackKey) {
+          await selectSlot(fallbackKey, { silent: true });
+        } else {
+          state.arrangementsCache.mix_a = buildEmptyArrangementFromProject(data);
+          await selectSlot("mix_a", { silent: true });
         }
       }
-      await selectSlot(norm(slots[0].blind_id), { silent: true });
     } else {
       // Create an empty editable template from analysis.json if no arrangements exist yet
       state.arrangementsCache.mix_a = buildEmptyArrangementFromProject(data);
@@ -1106,12 +1400,37 @@ async function loadProject(slug) {
       showToast("No arrangements found yet — opened blank editable timeline.", "warn");
     }
 
-    if (data.renders && data.renders.length > 0) {
+    if (loadToken !== projectLoadSeq) return;
+
+    if (data.renders && data.renders.length > 0 && !dom.renderAudioPlayer.getAttribute("src")) {
       dom.renderAudioPlayer.src = data.renders[data.renders.length - 1].url;
       dom.renderPlayerWrap.classList.remove("hidden");
     }
+
+    // Kick off real stem fetch/decode in the background WITHOUT blocking UI render
+    const activeArrangements = Object.values(state.arrangementsCache).filter(Boolean);
+    engine.loadRealStems(slug, data.stems, activeArrangements, {
+      onProgress: (loaded, total) => {
+        if (loadToken !== projectLoadSeq) return;
+        updateAudioModeBadge(loaded, { loading: true, loaded, total });
+      },
+      onStemReady: (lKey, trackId, stem) => {
+        if (loadToken !== projectLoadSeq) return;
+        const hadPrecomputed = Array.isArray(state.stemPeaks[lKey]) && state.stemPeaks[lKey].length > 0;
+        if (!hadPrecomputed) {
+          getStemPeaks(trackId, stem);
+          refreshClipWaveformsForLane(lKey);
+        }
+      },
+      onComplete: (loadedCount) => {
+        if (loadToken !== projectLoadSeq) return;
+        updateAudioModeBadge(loadedCount);
+      },
+    });
   } catch (err) {
-    showToast(`Failed to load project: ${err.message}`, "error");
+    if (loadToken === projectLoadSeq) {
+      showToast(`Failed to load project: ${err.message}`, "error");
+    }
   }
 }
 
@@ -1147,7 +1466,12 @@ function buildEmptyArrangementFromProject(projectData) {
   };
 }
 
-function updateAudioModeBadge(loadedCount = 0) {
+function updateAudioModeBadge(loadedCount = 0, status = null) {
+  if (status && status.loading) {
+    dom.audioModeBadge.textContent = `LOADING STEMS ${status.loaded}/${status.total}…`;
+    dom.audioModeBadge.className = "engine-badge stems";
+    return;
+  }
   if (engine.hasRealStems()) {
     dom.audioModeBadge.textContent = `LIVE STEM DECK (${loadedCount || engine.stemBuffers.size} STEMS)`;
     dom.audioModeBadge.className = "engine-badge stems";
@@ -1172,6 +1496,7 @@ async function selectSlot(slotId, { silent = false } = {}) {
   ensureMixerLanesForArrangement(candidate);
   engine.syncMixerNodes();
   engine.onArrangementSwapped();
+  syncRenderPlayerToSlot(slot);
 
   // Clamp loop region inside total_bars
   const totalBars = Number(candidate.master?.total_bars || 40);
@@ -1181,6 +1506,7 @@ async function selectSlot(slotId, { silent = false } = {}) {
   }
 
   renderAll();
+  updateHistoryButtons();
   if (!silent) {
     const label = getSlotDisplayLabel(slot);
     showToast(`Switched live to ${label}`);
@@ -1190,6 +1516,112 @@ async function selectSlot(slotId, { silent = false } = {}) {
 function getSlotMeta(slotId) {
   const slots = state.projectData?.blind_ab || [];
   return slots.find((s) => norm(s.blind_id) === norm(slotId)) || null;
+}
+
+function syncRenderPlayerToSlot(slotId) {
+  if (!dom.renderAudioPlayer || !dom.renderPlayerWrap) return;
+  dom.renderAudioPlayer.pause();
+  const renders = state.projectData?.renders || [];
+  if (renders.length === 0) {
+    dom.renderPlayerWrap.classList.add("hidden");
+    return;
+  }
+  const meta = getSlotMeta(slotId);
+  const arrStem = norm(meta?.arrangement_id || "");
+  let match = null;
+  if (arrStem) {
+    match =
+      renders.find((r) => norm(r.filename) === `${arrStem}.mp3`) ||
+      renders.find((r) => norm(r.filename) === `${arrStem}.wav`) ||
+      renders.find((r) => norm(r.filename).startsWith(`${arrStem}.`));
+  }
+  if (!match) match = renders[renders.length - 1];
+  if (match && match.url) {
+    if (!dom.renderAudioPlayer.getAttribute("src") || !dom.renderAudioPlayer.src.endsWith(match.url)) {
+      dom.renderAudioPlayer.src = match.url;
+    }
+    dom.renderPlayerWrap.classList.remove("hidden");
+  }
+}
+
+// ===========================================================================
+// Undo / Redo History Stack (per Mix Slot, up to 50 steps)
+// ===========================================================================
+
+function getActiveHistory() {
+  const key = norm(state.activeSlot || "mix_a");
+  if (!state.historyBySlot[key]) {
+    state.historyBySlot[key] = { undo: [], redo: [] };
+  }
+  return state.historyBySlot[key];
+}
+
+function updateHistoryButtons() {
+  const hist = getActiveHistory();
+  if (dom.btnUndo) {
+    dom.btnUndo.disabled = hist.undo.length === 0;
+    const top = hist.undo[hist.undo.length - 1];
+    dom.btnUndo.title = top ? `Undo: ${top.label} (Ctrl+Z)` : "Nothing to undo (Ctrl+Z)";
+  }
+  if (dom.btnRedo) {
+    dom.btnRedo.disabled = hist.redo.length === 0;
+    const top = hist.redo[hist.redo.length - 1];
+    dom.btnRedo.title = top ? `Redo: ${top.label} (Ctrl+Shift+Z / Ctrl+Y)` : "Nothing to redo (Ctrl+Shift+Z / Ctrl+Y)";
+  }
+}
+
+function pushUndoSnapshot(label, preSnapshot = null) {
+  const arr = preSnapshot || state.arrangement;
+  if (!arr) return;
+  const hist = getActiveHistory();
+  hist.undo.push({
+    label: label || "Edit",
+    arrangement: deepClone(arr),
+    selectedClipId: state.selectedClipId,
+  });
+  if (hist.undo.length > 50) hist.undo.shift();
+  hist.redo = [];
+  updateHistoryButtons();
+}
+
+function applyHistorySnapshot(snap) {
+  if (!snap) return;
+  const restored = deepClone(snap.arrangement);
+  state.arrangement = restored;
+  state.arrangementsCache[norm(state.activeSlot)] = restored;
+  state.selectedClipId = snap.selectedClipId || null;
+  state.dirty = true;
+  ensureMixerLanesForArrangement(restored);
+  engine.syncMixerNodes();
+  engine.onArrangementSwapped();
+  renderAll();
+  updateHistoryButtons();
+}
+
+function performUndo() {
+  const hist = getActiveHistory();
+  if (hist.undo.length === 0 || !state.arrangement) return;
+  const prev = hist.undo.pop();
+  hist.redo.push({
+    label: prev.label,
+    arrangement: deepClone(state.arrangement),
+    selectedClipId: state.selectedClipId,
+  });
+  applyHistorySnapshot(prev);
+  showToast(`Undid: ${prev.label}`);
+}
+
+function performRedo() {
+  const hist = getActiveHistory();
+  if (hist.redo.length === 0 || !state.arrangement) return;
+  const next = hist.redo.pop();
+  hist.undo.push({
+    label: next.label,
+    arrangement: deepClone(state.arrangement),
+    selectedClipId: state.selectedClipId,
+  });
+  applyHistorySnapshot(next);
+  showToast(`Redid: ${next.label}`);
 }
 
 function getSlotDisplayLabel(slotId) {
@@ -1278,6 +1710,32 @@ function renderTopbar() {
   }
 }
 
+function syncMixerLaneUiStates() {
+  const anySolo = Object.values(state.mixer).some((m) => m.solo);
+
+  dom.mixerLanesList.querySelectorAll(".mixer-lane-row").forEach((mRow) => {
+    const key = norm(mRow.dataset.laneKey);
+    const mCfg = state.mixer[key] || { mute: false, solo: false, hpf: false, volume: 0.9 };
+    const isEffectivelyMuted = Boolean(mCfg.mute || (anySolo && !mCfg.solo));
+
+    mRow.classList.toggle("is-muted", isEffectivelyMuted);
+    mRow.querySelector('[data-action="mute"]')?.classList.toggle("active", Boolean(mCfg.mute));
+    mRow.querySelector('[data-action="solo"]')?.classList.toggle("active", Boolean(mCfg.solo));
+    mRow.querySelector('[data-action="hpf"]')?.classList.toggle("active", Boolean(mCfg.hpf));
+    const activityEl = mRow.querySelector(".lane-activity");
+    if (activityEl) {
+      activityEl.textContent = mCfg.hpf ? "HPF 140Hz" : "Full Band";
+    }
+  });
+
+  dom.timelineLanes.querySelectorAll(".timeline-lane-row").forEach((tRow) => {
+    const key = norm(tRow.dataset.laneKey || laneKey(tRow.dataset.trackId, tRow.dataset.stem));
+    const mCfg = state.mixer[key] || { mute: false, solo: false };
+    const isEffectivelyMuted = Boolean(mCfg.mute || (anySolo && !mCfg.solo));
+    tRow.classList.toggle("is-muted", isEffectivelyMuted);
+  });
+}
+
 function renderMixerAndTimeline() {
   const arr = state.arrangement;
   if (!arr) return;
@@ -1341,17 +1799,20 @@ function renderMixerAndTimeline() {
       mRow.querySelector('[data-action="mute"]').addEventListener("click", () => {
         state.mixer[key].mute = !state.mixer[key].mute;
         engine.syncMixerNodes();
-        renderMixerAndTimeline();
+        syncMixerLaneUiStates();
+        renderMixRibbon();
       });
       mRow.querySelector('[data-action="solo"]').addEventListener("click", () => {
         state.mixer[key].solo = !state.mixer[key].solo;
         engine.syncMixerNodes();
-        renderMixerAndTimeline();
+        syncMixerLaneUiStates();
+        renderMixRibbon();
       });
       mRow.querySelector('[data-action="hpf"]').addEventListener("click", () => {
         state.mixer[key].hpf = !state.mixer[key].hpf;
         engine.syncMixerNodes();
-        renderMixerAndTimeline();
+        syncMixerLaneUiStates();
+        renderMixRibbon();
       });
       const volSlider = mRow.querySelector(".lane-vol-slider");
       const volDb = mRow.querySelector(".lane-vol-db");
@@ -1369,6 +1830,7 @@ function renderMixerAndTimeline() {
       tRow.className = `timeline-lane-row${isEffectivelyMuted ? " is-muted" : ""}`;
       tRow.dataset.trackId = tid;
       tRow.dataset.stem = stem;
+      tRow.dataset.laneKey = key;
 
       // Render Clips on this Lane
       const laneClips = (arr.clips || []).filter((c) => norm(c.track_id) === norm(tid) && norm(c.stem) === norm(stem));
@@ -1446,6 +1908,7 @@ function createClipElement(clip, style) {
     const origStart = Number(clip.timeline_start_bar || 0);
     const origDur = Number(clip.timeline_duration_bars || 1);
     const totalBars = Number(state.arrangement?.master?.total_bars || 40);
+    const preDragArrangement = state.arrangement ? deepClone(state.arrangement) : null;
 
     el.classList.add("dragging");
     const onMove = (moveEv) => {
@@ -1477,6 +1940,12 @@ function createClipElement(clip, style) {
       el.classList.remove("dragging");
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      if (
+        preDragArrangement &&
+        (Math.abs(clip.timeline_start_bar - origStart) > 0.001 || Math.abs(clip.timeline_duration_bars - origDur) > 0.001)
+      ) {
+        pushUndoSnapshot(isResize ? "Resize clip" : "Move clip", preDragArrangement);
+      }
       engine.onArrangementSwapped();
       renderMixerAndTimeline();
       renderMixRibbon();
@@ -1495,28 +1964,27 @@ function drawClipWaveform(canvas, clip, color) {
   const h = canvas.height;
   ctx.clearRect(0, 0, w, h);
 
-  // If real decoded AudioBuffer exists, draw actual peak envelope
-  const buf = engine.stemBuffers.get(laneKey(clip.track_id, clip.stem));
   ctx.fillStyle = `${color}55`;
 
   const barsCount = Math.max(12, Math.floor(w / 3));
   const midY = h * 0.56;
 
-  if (buf) {
-    const ch = buf.getChannelData(0);
-    const sr = buf.sampleRate;
-    const startSample = Math.floor(clamp(Number(clip.source_start_sec || 0) * sr, 0, ch.length - 1));
-    const endSample = Math.floor(clamp(Number(clip.source_end_sec || buf.duration) * sr, startSample + 1, ch.length));
-    const span = Math.max(1, endSample - startSample);
-    const step = Math.max(1, Math.floor(span / barsCount));
+  // Instant O(barsCount) lookup from precomputed or cached 256-bin peak array
+  const peaks = getStemPeaks(clip.track_id, clip.stem);
+  if (peaks && peaks.length > 0) {
+    const totalBins = peaks.length;
+    const durSec = getStemDurationSec(clip.track_id, clip.stem, clip);
+    const srcStart = clamp(Number(clip.source_start_sec || 0), 0, durSec);
+    const rawEnd = Number(clip.source_end_sec || durSec);
+    const srcEnd = clamp(rawEnd > srcStart ? rawEnd : durSec, srcStart + 0.05, durSec);
+    const startFrac = srcStart / durSec;
+    const endFrac = srcEnd / durSec;
+    const spanFrac = Math.max(0.001, endFrac - startFrac);
 
     for (let i = 0; i < barsCount; i++) {
-      const idx = startSample + ((i * step) % span);
-      let peak = 0;
-      for (let j = 0; j < Math.min(step, 256); j += 8) {
-        const v = Math.abs(ch[Math.min(ch.length - 1, idx + j)] || 0);
-        if (v > peak) peak = v;
-      }
+      const frac = startFrac + (i / barsCount) * spanFrac;
+      const binIdx = Math.min(totalBins - 1, Math.max(0, Math.floor(frac * totalBins)));
+      const peak = Number(peaks[binIdx] || 0);
       const barH = Math.max(2, peak * h * 0.72);
       ctx.fillRect(i * 3, midY - barH / 2, 2, barH);
     }
@@ -1737,13 +2205,30 @@ function renderClipInspector() {
 }
 
 function bindInspectorControls() {
-  const updateSelected = (mutator, rerenderTimeline = true) => {
+  let sliderPreSnap = null;
+  const captureSliderPreSnap = () => {
+    if (!sliderPreSnap && state.arrangement) {
+      sliderPreSnap = deepClone(state.arrangement);
+    }
+  };
+  const commitSliderSnap = (label) => {
+    if (sliderPreSnap) {
+      pushUndoSnapshot(label, sliderPreSnap);
+      sliderPreSnap = null;
+    }
+  };
+
+  const updateSelected = (mutator, rerenderTimeline = true, undoLabel = null) => {
     const clip = getSelectedClip();
     if (!clip) return;
+    if (undoLabel) pushUndoSnapshot(undoLabel);
     mutator(clip);
     state.dirty = true;
     engine.onArrangementSwapped();
-    if (rerenderTimeline) renderMixerAndTimeline();
+    if (rerenderTimeline) {
+      renderMixerAndTimeline();
+      renderMixRibbon();
+    }
   };
 
   dom.inspStartBar.addEventListener("change", () => {
@@ -1751,7 +2236,7 @@ function bindInspectorControls() {
     if (!Number.isNaN(bar1)) {
       updateSelected((c) => {
         c.timeline_start_bar = Math.max(0, bar1 - 1);
-      });
+      }, true, "Move clip start bar");
     }
   });
 
@@ -1760,10 +2245,11 @@ function bindInspectorControls() {
     if (!Number.isNaN(dur) && dur > 0) {
       updateSelected((c) => {
         c.timeline_duration_bars = dur;
-      });
+      }, true, "Change clip duration");
     }
   });
 
+  dom.inspGainDb.addEventListener("pointerdown", captureSliderPreSnap);
   dom.inspGainDb.addEventListener("input", () => {
     const db = parseFloat(dom.inspGainDb.value);
     dom.inspGainVal.textContent = `${db >= 0 ? "+" : ""}${db.toFixed(1)} dB`;
@@ -1771,25 +2257,27 @@ function bindInspectorControls() {
       c.gain_db = db;
     });
   });
+  dom.inspGainDb.addEventListener("change", () => commitSliderSnap("Adjust clip gain"));
 
   dom.inspLoop.addEventListener("change", () => {
     updateSelected((c) => {
       c.loop = dom.inspLoop.checked;
-    });
+    }, true, "Toggle clip loop");
   });
 
   dom.inspFadeIn.addEventListener("change", () => {
     updateSelected((c) => {
       c.fade_in_beats = Math.max(0, parseFloat(dom.inspFadeIn.value) || 0);
-    }, false);
+    }, false, "Adjust fade-in");
   });
 
   dom.inspFadeOut.addEventListener("change", () => {
     updateSelected((c) => {
       c.fade_out_beats = Math.max(0, parseFloat(dom.inspFadeOut.value) || 0);
-    }, false);
+    }, false, "Adjust fade-out");
   });
 
+  dom.inspHighpass.addEventListener("pointerdown", captureSliderPreSnap);
   dom.inspHighpass.addEventListener("input", () => {
     const hz = parseInt(dom.inspHighpass.value, 10) || 0;
     dom.inspHpfVal.textContent = hz > 0 ? `${hz} Hz` : "Off";
@@ -1799,6 +2287,7 @@ function bindInspectorControls() {
       else delete c.filter.highpass_hz;
     });
   });
+  dom.inspHighpass.addEventListener("change", () => commitSliderSnap("Adjust clip HPF"));
 
   document.querySelectorAll("[data-hpf]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1809,10 +2298,11 @@ function bindInspectorControls() {
         c.filter = c.filter || {};
         if (hz > 0) c.filter.highpass_hz = hz;
         else delete c.filter.highpass_hz;
-      });
+      }, true, `Set HPF ${hz > 0 ? hz + " Hz" : "Off"}`);
     });
   });
 
+  dom.inspVisualPriority.addEventListener("pointerdown", captureSliderPreSnap);
   dom.inspVisualPriority.addEventListener("input", () => {
     const v = parseInt(dom.inspVisualPriority.value, 10);
     dom.inspVisPriVal.textContent = String(v);
@@ -1820,22 +2310,26 @@ function bindInspectorControls() {
       c.visual_priority = v;
     }, false);
   });
+  dom.inspVisualPriority.addEventListener("change", () => commitSliderSnap("Adjust visual priority"));
 
   dom.inspVisualMode.addEventListener("change", () => {
     updateSelected((c) => {
       c.visual_mode = dom.inspVisualMode.value;
-    }, false);
+    }, false, "Change visual mode");
   });
 
+  dom.inspRationale.addEventListener("focus", captureSliderPreSnap);
   dom.inspRationale.addEventListener("input", () => {
     updateSelected((c) => {
       c.rationale = dom.inspRationale.value;
     }, false);
   });
+  dom.inspRationale.addEventListener("change", () => commitSliderSnap("Edit clip notes"));
 
   dom.btnDuplicateClip.addEventListener("click", () => {
     const clip = getSelectedClip();
     if (!clip || !state.arrangement) return;
+    pushUndoSnapshot("Duplicate clip");
     const copy = deepClone(clip);
     copy.clip_id = `${clip.clip_id}_copy_${Math.floor(Math.random() * 900 + 100)}`;
     const totalBars = Number(state.arrangement.master?.total_bars || 40);
@@ -1843,7 +2337,9 @@ function bindInspectorControls() {
     state.arrangement.clips.push(copy);
     state.selectedClipId = copy.clip_id;
     state.dirty = true;
+    engine.onArrangementSwapped();
     renderMixerAndTimeline();
+    renderMixRibbon();
     renderClipInspector();
     showToast(`Duplicated clip to Bar ${copy.timeline_start_bar + 1}`);
   });
@@ -1851,11 +2347,13 @@ function bindInspectorControls() {
   dom.btnDeleteClip.addEventListener("click", () => {
     const clip = getSelectedClip();
     if (!clip || !state.arrangement) return;
+    pushUndoSnapshot("Delete clip");
     state.arrangement.clips = state.arrangement.clips.filter((c) => norm(c.clip_id) !== norm(clip.clip_id));
     state.selectedClipId = null;
     state.dirty = true;
     engine.onArrangementSwapped();
     renderMixerAndTimeline();
+    renderMixRibbon();
     renderClipInspector();
     showToast("Removed clip from timeline");
   });
@@ -2387,13 +2885,16 @@ function computeTrackEnergyAtBar(barPos) {
 function updateMixRibbonLegend(barPos) {
   if (!dom.mixRibbonLegend) return;
   const shares = computeTrackEnergyAtBar(barPos);
-  dom.mixRibbonLegend.innerHTML = shares
+  const nextHtml = shares
     .map((s) => {
       const label = s.track.title || s.track.track_id;
       const shortName = label.length > 14 ? `${label.slice(0, 13)}…` : label;
       return `<span class="mix-ribbon-pill" title="${escapeHtml(label)}"><span class="mix-ribbon-dot" style="background:${s.color.stroke}"></span>${escapeHtml(shortName)} <strong>${Math.round(s.pct)}%</strong></span>`;
     })
     .join("");
+  if (nextHtml === lastMixRibbonLegendHtml) return;
+  lastMixRibbonLegendHtml = nextHtml;
+  dom.mixRibbonLegend.innerHTML = nextHtml;
 }
 
 function renderMixRibbon() {
@@ -2413,7 +2914,7 @@ function renderMixRibbon() {
   const tracks = arr.tracks || [];
   if (tracks.length === 0) return;
 
-  const samples = Math.max(64, Math.min(900, Math.floor(width / 3)));
+  const samples = Math.max(48, Math.min(260, Math.floor(width / 6)));
   const rawSeries = [];
   for (let i = 0; i <= samples; i++) {
     const b = (i / samples) * totalBars;
@@ -2498,14 +2999,23 @@ function updatePlayheadVisual() {
   const bar = engine.playheadBar;
   const bpm = Number(state.arrangement?.master?.bpm || 128);
   const sec = bar * ((60 / bpm) * 4);
+  const xPx = bar * state.barWidthPx;
 
-  dom.playhead.style.transform = `translateX(${bar * state.barWidthPx}px)`;
+  dom.playhead.style.transform = `translateX(${xPx}px)`;
   if (dom.mixRibbonPlayhead) {
-    dom.mixRibbonPlayhead.style.transform = `translateX(${bar * state.barWidthPx}px)`;
+    dom.mixRibbonPlayhead.style.transform = `translateX(${xPx}px)`;
   }
   updateMixRibbonLegend(bar);
-  dom.readoutBarBeat.textContent = formatBarBeat(bar);
-  dom.readoutTime.textContent = formatTime(sec);
+  const barBeatText = formatBarBeat(bar);
+  if (barBeatText !== lastBarBeatText) {
+    lastBarBeatText = barBeatText;
+    dom.readoutBarBeat.textContent = barBeatText;
+  }
+  const timeText = formatTime(sec);
+  if (timeText !== lastTimeText) {
+    lastTimeText = timeText;
+    dom.readoutTime.textContent = timeText;
+  }
 }
 
 function drawMasterMeter() {
@@ -2534,11 +3044,21 @@ function drawMasterMeter() {
 
 function startAnimationLoop() {
   const frame = () => {
-    if (engine.isPlaying) {
-      updatePlayheadVisual();
+    try {
+      if (engine.isPlaying) {
+        updatePlayheadVisual();
+      } else if (dom.renderAudioPlayer && !dom.renderAudioPlayer.paused && !dom.renderAudioPlayer.ended) {
+        const bpm = Number(state.arrangement?.master?.bpm || 128);
+        const secPerBar = (60 / bpm) * 4;
+        engine.playheadBar = dom.renderAudioPlayer.currentTime / secPerBar;
+        updatePlayheadVisual();
+      }
+      drawMasterMeter();
+    } catch (err) {
+      console.error("Studio animation frame error:", err);
+    } finally {
+      requestAnimationFrame(frame);
     }
-    drawMasterMeter();
-    requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
 }
@@ -2559,13 +3079,36 @@ function bindGlobalControls() {
   dom.projectSelect.addEventListener("change", () => loadProject(dom.projectSelect.value));
 
   dom.btnPlay.addEventListener("click", () => {
-    if (engine.isPlaying) engine.pause();
-    else engine.start();
+    if (engine.isPlaying) {
+      engine.pause();
+    } else {
+      if (dom.renderAudioPlayer && !dom.renderAudioPlayer.paused) dom.renderAudioPlayer.pause();
+      engine.start();
+    }
     updatePlayButtonState();
   });
 
+  if (dom.renderAudioPlayer) {
+    dom.renderAudioPlayer.addEventListener("play", () => {
+      if (engine.isPlaying) {
+        engine.pause();
+        updatePlayButtonState();
+      }
+    });
+    dom.renderAudioPlayer.addEventListener("seeked", () => {
+      const bpm = Number(state.arrangement?.master?.bpm || 128);
+      const secPerBar = (60 / bpm) * 4;
+      engine.playheadBar = dom.renderAudioPlayer.currentTime / secPerBar;
+      updatePlayheadVisual();
+    });
+  }
+
   dom.btnStop.addEventListener("click", () => {
     engine.stop();
+    if (dom.renderAudioPlayer) {
+      dom.renderAudioPlayer.pause();
+      dom.renderAudioPlayer.currentTime = 0;
+    }
     updatePlayButtonState();
     updatePlayheadVisual();
   });
@@ -2579,11 +3122,15 @@ function bindGlobalControls() {
   dom.masterBpmInput.addEventListener("change", () => {
     const val = clamp(parseFloat(dom.masterBpmInput.value) || 128, 60, 220);
     dom.masterBpmInput.value = val;
-    if (state.arrangement?.master) {
+    if (state.arrangement?.master && state.arrangement.master.bpm !== val) {
+      pushUndoSnapshot("Change Master BPM");
       state.arrangement.master.bpm = val;
       state.dirty = true;
     }
   });
+
+  if (dom.btnUndo) dom.btnUndo.addEventListener("click", performUndo);
+  if (dom.btnRedo) dom.btnRedo.addEventListener("click", performRedo);
 
   dom.btnMixA.addEventListener("click", () => selectSlot("mix_a"));
   dom.btnMixB.addEventListener("click", () => selectSlot("mix_b"));
@@ -2615,7 +3162,7 @@ function bindGlobalControls() {
       cfg.solo = false;
     }
     engine.syncMixerNodes();
-    renderMixerAndTimeline();
+    syncMixerLaneUiStates();
     renderMixRibbon();
     showToast("Cleared all Mute & Solo states");
   });
@@ -2644,10 +3191,26 @@ function bindGlobalControls() {
     const tag = norm(ev.target?.tagName);
     if (tag === "input" || tag === "textarea" || tag === "select") return;
 
+    if ((ev.ctrlKey || ev.metaKey) && norm(ev.key) === "z") {
+      ev.preventDefault();
+      if (ev.shiftKey) performRedo();
+      else performUndo();
+      return;
+    }
+    if ((ev.ctrlKey || ev.metaKey) && norm(ev.key) === "y") {
+      ev.preventDefault();
+      performRedo();
+      return;
+    }
+
     if (ev.code === "Space") {
       ev.preventDefault();
-      if (engine.isPlaying) engine.pause();
-      else engine.start();
+      if (engine.isPlaying) {
+        engine.pause();
+      } else {
+        if (dom.renderAudioPlayer && !dom.renderAudioPlayer.paused) dom.renderAudioPlayer.pause();
+        engine.start();
+      }
       updatePlayButtonState();
     } else if (ev.key === "1") {
       selectSlot("mix_a");
@@ -2659,6 +3222,10 @@ function bindGlobalControls() {
       renderLoopBracket();
     } else if (ev.key === "Enter") {
       engine.stop();
+      if (dom.renderAudioPlayer) {
+        dom.renderAudioPlayer.pause();
+        dom.renderAudioPlayer.currentTime = 0;
+      }
       updatePlayButtonState();
       updatePlayheadVisual();
     }
