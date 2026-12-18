@@ -235,6 +235,11 @@
         }
       }
     },
+    "parked_clips": {
+      "type": "array",
+      "description": "Unused/stashed clips parked in per-song bins outside the active timeline for quick non-destructive restore.",
+      "items": { "type": "object" }
+    },
     "pinned_moments": {
       "type": "array",
       "description": "User-identified or AI-discovered signature moments and loops to feature or iterate on.",
@@ -341,6 +346,11 @@
               },
               "additionalProperties": false
             }
+          },
+          "disabled": {
+            "type": "boolean",
+            "default": false,
+            "description": "When true, the clip stays on the timeline but is muted/skipped during playback and rendering."
           },
           "hard_cut": {
             "type": "boolean",

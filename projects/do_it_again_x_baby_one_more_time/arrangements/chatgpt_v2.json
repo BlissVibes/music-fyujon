@@ -1,0 +1,2018 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "Do It Again x Baby One More Time",
+  "mode": "hybrid",
+  "iteration": 3,
+  "generator": {
+    "provider": "chatgpt",
+    "model": "gpt-6.3-astra",
+    "notes": "Surgical retry of chatgpt_v2.json targeting the eight reported dropout windows. Retains the 88-bar structure, 123.05 BPM grid, original pitches, fit_to_clip timing, vocal placements, section boundaries, overlapping transitions and sole two-beat drum release at bar 63.5. For the dropout around bar 56, break_external_instrumental rises from -16 to -12.5 dB with a widened 180–4200 Hz passband and a level plateau across bars 55–56.75. break_britney_bed ends its automation at -5 dB instead of -18 dB while retaining its smooth exit fade. Britney's response stays at 56.75 to preserve vocal phrasing and existing overlap coverage. For the seven outro dropouts, outro_drums and outro_bass use the stronger eight-bar source window 294.011–309.568 seconds across bars 80–88. Both maintain full nominal gain through bar 85.5 before a gradual staggered release. outro_last_reflection retains its original source and processing. No additional full-band instrumental, kick or bassline is layered over the outro. All remaining audio clips and pinned moments are preserved. The previous render reported zero hard seams, 83.0% overlap and zero V-dips. The revised dropout count and the target of at least -28 dBFS through bar 85 require render verification."
+  },
+  "master": {
+    "bpm": 123.05,
+    "key": "F minor",
+    "camelot": "4A",
+    "time_signature": "4/4",
+    "total_bars": 88
+  },
+  "compatibility_scores": {
+    "camelot_distance": 1,
+    "sub_bass_clash_guard_applied": true
+  },
+  "video_plan": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "cut_density_mode": "energy_wave",
+    "split_screen_on_dual_vocals": false,
+    "frame_locked": true,
+    "lip_sync_vocal_priority": true,
+    "encoder": "auto"
+  },
+  "tracks": [
+    {
+      "track_id": "baby_one_more_time",
+      "title": "...Baby One More Time",
+      "artist": "Britney Spears",
+      "source_bpm": 92.29,
+      "source_key": "C minor",
+      "source_camelot": "5A",
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/baby_one_more_time.mp4",
+      "video_audio_offset_sec": 0
+    },
+    {
+      "track_id": "do_it_again",
+      "title": "Do It Again",
+      "artist": "Royksopp & Robyn",
+      "source_bpm": 123.05,
+      "source_key": "F minor",
+      "source_camelot": "4A",
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/do_it_again.mp4",
+      "video_audio_offset_sec": 0
+    }
+  ],
+  "pinned_moments": [],
+  "sections": [
+    {
+      "name": "01 — After Hours",
+      "start_bar": 0,
+      "end_bar": 8,
+      "energy": 0.39,
+      "blend_note": "Establish the electronic pulse, introduce bass at bar 4 and begin revealing Britney's filtered motif at bar 6."
+    },
+    {
+      "name": "02 — Familiar Signal",
+      "start_bar": 8,
+      "end_bar": 16,
+      "energy": 0.55,
+      "blend_note": "Let the opening synth recede through bar 10. Robyn answers the motif while the verse accompaniment rises underneath the continuous rhythm section."
+    },
+    {
+      "name": "03 — Three Against Four",
+      "start_bar": 16,
+      "end_bar": 32,
+      "energy": 0.69,
+      "blend_note": "Preserve Britney's pickup and twelve-source-bar verse. Exchange harmonic beds across bars 22–26 and introduce the chorus synth at bar 28 without interrupting the kick."
+    },
+    {
+      "name": "04 — First Collision",
+      "start_bar": 32,
+      "end_bar": 48,
+      "energy": 0.91,
+      "blend_note": "Land the chorus over the electronic rhythm section. Carry the verse harmony through bar 34 and bring the filtered answer forward at bar 38. Prepare the breakdown from bar 44."
+    },
+    {
+      "name": "05 — Suspended Pulse",
+      "start_bar": 48,
+      "end_bar": 64,
+      "energy": 0.41,
+      "blend_note": "Let the outgoing percussion dissipate over Robyn's entrance. Move from Britney's sparse accompaniment into a compensated, filtered external instrumental and rebuild toward the sole two-beat drum release."
+    },
+    {
+      "name": "06 — Again, One More Time",
+      "start_bar": 64,
+      "end_bar": 80,
+      "energy": 0.98,
+      "blend_note": "Trade Britney and Robyn in four-master-bar phrases over one electronic kit and bassline. Retain the filtered pickup texture through bar 66 and begin the outro motif beneath the closing response."
+    },
+    {
+      "name": "07 — Last Reflection",
+      "start_bar": 80,
+      "end_bar": 88,
+      "energy": 0.31,
+      "blend_note": "Carry the final synth and Britney motif beyond the vocal exit. Maintain the electronic groove through bar 85.5, then taper the bass and percussion beneath the closing synth decay."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "intro_pulse",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 32,
+      "source_start_sec": 234.011,
+      "source_end_sec": 295.962,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 2,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5.3
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2.3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 11.5,
+          "gain_db": -1.1
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -0.7
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 31.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 32,
+          "gain_db": 0
+        }
+      ],
+      "visual_priority": 5,
+      "rationale": "Merge the contiguous intro and verse drum windows to remove the bar-16 edit and restore the missing half-bar before the first chorus."
+    },
+    {
+      "clip_id": "intro_synth",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 234.011,
+      "source_end_sec": 253.376,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.2,
+      "fade_in_beats": 6,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -18
+        }
+      ],
+      "eq": {
+        "highpass_hz": 175,
+        "lowpass_hz": 4700,
+        "mid_db": -1.5
+      },
+      "fx": {
+        "reverb_send": 0.17
+      },
+      "visual_priority": 7
+    },
+    {
+      "clip_id": "intro_bass",
+      "track_id": "do_it_again",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 4,
+      "timeline_duration_bars": 28,
+      "source_start_sec": 241.766,
+      "source_end_sec": 295.962,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.2,
+      "fade_in_beats": 4,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 11.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -1.1
+        },
+        {
+          "bar_offset": 15,
+          "gain_db": -0.1
+        },
+        {
+          "bar_offset": 17,
+          "gain_db": -1.6
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -0.1
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -1.1
+        },
+        {
+          "bar_offset": 26.5,
+          "gain_db": -0.1
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": -0.3
+        }
+      ],
+      "fx": {
+        "sidechain_duck_db": -1.5
+      },
+      "visual_priority": 3,
+      "rationale": "A continuous bass source crosses the verse entrance and maintains low-end support through the first chorus pickup."
+    },
+    {
+      "clip_id": "tease_britney_motif",
+      "track_id": "baby_one_more_time",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 6,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 12.179,
+      "source_end_sec": 35.492,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -18
+        }
+      ],
+      "eq": {
+        "highpass_hz": 340,
+        "lowpass_hz": 1800,
+        "mid_db": -1
+      },
+      "fx": {
+        "reverb_send": 0.22,
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 7,
+      "rationale": "Pre-roll the motif by two master bars and retain a filtered tail for two bars beyond the verse entrance."
+    },
+    {
+      "clip_id": "tease_robyn",
+      "track_id": "do_it_again",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 11.875,
+      "timeline_duration_bars": 3.375,
+      "source_start_sec": 173.769,
+      "source_end_sec": 180.303,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.5,
+      "fade_in_beats": 1,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 0.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 3.375,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 380,
+        "lowpass_hz": 4200
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.24
+      },
+      "visual_priority": 9,
+      "visual_mode": "fullscreen"
+    },
+    {
+      "clip_id": "verse_electronic_bed",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 14,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 261.108,
+      "source_end_sec": 284.352,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -18
+        }
+      ],
+      "eq": {
+        "highpass_hz": 195,
+        "lowpass_hz": 3500,
+        "mid_db": -3
+      },
+      "fx": {
+        "sidechain_duck_db": -3,
+        "reverb_send": 0.12
+      },
+      "visual_priority": 5
+    },
+    {
+      "clip_id": "verse_britney",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 15.75,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 25.983,
+      "source_end_sec": 56.958,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.8,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 0.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0.3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 11.5,
+          "gain_db": 0.2
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 110,
+        "mid_db": 0.5
+      },
+      "fx": {
+        "reverb_send": 0.15
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Keep the original pickup and contiguous chorus source. Remove the duplicate echo at the internal vocal edit."
+    },
+    {
+      "clip_id": "verse_britney_harmony",
+      "track_id": "baby_one_more_time",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 22,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 38.081,
+      "source_end_sec": 61.324,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -18
+        }
+      ],
+      "eq": {
+        "highpass_hz": 200,
+        "lowpass_hz": 3800,
+        "mid_db": -2.5
+      },
+      "fx": {
+        "sidechain_duck_db": -3,
+        "reverb_send": 0.16
+      },
+      "visual_priority": 5,
+      "rationale": "Preserve the original bar-24 harmonic cue while extending both ends across the adjoining beds."
+    },
+    {
+      "clip_id": "peak1_synth_hook",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 28,
+      "timeline_duration_bars": 14,
+      "source_start_sec": 164.351,
+      "source_end_sec": 191.448,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9.25,
+          "gain_db": -4.5
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 13,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -18
+        }
+      ],
+      "eq": {
+        "highpass_hz": 190,
+        "lowpass_hz": 4100,
+        "mid_db": -3
+      },
+      "fx": {
+        "sidechain_duck_db": -3.5,
+        "reverb_send": 0.13
+      },
+      "visual_priority": 7
+    },
+    {
+      "clip_id": "peak1_britney_chorus",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 31.75,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 56.958,
+      "source_end_sec": 87.934,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 1.25,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.2
+        },
+        {
+          "bar_offset": 0.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0.2
+        },
+        {
+          "bar_offset": 10.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 13,
+          "gain_db": 0.4
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 115,
+        "mid_db": 0.6
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.2
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Source bar 21 lands at master bar 32. The uninterrupted accompaniment supports the chorus pickup."
+    },
+    {
+      "clip_id": "peak1_drums",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 172.083,
+      "source_end_sec": 203.059,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -0.6
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 14.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -3
+        }
+      ],
+      "visual_priority": 5
+    },
+    {
+      "clip_id": "peak1_bass",
+      "track_id": "do_it_again",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 172.083,
+      "source_end_sec": 203.059,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.8,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 2,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -0.8
+        },
+        {
+          "bar_offset": 13,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -8
+        }
+      ],
+      "fx": {
+        "sidechain_duck_db": -1.8
+      },
+      "visual_priority": 3
+    },
+    {
+      "clip_id": "peak1_filtered_answer",
+      "track_id": "baby_one_more_time",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 38,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 69.068,
+      "source_end_sec": 92.288,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -4.5
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -18
+        }
+      ],
+      "eq": {
+        "highpass_hz": 190,
+        "lowpass_hz": 3600,
+        "mid_db": -2
+      },
+      "fx": {
+        "sidechain_duck_db": -3,
+        "reverb_send": 0.22
+      },
+      "visual_priority": 6
+    },
+    {
+      "clip_id": "break_britney_bed",
+      "track_id": "baby_one_more_time",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 134.885,
+      "source_end_sec": 158.128,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.8,
+      "fade_in_beats": 6,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 10.5,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 170,
+        "lowpass_hz": 3900,
+        "mid_db": -2.5
+      },
+      "fx": {
+        "reverb_send": 0.28,
+        "sidechain_duck_db": -2.5
+      },
+      "visual_priority": 7,
+      "rationale": "Preserve the existing breakdown and source alignment. Hold automation at -5 dB across the final bar so the four-beat fade can release the accompaniment without compounded attenuation approaching bar 56."
+    },
+    {
+      "clip_id": "break_filtered_drum_tail",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 48,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 203.059,
+      "source_end_sec": 210.791,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -18
+        }
+      ],
+      "eq": {
+        "highpass_hz": 235,
+        "lowpass_hz": 4800,
+        "mid_db": -2
+      },
+      "fx": {
+        "reverb_send": 0.18
+      },
+      "visual_priority": 4,
+      "rationale": "Continue the preceding drum source through a high-pass filter so the kick clears immediately while upper percussion decays over four bars."
+    },
+    {
+      "clip_id": "break_robyn_lead",
+      "track_id": "do_it_again",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 48.5,
+      "timeline_duration_bars": 7.5,
+      "source_start_sec": 132.411,
+      "source_end_sec": 146.913,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.6,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.5,
+          "gain_db": 0.4
+        },
+        {
+          "bar_offset": 4.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.27
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen"
+    },
+    {
+      "clip_id": "break_external_instrumental",
+      "track_id": "do_it_again",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 52,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 133.375,
+      "source_end_sec": 148.863,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -12.5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -18
+        }
+      ],
+      "eq": {
+        "highpass_hz": 180,
+        "lowpass_hz": 4200,
+        "mid_db": -2.5
+      },
+      "fx": {
+        "reverb_send": 0.2,
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 5,
+      "rationale": "Raise the compensated instrumental by 3.5 dB and widen its passband to restore audible percussion and harmonic support across the reported 110-second dropout. Hold the bed steady until Britney's pickup, then resume the existing vocal duck and build crossfade."
+    },
+    {
+      "clip_id": "break_air",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 54,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 309.568,
+      "source_end_sec": 321.271,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -18
+        }
+      ],
+      "eq": {
+        "highpass_hz": 320,
+        "lowpass_hz": 1750
+      },
+      "fx": {
+        "reverb_send": 0.3
+      },
+      "visual_priority": 6
+    },
+    {
+      "clip_id": "break_britney_response",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 56.75,
+      "timeline_duration_bars": 4.25,
+      "source_start_sec": 152.463,
+      "source_end_sec": 160.705,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.5,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.5,
+          "gain_db": 0.3
+        },
+        {
+          "bar_offset": 3.75,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 4.25,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 105
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.27
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen"
+    },
+    {
+      "clip_id": "build_synth",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 58,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 160.473,
+      "source_end_sec": 172.083,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        }
+      ],
+      "eq": {
+        "highpass_hz": 650,
+        "lowpass_hz": 4800
+      },
+      "fx": {
+        "reverb_send": 0.23
+      },
+      "visual_priority": 7,
+      "rationale": "Continue the synth through the two-beat drum release and join its contiguous final source with a short fade."
+    },
+    {
+      "clip_id": "build_britney_bridge",
+      "track_id": "baby_one_more_time",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 58,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 169.738,
+      "source_end_sec": 185.226,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -18
+        }
+      ],
+      "eq": {
+        "highpass_hz": 380,
+        "lowpass_hz": 1650,
+        "mid_db": -2
+      },
+      "fx": {
+        "reverb_send": 0.25,
+        "sidechain_duck_db": -2.5
+      },
+      "visual_priority": 6,
+      "rationale": "A narrow-band Britney motif spans the final pickup and drop, providing harmonic continuity without a second kick or bassline."
+    },
+    {
+      "clip_id": "build_percussion",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 3.5,
+      "source_start_sec": 164.351,
+      "source_end_sec": 171.12,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 3,
+      "fade_out_beats": 0.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 3.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 235
+      },
+      "visual_priority": 5,
+      "rationale": "Reserve the only two-beat drum stop for the final pickup. Both harmonic layers remain active."
+    },
+    {
+      "clip_id": "final_britney_call_1",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 63.5,
+      "timeline_duration_bars": 4.5,
+      "source_start_sec": 180.373,
+      "source_end_sec": 189.103,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.1,
+      "fade_in_beats": 0.375,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.5,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 115,
+        "mid_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Two exposed pickup beats lead into Britney source bar 69 at the final drop."
+    },
+    {
+      "clip_id": "final_drums",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 172.083,
+      "source_end_sec": 203.059,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.75,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.75,
+          "gain_db": -0.6
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.75,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -1
+        }
+      ],
+      "visual_priority": 5
+    },
+    {
+      "clip_id": "final_bass",
+      "track_id": "do_it_again",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 172.083,
+      "source_end_sec": 203.059,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -0.8
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -1
+        }
+      ],
+      "fx": {
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 3
+    },
+    {
+      "clip_id": "final_synth",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 172.083,
+      "source_end_sec": 206.913,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.2,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -4.5
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 9.5,
+          "gain_db": -4.5
+        },
+        {
+          "bar_offset": 11.5,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 13,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 14.5,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 15.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 17,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -18
+        }
+      ],
+      "eq": {
+        "highpass_hz": 185,
+        "lowpass_hz": 4300,
+        "mid_db": -3
+      },
+      "fx": {
+        "sidechain_duck_db": -3.5,
+        "reverb_send": 0.15
+      },
+      "visual_priority": 6,
+      "rationale": "Retain the vocal-pocket automation and carry the electronic hook two bars into the outro."
+    },
+    {
+      "clip_id": "final_robyn_answer_1",
+      "track_id": "do_it_again",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 68,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 210.791,
+      "source_end_sec": 218.546,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.8,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 0.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.5,
+          "gain_db": 0.3
+        },
+        {
+          "bar_offset": 3.75,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 120
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "The relatively quiet source bar 79 receives Britney's preceding echo before Robyn's active three-bar phrase."
+    },
+    {
+      "clip_id": "final_britney_call_2",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 214.924,
+      "source_end_sec": 222.679,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.2,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 115,
+        "mid_db": 0.4
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.19
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Preserve the late-chorus vocal fragment and shorten the adjoining fades to maintain the exchange."
+    },
+    {
+      "clip_id": "final_robyn_answer_2",
+      "track_id": "do_it_again",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 76,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 226.279,
+      "source_end_sec": 234.011,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 0.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        }
+      ],
+      "eq": {
+        "highpass_hz": 120
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 10,
+      "visual_mode": "split_screen",
+      "rationale": "Source bar 87 provides breathing room before Robyn's closing response. The longer echo leads into the instrumental outro."
+    },
+    {
+      "clip_id": "outro_britney_motif",
+      "track_id": "baby_one_more_time",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 76,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 217.501,
+      "source_end_sec": 233.081,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -18
+        }
+      ],
+      "eq": {
+        "highpass_hz": 420,
+        "lowpass_hz": 1750,
+        "mid_db": -2.5
+      },
+      "fx": {
+        "reverb_send": 0.26,
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 6,
+      "rationale": "Introduce the closing Britney accompaniment under Robyn. The vocal-free source tail arrives around bar 80 and dissolves before the final solo synth decay."
+    },
+    {
+      "clip_id": "outro_last_reflection",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 78,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 299.839,
+      "source_end_sec": 319.32,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -18
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -18
+        }
+      ],
+      "eq": {
+        "highpass_hz": 180,
+        "lowpass_hz": 3600,
+        "mid_db": -1
+      },
+      "fx": {
+        "reverb_send": 0.28
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Bring the electronic decay in two bars before the outro and retain the original final four-bar solo resolution."
+    },
+    {
+      "clip_id": "outro_drums",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 80,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 294.011,
+      "source_end_sec": 309.568,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -0.8
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -18
+        }
+      ],
+      "visual_priority": 4,
+      "rationale": "Replace the early fading four-bar drum tail with eight source bars beginning at source bar 122. Strong percussion carries the seven reported outro dropout windows. Gain remains steady through master bar 85.5, then releases progressively with a final four-beat fade."
+    },
+    {
+      "clip_id": "outro_bass",
+      "track_id": "do_it_again",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 80,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 294.011,
+      "source_end_sec": 309.568,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.5,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -1.2
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -21
+        }
+      ],
+      "visual_priority": 3,
+      "rationale": "Keep one bassline synchronized with the extended outro drums. Preserve nominal gain through bar 85.5, then withdraw the low end slightly ahead of the percussion to leave a smooth electronic resolution."
+    }
+  ]
+}

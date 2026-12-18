@@ -157,6 +157,101 @@ function evalClipEnvelopeLinear(clip, barPos) {
   return gain;
 }
 
+const KF_DB_MIN = -36;
+const KF_DB_MAX = 6;
+const KF_Y_TOP = 12;
+const KF_Y_BOT = 88;
+
+function kfDbToPctY(db) {
+  const clamped = clamp(Number(db || 0), KF_DB_MIN, KF_DB_MAX);
+  const frac = (KF_DB_MAX - clamped) / (KF_DB_MAX - KF_DB_MIN);
+  return KF_Y_TOP + frac * (KF_Y_BOT - KF_Y_TOP);
+}
+
+function kfPctYToDb(pctY) {
+  const frac = clamp((pctY - KF_Y_TOP) / (KF_Y_BOT - KF_Y_TOP), 0, 1);
+  const raw = KF_DB_MAX - frac * (KF_DB_MAX - KF_DB_MIN);
+  return Math.round(raw * 2) / 2;
+}
+
+function normalizeGainCurve(clip) {
+  if (!Array.isArray(clip.gain_curve) || clip.gain_curve.length === 0) {
+    delete clip.gain_curve;
+    return [];
+  }
+  const dur = Math.max(0.25, Number(clip.timeline_duration_bars || 1));
+  const cleaned = clip.gain_curve
+    .filter((p) => p && typeof p === "object")
+    .map((p) => ({
+      bar_offset: Math.round(clamp(Number(p.bar_offset ?? 0), 0, dur) * 100) / 100,
+      gain_db: Math.round(clamp(Number(p.gain_db ?? 0), KF_DB_MIN, KF_DB_MAX) * 2) / 2,
+    }))
+    .sort((a, b) => a.bar_offset - b.bar_offset);
+  if (cleaned.length === 0) {
+    delete clip.gain_curve;
+    return [];
+  }
+  clip.gain_curve = cleaned;
+  return cleaned;
+}
+
+function computeClipPlaybackRate(clip, arr, bufferDuration = null) {
+  const bpm = Number(arr?.master?.bpm || 128);
+  const secPerBar = (60 / bpm) * 4;
+  const clipDur = Math.max(0.1, Number(clip?.timeline_duration_bars || 1));
+  const clipTargetSec = Math.max(0.05, clipDur * secPerBar);
+
+  const durLimit = bufferDuration != null
+    ? bufferDuration
+    : getStemDurationSec(clip.track_id, clip.stem, clip);
+  const srcStart = Math.max(0, Number(clip.source_start_sec || 0));
+  const rawEnd = Number(clip.source_end_sec || durLimit);
+  const srcEnd = Math.min(durLimit, rawEnd > srcStart ? rawEnd : durLimit);
+  const srcSpanSec = Math.max(0.05, srcEnd - srcStart);
+
+  const trackMeta = (arr?.tracks || []).find((t) => norm(t.track_id) === norm(clip.track_id));
+  const sourceBpm = Number(trackMeta?.source_bpm || bpm);
+  const cStretch = norm(clip.stretch_mode || trackMeta?.stretch_mode || "normal");
+  const isLooped = Boolean(clip.loop);
+
+  if (cStretch === "fit_to_clip" && !isLooped) {
+    return clamp(srcSpanSec / clipTargetSec, 0.5, 2.0);
+  }
+  if (cStretch === "metric_4_3") {
+    const effSourceBpm = Math.max(20, sourceBpm * (4 / 3));
+    return clamp(bpm / effSourceBpm, 0.5, 2.0);
+  }
+  const modeMult = cStretch === "half_time" ? 0.5 : cStretch === "double_time" ? 2.0 : 1.0;
+  const effSourceBpm = Math.max(20, sourceBpm * modeMult);
+  let rate = clamp(bpm / effSourceBpm, 0.5, 2.0);
+  if (!isLooped && cStretch === "normal") {
+    const directRate = srcSpanSec / clipTargetSec;
+    if (directRate >= 0.5 && directRate <= 2.0 && Math.abs(directRate - rate) > 0.015) {
+      rate = directRate;
+    }
+  }
+  return rate;
+}
+
+let floatingReadoutEl = null;
+function showFloatingReadout(clientX, clientY, text) {
+  if (!floatingReadoutEl) {
+    floatingReadoutEl = document.createElement("div");
+    floatingReadoutEl.className = "daw-floating-readout";
+    document.body.appendChild(floatingReadoutEl);
+  }
+  floatingReadoutEl.textContent = text;
+  floatingReadoutEl.style.left = `${Math.round(clientX + 12)}px`;
+  floatingReadoutEl.style.top = `${Math.round(Math.max(8, clientY - 28))}px`;
+  floatingReadoutEl.style.display = "block";
+}
+
+function hideFloatingReadout() {
+  if (floatingReadoutEl) {
+    floatingReadoutEl.style.display = "none";
+  }
+}
+
 function deepClone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
@@ -666,6 +761,7 @@ class FyujonAudioEngine {
     const currentBar = this.playheadBar;
 
     for (const clip of arr.clips || []) {
+      if (clip.disabled) continue;
       const key = laneKey(clip.track_id, clip.stem);
       const buffer = this.stemBuffers.get(key);
       if (!buffer) continue;
@@ -681,17 +777,7 @@ class FyujonAudioEngine {
 
       const srcStart = Math.max(0, Number(clip.source_start_sec || 0));
       const srcEnd = Math.min(buffer.duration, Number(clip.source_end_sec || buffer.duration));
-      const trackMeta = (arr.tracks || []).find((t) => norm(t.track_id) === norm(clip.track_id));
-      const clipTargetSec = Math.max(0.05, clipDur * secPerBar);
-      const srcSpanSec = Math.max(0.05, srcEnd - srcStart);
-      const cStretch = norm(clip.stretch_mode || trackMeta?.stretch_mode || "normal");
-      let rate = clamp(bpm / Number(trackMeta?.source_bpm || bpm), 0.65, 1.5);
-      if (cStretch === "metric_4_3") {
-        rate = clamp(bpm / (Number(trackMeta?.source_bpm || bpm) * (4 / 3)), 0.65, 1.5);
-      } else if (!clip.loop && (cStretch === "fit_to_clip" || cStretch === "normal")) {
-        const directRate = srcSpanSec / clipTargetSec;
-        if (directRate >= 0.65 && directRate <= 1.5) rate = directRate;
-      }
+      const rate = computeClipPlaybackRate(clip, arr, buffer.duration);
       src.playbackRate.value = rate;
 
       if (clip.loop && srcEnd > srcStart + 0.05) {
@@ -764,6 +850,7 @@ class FyujonAudioEngine {
 
     // Determine which clips are active right now
     for (const clip of arr.clips || []) {
+      if (clip.disabled) continue;
       const start = Number(clip.timeline_start_bar || 0);
       const dur = Number(clip.timeline_duration_bars || 4);
       if (barPos < start || barPos >= start + dur) continue;
@@ -999,6 +1086,7 @@ const state = {
   historyBySlot: {}, // slot -> { undo: [], redo: [] }
   stemPeaks: {}, // laneKey -> number[] (256-bin peak array)
   stemDurations: {}, // laneKey -> duration in seconds
+  parkedBinsOpen: {}, // norm(trackId) -> boolean
   dirty: false,
 };
 
@@ -1073,6 +1161,8 @@ const dom = {
   inspClipMeta: document.getElementById("inspClipMeta"),
   btnDuplicateClip: document.getElementById("btnDuplicateClip"),
   btnDeleteClip: document.getElementById("btnDeleteClip"),
+  btnToggleDisableClip: document.getElementById("btnToggleDisableClip"),
+  btnParkClip: document.getElementById("btnParkClip"),
   inspStartBar: document.getElementById("inspStartBar"),
   inspDurationBars: document.getElementById("inspDurationBars"),
   inspGainDb: document.getElementById("inspGainDb"),
@@ -1080,6 +1170,9 @@ const dom = {
   inspLoop: document.getElementById("inspLoop"),
   inspFadeIn: document.getElementById("inspFadeIn"),
   inspFadeOut: document.getElementById("inspFadeOut"),
+  inspKfCount: document.getElementById("inspKfCount"),
+  btnAddKfAtPlayhead: document.getElementById("btnAddKfAtPlayhead"),
+  btnResetGainCurve: document.getElementById("btnResetGainCurve"),
   inspHighpass: document.getElementById("inspHighpass"),
   inspHpfVal: document.getElementById("inspHpfVal"),
   inspVisualPriority: document.getElementById("inspVisualPriority"),
@@ -1854,6 +1947,98 @@ function renderMixerAndTimeline() {
 
       dom.timelineLanes.appendChild(tRow);
     }
+
+    // Per-song Parked Clips Bin directly under each song's stem lanes
+    const trackParked = (arr.parked_clips || []).filter((c) => norm(c.track_id) === norm(tid));
+    const tKey = norm(tid);
+    const isOpen =
+      state.parkedBinsOpen[tKey] !== undefined
+        ? Boolean(state.parkedBinsOpen[tKey])
+        : trackParked.length > 0;
+
+    const mBinSpacer = document.createElement("div");
+    mBinSpacer.className = "mixer-parked-bin-spacer";
+    mBinSpacer.dataset.parkedTrack = tKey;
+    mBinSpacer.innerHTML = `<span>📦 Parked</span><span>${trackParked.length}</span>`;
+    dom.mixerLanesList.appendChild(mBinSpacer);
+
+    const binRow = document.createElement("div");
+    binRow.className = "parked-bin-row";
+    binRow.dataset.parkedTrack = tKey;
+
+    const binHeader = document.createElement("div");
+    binHeader.className = "parked-bin-header";
+    binHeader.innerHTML = `
+      <span class="parked-bin-toggle">${isOpen ? "▾" : "▸"} 📦 Parked Clips (${trackParked.length})</span>
+      <span class="parked-bin-hint">${trackParked.length > 0 ? "↑ Restore (Shift+↑ at playhead) · × Delete" : "Select a clip & press P to park"}</span>
+    `;
+    binHeader.addEventListener("click", () => {
+      state.parkedBinsOpen[tKey] = !isOpen;
+      renderMixerAndTimeline();
+    });
+    binRow.appendChild(binHeader);
+
+    if (isOpen) {
+      const tray = document.createElement("div");
+      tray.className = "parked-bin-tray";
+      if (trackParked.length === 0) {
+        const emptyEl = document.createElement("span");
+        emptyEl.className = "parked-bin-empty";
+        emptyEl.textContent = "No parked clips for this song.";
+        tray.appendChild(emptyEl);
+      } else {
+        for (const pClip of trackParked) {
+          const pStyle = getStemStyle(pClip.stem);
+          const startBar1 = Number(pClip.timeline_start_bar ?? pClip.start_bar ?? 0) + 1;
+          const durB = Number(pClip.timeline_duration_bars || 1);
+          const srcS = Number(pClip.source_start_sec || 0).toFixed(1);
+          const srcE = Number(pClip.source_end_sec || 0).toFixed(1);
+          const chip = document.createElement("div");
+          chip.className = "parked-chip";
+          chip.style.borderColor = `${pStyle.color}66`;
+
+          const stemBadge = document.createElement("span");
+          stemBadge.className = "parked-stem-badge";
+          stemBadge.style.color = pStyle.color;
+          stemBadge.textContent = pStyle.label;
+
+          const labelEl = document.createElement("span");
+          labelEl.className = "parked-chip-label";
+          labelEl.title = pClip.rationale || pClip.clip_id;
+          labelEl.textContent = pClip.rationale || pClip.clip_id;
+
+          const metaEl = document.createElement("span");
+          metaEl.className = "parked-chip-meta";
+          metaEl.textContent = `B${startBar1} · ${durB}b · ${srcS}–${srcE}s`;
+
+          const restoreBtn = document.createElement("button");
+          restoreBtn.type = "button";
+          restoreBtn.className = "parked-btn restore";
+          restoreBtn.title = `Restore to Bar ${startBar1} (Shift+Click: restore at Playhead)`;
+          restoreBtn.textContent = "↑";
+          restoreBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            restoreParkedClip(pClip.clip_id, ev);
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "parked-btn delete";
+          delBtn.title = "Permanently delete parked clip";
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            deleteParkedClip(pClip.clip_id);
+          });
+
+          chip.append(stemBadge, labelEl, metaEl, restoreBtn, delBtn);
+          tray.appendChild(chip);
+        }
+      }
+      binRow.appendChild(tray);
+    }
+
+    dom.timelineLanes.appendChild(binRow);
   }
 
   // Loop zone overlay shade across timeline lanes
@@ -1864,12 +2049,238 @@ function renderMixerAndTimeline() {
   shade.style.left = `${state.loopStartBar * state.barWidthPx}px`;
   shade.style.width = `${Math.max(4, (state.loopEndBar - state.loopStartBar) * state.barWidthPx)}px`;
   dom.timelineLanes.appendChild(shade);
+
+  syncParkedBinHeights();
+}
+
+function syncParkedBinHeights() {
+  if (!dom.timelineLanes || !dom.mixerLanesList) return;
+  dom.timelineLanes.querySelectorAll(".parked-bin-row").forEach((binRow) => {
+    const key = binRow.dataset.parkedTrack;
+    const spacer = dom.mixerLanesList.querySelector(`.mixer-parked-bin-spacer[data-parked-track="${key}"]`);
+    if (spacer) {
+      spacer.style.height = `${binRow.offsetHeight}px`;
+    }
+  });
+}
+
+function buildClipBadgesHtml(clip) {
+  const hpfHz = Number(clip.filter?.highpass_hz || 0);
+  const gainDb = Number(clip.gain_db || 0);
+  const rate = computeClipPlaybackRate(clip, state.arrangement);
+  const badges = [];
+  if (clip.disabled) badges.push(`<span class="clip-pill disabled-tag" title="Click or press M to enable">DISABLED</span>`);
+  if (clip.loop) badges.push(`<span class="clip-pill loop-tag">↻ LOOP</span>`);
+  if (Math.abs(rate - 1) >= 0.005 && rate.toFixed(2) !== "1.00") {
+    badges.push(`<span class="clip-pill stretch-tag" title="Playback stretch rate">${rate.toFixed(2)}×</span>`);
+  }
+  if (hpfHz > 0) badges.push(`<span class="clip-pill">HPF ${hpfHz}</span>`);
+  if (Math.abs(gainDb) >= 0.5) badges.push(`<span class="clip-pill">${gainDb > 0 ? "+" : ""}${gainDb}dB</span>`);
+  return badges.join("");
+}
+
+function updateClipSvgAndFadeHandles(el, clip) {
+  const dur = Math.max(0.25, Number(clip.timeline_duration_bars || 1));
+  const durBeats = dur * 4;
+  const fiBeats = Math.max(0, Number(clip.fade_in_beats || 0));
+  const foBeats = Math.max(0, Number(clip.fade_out_beats || 0));
+  const fiPct = clamp((fiBeats / durBeats) * 100, 0, 100);
+  const foPct = clamp((foBeats / durBeats) * 100, 0, 100);
+
+  const fadeShade = el.querySelector(".clip-fade-shade");
+  const fadeLine = el.querySelector(".clip-fade-line");
+  const rubberPath = el.querySelector(".clip-rubberband-path");
+
+  if (fadeShade && fadeLine) {
+    const shadeParts = [];
+    const lineParts = [];
+    if (fiPct > 0.2) {
+      const steps = 10;
+      const curvePts = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const x = t * fiPct;
+        const amp = 0.5 * (1 - Math.cos(Math.PI * t));
+        const y = 100 - amp * 100;
+        curvePts.push(`${x.toFixed(2)},${y.toFixed(2)}`);
+      }
+      shadeParts.push(`M 0,0 L ${fiPct.toFixed(2)},0 L ${curvePts.slice().reverse().join(" L ")} Z`);
+      lineParts.push(`M ${curvePts.join(" L ")}`);
+    }
+    if (foPct > 0.2) {
+      const steps = 10;
+      const startX = 100 - foPct;
+      const curvePts = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const x = startX + t * foPct;
+        const amp = 0.5 * (1 + Math.cos(Math.PI * t));
+        const y = 100 - amp * 100;
+        curvePts.push(`${x.toFixed(2)},${y.toFixed(2)}`);
+      }
+      shadeParts.push(`M ${startX.toFixed(2)},0 L 100,0 L 100,100 L ${curvePts.slice().reverse().join(" L ")} Z`);
+      lineParts.push(`M ${curvePts.join(" L ")}`);
+    }
+    fadeShade.setAttribute("d", shadeParts.join(" "));
+    fadeLine.setAttribute("d", lineParts.join(" "));
+  }
+
+  if (rubberPath) {
+    const samples = 48;
+    const pts = [];
+    for (let i = 0; i <= samples; i++) {
+      const frac = i / samples;
+      const db = evalGainCurveDb(clip, frac * dur);
+      const x = frac * 100;
+      const y = kfDbToPctY(db);
+      pts.push(`${i === 0 ? "M" : "L"} ${x.toFixed(2)},${y.toFixed(2)}`);
+    }
+    rubberPath.setAttribute("d", pts.join(" "));
+  }
+
+  const inHandle = el.querySelector(".clip-fade-handle.in");
+  const outHandle = el.querySelector(".clip-fade-handle.out");
+  if (inHandle) {
+    inHandle.style.left = `clamp(7px, ${fiPct.toFixed(2)}%, calc(100% - 14px))`;
+    inHandle.classList.toggle("has-fade", fiBeats > 0);
+    inHandle.title = `Fade In: ${fiBeats.toFixed(2)} beats (drag horizontally)`;
+  }
+  if (outHandle) {
+    outHandle.style.right = `clamp(7px, ${foPct.toFixed(2)}%, calc(100% - 14px))`;
+    outHandle.classList.toggle("has-fade", foBeats > 0);
+    outHandle.title = `Fade Out: ${foBeats.toFixed(2)} beats (drag horizontally)`;
+  }
+}
+
+function syncClipKeyframesDom(el, clip) {
+  el.querySelectorAll(".clip-kf-dot").forEach((d) => d.remove());
+  const dur = Math.max(0.25, Number(clip.timeline_duration_bars || 1));
+  const curve = Array.isArray(clip.gain_curve) ? clip.gain_curve : [];
+
+  curve.forEach((pt, idx) => {
+    const dot = document.createElement("div");
+    dot.className = "clip-kf-dot";
+    const xPct = clamp((Number(pt.bar_offset ?? 0) / dur) * 100, 0, 100);
+    const yPct = kfDbToPctY(pt.gain_db ?? 0);
+    dot.style.left = `${xPct.toFixed(2)}%`;
+    dot.style.top = `${yPct.toFixed(2)}%`;
+    dot.title = `${Number(pt.gain_db || 0) >= 0 ? "+" : ""}${Number(pt.gain_db || 0).toFixed(1)} dB @ ${Number(pt.bar_offset || 0).toFixed(2)}b (Drag: move · Right/Alt-Click: delete)`;
+
+    dot.addEventListener("contextmenu", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      pushUndoSnapshot("Delete volume keyframe");
+      clip.gain_curve.splice(idx, 1);
+      normalizeGainCurve(clip);
+      state.dirty = true;
+      updateClipSvgAndFadeHandles(el, clip);
+      syncClipKeyframesDom(el, clip);
+      engine.onArrangementSwapped();
+      renderMixRibbon();
+      renderClipInspector();
+    });
+
+    dot.addEventListener("pointerdown", (ev) => {
+      ev.stopPropagation();
+      if (ev.button === 2) return;
+      selectClip(clip.clip_id);
+
+      if (ev.altKey) {
+        pushUndoSnapshot("Delete volume keyframe");
+        clip.gain_curve.splice(idx, 1);
+        normalizeGainCurve(clip);
+        state.dirty = true;
+        updateClipSvgAndFadeHandles(el, clip);
+        syncClipKeyframesDom(el, clip);
+        engine.onArrangementSwapped();
+        renderMixRibbon();
+        renderClipInspector();
+        return;
+      }
+
+      const preDrag = state.arrangement ? deepClone(state.arrangement) : null;
+      const origOff = Number(pt.bar_offset ?? 0);
+      const origDb = Number(pt.gain_db ?? 0);
+      dot.classList.add("dragging");
+      showFloatingReadout(ev.clientX, ev.clientY, `${origDb >= 0 ? "+" : ""}${origDb.toFixed(1)} dB @ ${origOff.toFixed(2)}b`);
+
+      const onMove = (moveEv) => {
+        const rect = el.getBoundingClientRect();
+        const relX = clamp((moveEv.clientX - rect.left) / Math.max(10, rect.width), 0, 1);
+        const relYPct = clamp(((moveEv.clientY - rect.top) / Math.max(10, rect.height)) * 100, KF_Y_TOP, KF_Y_BOT);
+        const curDur = Math.max(0.25, Number(clip.timeline_duration_bars || 1));
+
+        pt.bar_offset = Math.round(relX * curDur * 100) / 100;
+        pt.gain_db = kfPctYToDb(relYPct);
+
+        dot.style.left = `${(relX * 100).toFixed(2)}%`;
+        dot.style.top = `${kfDbToPctY(pt.gain_db).toFixed(2)}%`;
+        showFloatingReadout(
+          moveEv.clientX,
+          moveEv.clientY,
+          `${pt.gain_db >= 0 ? "+" : ""}${pt.gain_db.toFixed(1)} dB @ ${pt.bar_offset.toFixed(2)}b`
+        );
+        updateClipSvgAndFadeHandles(el, clip);
+        renderMixRibbon();
+        state.dirty = true;
+      };
+
+      const onUp = () => {
+        dot.classList.remove("dragging");
+        hideFloatingReadout();
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        const movedKf = Math.abs(pt.bar_offset - origOff) > 0.005 || Math.abs(pt.gain_db - origDb) > 0.05;
+        normalizeGainCurve(clip);
+        if (movedKf && preDrag) {
+          pushUndoSnapshot("Move volume keyframe", preDrag);
+        }
+        engine.onArrangementSwapped();
+        updateClipSvgAndFadeHandles(el, clip);
+        syncClipKeyframesDom(el, clip);
+        renderMixRibbon();
+        renderClipInspector();
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    });
+
+    el.appendChild(dot);
+  });
+}
+
+function addKeyframeToClip(clip, barOffset, gainDb, el = null) {
+  const dur = Math.max(0.25, Number(clip.timeline_duration_bars || 1));
+  const clampedOff = Math.round(clamp(barOffset, 0, dur) * 100) / 100;
+  const clampedDb = Math.round(clamp(gainDb, KF_DB_MIN, KF_DB_MAX) * 2) / 2;
+
+  pushUndoSnapshot("Add volume keyframe");
+  clip.gain_curve = Array.isArray(clip.gain_curve) ? clip.gain_curve : [];
+  const existing = clip.gain_curve.find((p) => Math.abs(Number(p.bar_offset ?? 0) - clampedOff) < 0.06);
+  if (existing) {
+    existing.bar_offset = clampedOff;
+    existing.gain_db = clampedDb;
+  } else {
+    clip.gain_curve.push({ bar_offset: clampedOff, gain_db: clampedDb });
+  }
+  normalizeGainCurve(clip);
+  state.dirty = true;
+  engine.onArrangementSwapped();
+  if (el) {
+    updateClipSvgAndFadeHandles(el, clip);
+    syncClipKeyframesDom(el, clip);
+  } else {
+    renderMixerAndTimeline();
+  }
+  renderMixRibbon();
+  renderClipInspector();
 }
 
 function createClipElement(clip, style) {
   const el = document.createElement("div");
   const isSelected = norm(clip.clip_id) === norm(state.selectedClipId);
-  el.className = `clip-block${isSelected ? " selected" : ""}`;
+  el.className = `clip-block${isSelected ? " selected" : ""}${clip.disabled ? " is-disabled" : ""}`;
   el.dataset.clipId = clip.clip_id;
 
   const leftPx = Number(clip.timeline_start_bar || 0) * state.barWidthPx;
@@ -1888,17 +2299,32 @@ function createClipElement(clip, style) {
   drawClipWaveform(canvas, clip, style.color);
   el.appendChild(canvas);
 
-  // Header & Badges
-  const hpfHz = Number(clip.filter?.highpass_hz || 0);
-  const gainDb = Number(clip.gain_db || 0);
-  const badges = [];
-  if (clip.loop) badges.push(`<span class="clip-pill loop-tag">↻ LOOP</span>`);
-  if (hpfHz > 0) badges.push(`<span class="clip-pill">HPF ${hpfHz}</span>`);
-  if (Math.abs(gainDb) >= 0.5) badges.push(`<span class="clip-pill">${gainDb > 0 ? "+" : ""}${gainDb}dB</span>`);
+  // SVG Envelope + Gain Curve Rubberband Overlay
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("class", "clip-envelope-svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.innerHTML = `
+    <path class="clip-fade-shade" d="" />
+    <path class="clip-fade-line" d="" />
+    <line class="clip-rubberband-ref" x1="0" y1="${kfDbToPctY(0).toFixed(2)}" x2="100" y2="${kfDbToPctY(0).toFixed(2)}" />
+    <path class="clip-rubberband-path" d="" />
+  `;
+  el.appendChild(svg);
 
+  // Header & Badges
   const head = document.createElement("div");
   head.className = "clip-header";
-  head.innerHTML = `<span>${style.label} · ${clip.timeline_duration_bars}b</span><div class="clip-badges">${badges.join("")}</div>`;
+  head.innerHTML = `<span>${style.label} · ${clip.timeline_duration_bars}b</span><div class="clip-badges">${buildClipBadgesHtml(clip)}</div>`;
+  const badgesWrap = head.querySelector(".clip-badges");
+  badgesWrap.addEventListener("pointerdown", (ev) => {
+    if (ev.target.classList.contains("disabled-tag")) {
+      ev.stopPropagation();
+      selectClip(clip.clip_id);
+      toggleDisableSelectedClip();
+    }
+  });
   el.appendChild(head);
 
   const foot = document.createElement("div");
@@ -1906,21 +2332,117 @@ function createClipElement(clip, style) {
   foot.textContent = clip.rationale || `${clip.clip_id} · Bar ${Number(clip.timeline_start_bar) + 1}`;
   el.appendChild(foot);
 
-  // Right-edge Resize Handle
-  const resizeHandle = document.createElement("div");
-  resizeHandle.className = "clip-resize-handle";
-  resizeHandle.title = "Drag right edge to resize / extend loop duration";
-  el.appendChild(resizeHandle);
+  // Left & Right Edge Resize / Stretch Handles
+  const leftResizeHandle = document.createElement("div");
+  leftResizeHandle.className = "clip-resize-handle left";
+  leftResizeHandle.title = "Drag left edge to trim/stretch start";
+  el.appendChild(leftResizeHandle);
 
-  // Pointer interactions: Select, Move Horizontal, Resize Right Edge
+  const rightResizeHandle = document.createElement("div");
+  rightResizeHandle.className = "clip-resize-handle right";
+  rightResizeHandle.title = clip.loop ? "Drag right edge to resize loop duration" : "Drag right edge to stretch/trim duration";
+  el.appendChild(rightResizeHandle);
+
+  // Fade-In & Fade-Out Corner Handles
+  const bindFadeDrag = (handleEl, isFadeIn) => {
+    handleEl.addEventListener("pointerdown", (ev) => {
+      ev.stopPropagation();
+      selectClip(clip.clip_id);
+      const preDrag = state.arrangement ? deepClone(state.arrangement) : null;
+      const origBeats = Math.max(0, Number(isFadeIn ? clip.fade_in_beats : clip.fade_out_beats) || 0);
+      const startX = ev.clientX;
+      const beatPx = Math.max(4, state.barWidthPx / 4);
+      const durBeats = Math.max(0.25, Number(clip.timeline_duration_bars || 1) * 4);
+      const maxFadeBeats = Math.min(32, durBeats);
+
+      handleEl.classList.add("dragging");
+      showFloatingReadout(ev.clientX, ev.clientY, `${isFadeIn ? "Fade In" : "Fade Out"}: ${origBeats.toFixed(2)}b`);
+
+      const onMove = (moveEv) => {
+        const dx = moveEv.clientX - startX;
+        const deltaBeats = (isFadeIn ? dx : -dx) / beatPx;
+        const snapped = Math.round(clamp(origBeats + deltaBeats, 0, maxFadeBeats) * 4) / 4;
+        if (isFadeIn) clip.fade_in_beats = snapped;
+        else clip.fade_out_beats = snapped;
+        state.dirty = true;
+        updateClipSvgAndFadeHandles(el, clip);
+        renderMixRibbon();
+        renderClipInspector();
+        showFloatingReadout(moveEv.clientX, moveEv.clientY, `${isFadeIn ? "Fade In" : "Fade Out"}: ${snapped.toFixed(2)}b`);
+      };
+
+      const onUp = () => {
+        handleEl.classList.remove("dragging");
+        hideFloatingReadout();
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        const curBeats = Number(isFadeIn ? clip.fade_in_beats : clip.fade_out_beats) || 0;
+        if (preDrag && Math.abs(curBeats - origBeats) > 0.001) {
+          pushUndoSnapshot(isFadeIn ? "Adjust fade-in" : "Adjust fade-out", preDrag);
+          engine.onArrangementSwapped();
+        }
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    });
+  };
+
+  const fadeInHandle = document.createElement("div");
+  fadeInHandle.className = "clip-fade-handle in";
+  bindFadeDrag(fadeInHandle, true);
+  el.appendChild(fadeInHandle);
+
+  const fadeOutHandle = document.createElement("div");
+  fadeOutHandle.className = "clip-fade-handle out";
+  bindFadeDrag(fadeOutHandle, false);
+  el.appendChild(fadeOutHandle);
+
+  // Sync SVG curves, fade handles, and keyframe dots
+  updateClipSvgAndFadeHandles(el, clip);
+  syncClipKeyframesDom(el, clip);
+
+  // Double-click clip body/rubberband to add a volume keyframe
+  el.addEventListener("dblclick", (ev) => {
+    if (
+      ev.target.classList.contains("clip-resize-handle") ||
+      ev.target.classList.contains("clip-fade-handle") ||
+      ev.target.classList.contains("clip-kf-dot") ||
+      ev.target.classList.contains("disabled-tag")
+    ) {
+      return;
+    }
+    ev.stopPropagation();
+    const rect = el.getBoundingClientRect();
+    const relX = clamp((ev.clientX - rect.left) / Math.max(10, rect.width), 0, 1);
+    const relYPct = clamp(((ev.clientY - rect.top) / Math.max(10, rect.height)) * 100, KF_Y_TOP, KF_Y_BOT);
+    const dur = Math.max(0.25, Number(clip.timeline_duration_bars || 1));
+    addKeyframeToClip(clip, relX * dur, kfPctYToDb(relYPct), el);
+  });
+
+  // Pointer interactions: Select, Shift+Click Keyframe, Move Horizontal, Resize Left/Right Edge
   el.addEventListener("pointerdown", (ev) => {
     ev.stopPropagation();
     selectClip(clip.clip_id);
 
-    const isResize = ev.target.classList.contains("clip-resize-handle");
+    const isResizeLeft = ev.target.classList.contains("clip-resize-handle") && ev.target.classList.contains("left");
+    const isResizeRight = ev.target.classList.contains("clip-resize-handle") && ev.target.classList.contains("right");
+    const isResize = isResizeLeft || isResizeRight;
+
+    if (ev.shiftKey && !isResize) {
+      const rect = el.getBoundingClientRect();
+      const relX = clamp((ev.clientX - rect.left) / Math.max(10, rect.width), 0, 1);
+      const relYPct = clamp(((ev.clientY - rect.top) / Math.max(10, rect.height)) * 100, KF_Y_TOP, KF_Y_BOT);
+      const dur = Math.max(0.25, Number(clip.timeline_duration_bars || 1));
+      addKeyframeToClip(clip, relX * dur, kfPctYToDb(relYPct), el);
+      return;
+    }
+
     const startX = ev.clientX;
     const origStart = Number(clip.timeline_start_bar || 0);
     const origDur = Number(clip.timeline_duration_bars || 1);
+    const origEnd = origStart + origDur;
+    const origCurve = Array.isArray(clip.gain_curve) ? deepClone(clip.gain_curve) : null;
     const totalBars = Number(state.arrangement?.master?.total_bars || 40);
     const preDragArrangement = state.arrangement ? deepClone(state.arrangement) : null;
 
@@ -1928,25 +2450,61 @@ function createClipElement(clip, style) {
     const onMove = (moveEv) => {
       const dx = moveEv.clientX - startX;
       const deltaBars = dx / state.barWidthPx;
-      const snap = state.snapBars;
+      const snap = state.snapBars || 1;
 
-      if (isResize) {
-        const rawDur = Math.max(snap, origDur + deltaBars);
-        const snappedDur = Math.max(snap, Math.round(rawDur / snap) * snap);
-        const maxDur = Math.max(snap, totalBars - origStart);
-        clip.timeline_duration_bars = clamp(snappedDur, snap, maxDur);
-        if (clip.timeline_duration_bars > origDur + 0.01) {
-          clip.loop = true;
+      if (isResizeLeft) {
+        const rawStart = origStart + deltaBars;
+        const snappedStart = Math.round(rawStart / snap) * snap;
+        const newStart = clamp(snappedStart, 0, Math.max(0, origEnd - 0.25));
+        const newDur = Math.max(0.25, origEnd - newStart);
+        clip.timeline_start_bar = Math.round(newStart * 1000) / 1000;
+        clip.timeline_duration_bars = Math.round(newDur * 1000) / 1000;
+        if (!clip.loop) {
+          clip.stretch_mode = "fit_to_clip";
+        }
+        if (origCurve) {
+          const shift = clip.timeline_start_bar - origStart;
+          clip.gain_curve = origCurve.map((p) => ({
+            bar_offset: clamp(Number(p.bar_offset ?? 0) - shift, 0, clip.timeline_duration_bars),
+            gain_db: Number(p.gain_db ?? 0),
+          }));
+        }
+        el.style.left = `${clip.timeline_start_bar * state.barWidthPx}px`;
+        el.style.width = `${Math.max(20, clip.timeline_duration_bars * state.barWidthPx)}px`;
+        head.querySelector("span").textContent = `${style.label} · ${clip.timeline_duration_bars}b`;
+        badgesWrap.innerHTML = buildClipBadgesHtml(clip);
+        updateClipSvgAndFadeHandles(el, clip);
+        syncClipKeyframesDom(el, clip);
+        state.dirty = true;
+      } else if (isResizeRight) {
+        const rawDur = origDur + deltaBars;
+        const snappedDur = Math.round(rawDur / snap) * snap;
+        const maxDur = Math.max(0.25, totalBars - origStart);
+        clip.timeline_duration_bars = Math.round(clamp(snappedDur, 0.25, maxDur) * 1000) / 1000;
+        if (!clip.loop) {
+          clip.stretch_mode = "fit_to_clip";
+        }
+        if (origCurve) {
+          clip.gain_curve = origCurve.map((p) => ({
+            bar_offset: clamp(Number(p.bar_offset ?? 0), 0, clip.timeline_duration_bars),
+            gain_db: Number(p.gain_db ?? 0),
+          }));
         }
         el.style.width = `${Math.max(20, clip.timeline_duration_bars * state.barWidthPx)}px`;
         head.querySelector("span").textContent = `${style.label} · ${clip.timeline_duration_bars}b`;
+        badgesWrap.innerHTML = buildClipBadgesHtml(clip);
+        updateClipSvgAndFadeHandles(el, clip);
+        syncClipKeyframesDom(el, clip);
+        state.dirty = true;
       } else {
         const rawStart = origStart + deltaBars;
         const snappedStart = Math.max(0, Math.round(rawStart / snap) * snap);
         clip.timeline_start_bar = clamp(snappedStart, 0, Math.max(0, totalBars - origDur));
         el.style.left = `${clip.timeline_start_bar * state.barWidthPx}px`;
+        if (Math.abs(clip.timeline_start_bar - origStart) > 0.001) {
+          state.dirty = true;
+        }
       }
-      state.dirty = true;
       renderClipInspector();
     };
 
@@ -1954,15 +2512,18 @@ function createClipElement(clip, style) {
       el.classList.remove("dragging");
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
-      if (
-        preDragArrangement &&
-        (Math.abs(clip.timeline_start_bar - origStart) > 0.001 || Math.abs(clip.timeline_duration_bars - origDur) > 0.001)
-      ) {
-        pushUndoSnapshot(isResize ? "Resize clip" : "Move clip", preDragArrangement);
+      const hasChanged =
+        Math.abs(clip.timeline_start_bar - origStart) > 0.001 ||
+        Math.abs(clip.timeline_duration_bars - origDur) > 0.001;
+      if (hasChanged) {
+        if (isResize) normalizeGainCurve(clip);
+        if (preDragArrangement) {
+          pushUndoSnapshot(isResize ? "Resize clip" : "Move clip", preDragArrangement);
+        }
+        engine.onArrangementSwapped();
+        renderMixerAndTimeline();
+        renderMixRibbon();
       }
-      engine.onArrangementSwapped();
-      renderMixerAndTimeline();
-      renderMixRibbon();
     };
 
     window.addEventListener("pointermove", onMove);
@@ -2002,7 +2563,6 @@ function drawClipWaveform(canvas, clip, color) {
       const barH = Math.max(2, peak * h * 0.72);
       ctx.fillRect(i * 3, midY - barH / 2, 2, barH);
     }
-    drawClipEnvelopeOverlay(ctx, clip, w, h, color);
     return;
   }
 
@@ -2023,30 +2583,6 @@ function drawClipWaveform(canvas, clip, color) {
     const barH = Math.max(2, amp * h * 0.68);
     ctx.fillRect(i * 3, midY - barH / 2, 2, barH);
   }
-  drawClipEnvelopeOverlay(ctx, clip, w, h, color);
-}
-
-function drawClipEnvelopeOverlay(ctx, clip, w, h, color) {
-  const start = Number(clip.timeline_start_bar || 0);
-  const dur = Math.max(0.1, Number(clip.timeline_duration_bars || 1));
-  const samples = Math.max(16, Math.min(80, Math.floor(w / 4)));
-  const baseGain = Math.max(0.01, dbToGain(Number(clip.gain_db || 0)));
-
-  ctx.save();
-  ctx.beginPath();
-  for (let i = 0; i <= samples; i++) {
-    const frac = i / samples;
-    const bPos = start + frac * dur;
-    const relEnv = clamp(evalClipEnvelopeLinear(clip, bPos) / baseGain, 0, 1.5);
-    const x = frac * w;
-    const y = h - clamp(relEnv / 1.25, 0.04, 0.95) * (h - 6) - 3;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.strokeStyle = Array.isArray(clip.gain_curve) && clip.gain_curve.length ? "#ffffffcc" : `${color}aa`;
-  ctx.lineWidth = Array.isArray(clip.gain_curve) && clip.gain_curve.length ? 1.5 : 1;
-  ctx.stroke();
-  ctx.restore();
 }
 
 function renderRuler() {
@@ -2207,6 +2743,19 @@ function renderClipInspector() {
   dom.inspFadeIn.value = Number(clip.fade_in_beats || 0);
   dom.inspFadeOut.value = Number(clip.fade_out_beats || 0);
 
+  if (dom.btnToggleDisableClip) {
+    const isDisabled = Boolean(clip.disabled);
+    dom.btnToggleDisableClip.textContent = isDisabled ? "✓ Enable" : "⊘ Disable";
+    dom.btnToggleDisableClip.classList.toggle("active", isDisabled);
+  }
+  const kfCount = Array.isArray(clip.gain_curve) ? clip.gain_curve.length : 0;
+  if (dom.inspKfCount) {
+    dom.inspKfCount.textContent = `${kfCount} pt${kfCount === 1 ? "" : "s"}`;
+  }
+  if (dom.btnResetGainCurve) {
+    dom.btnResetGainCurve.disabled = kfCount === 0;
+  }
+
   const hpf = Number(clip.filter?.highpass_hz || 0);
   dom.inspHighpass.value = hpf;
   dom.inspHpfVal.textContent = hpf > 0 ? `${hpf} Hz` : "Off";
@@ -2216,6 +2765,98 @@ function renderClipInspector() {
   dom.inspVisPriVal.textContent = String(visPri);
   dom.inspVisualMode.value = clip.visual_mode || "auto";
   dom.inspRationale.value = clip.rationale || "";
+}
+
+function deleteSelectedClip() {
+  const clip = getSelectedClip();
+  if (!clip || !state.arrangement) return;
+  pushUndoSnapshot("Delete clip");
+  state.arrangement.clips = (state.arrangement.clips || []).filter((c) => norm(c.clip_id) !== norm(clip.clip_id));
+  state.selectedClipId = null;
+  state.dirty = true;
+  engine.onArrangementSwapped();
+  renderMixerAndTimeline();
+  renderMixRibbon();
+  renderClipInspector();
+  showToast("Removed clip from timeline");
+}
+
+function toggleDisableSelectedClip() {
+  const clip = getSelectedClip();
+  if (!clip || !state.arrangement) return;
+  const nextDisabled = !Boolean(clip.disabled);
+  pushUndoSnapshot(nextDisabled ? "Disable clip" : "Enable clip");
+  clip.disabled = nextDisabled;
+  state.dirty = true;
+  engine.onArrangementSwapped();
+  renderMixerAndTimeline();
+  renderMixRibbon();
+  renderClipInspector();
+  showToast(nextDisabled ? "Clip disabled (muted)" : "Clip enabled");
+}
+
+function parkSelectedClip() {
+  const clip = getSelectedClip();
+  if (!clip || !state.arrangement) return;
+  pushUndoSnapshot("Park clip");
+  state.arrangement.parked_clips = Array.isArray(state.arrangement.parked_clips)
+    ? state.arrangement.parked_clips
+    : [];
+  const parkedCopy = deepClone(clip);
+  state.arrangement.clips = (state.arrangement.clips || []).filter((c) => norm(c.clip_id) !== norm(clip.clip_id));
+  state.arrangement.parked_clips.push(parkedCopy);
+  state.parkedBinsOpen[norm(clip.track_id)] = true;
+  state.selectedClipId = null;
+  state.dirty = true;
+  engine.onArrangementSwapped();
+  renderMixerAndTimeline();
+  renderMixRibbon();
+  renderClipInspector();
+  showToast(`Parked ${getStemStyle(clip.stem).label} clip in bin`);
+}
+
+function restoreParkedClip(clipId, ev = null) {
+  const arr = state.arrangement;
+  if (!arr || !Array.isArray(arr.parked_clips)) return;
+  const idx = arr.parked_clips.findIndex((c) => norm(c.clip_id) === norm(clipId));
+  if (idx < 0) return;
+
+  pushUndoSnapshot("Restore parked clip");
+  const [restored] = arr.parked_clips.splice(idx, 1);
+  const clipCopy = deepClone(restored);
+  const totalBars = Number(arr.master?.total_bars || 40);
+  const dur = Math.max(0.25, Number(clipCopy.timeline_duration_bars || 1));
+
+  if (ev?.shiftKey) {
+    const snap = state.snapBars || 0.25;
+    const snappedPlayhead = Math.round(engine.playheadBar / snap) * snap;
+    clipCopy.timeline_start_bar = clamp(snappedPlayhead, 0, Math.max(0, totalBars - dur));
+  } else {
+    const savedStart = Number(clipCopy.timeline_start_bar ?? clipCopy.start_bar ?? 0);
+    clipCopy.timeline_start_bar = clamp(savedStart, 0, Math.max(0, totalBars - dur));
+  }
+
+  arr.clips = Array.isArray(arr.clips) ? arr.clips : [];
+  arr.clips.push(clipCopy);
+  state.selectedClipId = clipCopy.clip_id;
+  state.dirty = true;
+  engine.onArrangementSwapped();
+  renderMixerAndTimeline();
+  renderMixRibbon();
+  renderClipInspector();
+  showToast(`Restored clip to Bar ${Number(clipCopy.timeline_start_bar) + 1}`);
+}
+
+function deleteParkedClip(clipId) {
+  const arr = state.arrangement;
+  if (!arr || !Array.isArray(arr.parked_clips)) return;
+  const exists = arr.parked_clips.some((c) => norm(c.clip_id) === norm(clipId));
+  if (!exists) return;
+  pushUndoSnapshot("Delete parked clip");
+  arr.parked_clips = arr.parked_clips.filter((c) => norm(c.clip_id) !== norm(clipId));
+  state.dirty = true;
+  renderMixerAndTimeline();
+  showToast("Deleted parked clip");
 }
 
 function bindInspectorControls() {
@@ -2256,9 +2897,10 @@ function bindInspectorControls() {
 
   dom.inspDurationBars.addEventListener("change", () => {
     const dur = parseFloat(dom.inspDurationBars.value);
-    if (!Number.isNaN(dur) && dur > 0) {
+    if (!Number.isNaN(dur) && dur >= 0.25) {
       updateSelected((c) => {
         c.timeline_duration_bars = dur;
+        normalizeGainCurve(c);
       }, true, "Change clip duration");
     }
   });
@@ -2282,14 +2924,45 @@ function bindInspectorControls() {
   dom.inspFadeIn.addEventListener("change", () => {
     updateSelected((c) => {
       c.fade_in_beats = Math.max(0, parseFloat(dom.inspFadeIn.value) || 0);
-    }, false, "Adjust fade-in");
+    }, true, "Adjust fade-in");
   });
 
   dom.inspFadeOut.addEventListener("change", () => {
     updateSelected((c) => {
       c.fade_out_beats = Math.max(0, parseFloat(dom.inspFadeOut.value) || 0);
-    }, false, "Adjust fade-out");
+    }, true, "Adjust fade-out");
   });
+
+  if (dom.btnAddKfAtPlayhead) {
+    dom.btnAddKfAtPlayhead.addEventListener("click", () => {
+      const clip = getSelectedClip();
+      if (!clip) return;
+      const start = Number(clip.timeline_start_bar || 0);
+      const dur = Math.max(0.25, Number(clip.timeline_duration_bars || 1));
+      const rawOffset = engine.playheadBar - start;
+      const clampedOffset = clamp(rawOffset, 0, dur);
+      const curDb = evalGainCurveDb(clip, clampedOffset);
+      addKeyframeToClip(clip, clampedOffset, curDb);
+      const outside = rawOffset < 0 || rawOffset > dur;
+      showToast(
+        outside
+          ? `Added keyframe at clip edge (${(start + clampedOffset + 1).toFixed(2)}b)`
+          : `Added keyframe at Bar ${(start + clampedOffset + 1).toFixed(2)}`
+      );
+    });
+  }
+
+  if (dom.btnResetGainCurve) {
+    dom.btnResetGainCurve.addEventListener("click", () => {
+      const clip = getSelectedClip();
+      if (!clip || !Array.isArray(clip.gain_curve) || clip.gain_curve.length === 0) return;
+      updateSelected((c) => {
+        delete c.gain_curve;
+      }, true, "Reset volume curve");
+      renderClipInspector();
+      showToast("Reset clip volume curve");
+    });
+  }
 
   dom.inspHighpass.addEventListener("pointerdown", captureSliderPreSnap);
   dom.inspHighpass.addEventListener("input", () => {
@@ -2358,19 +3031,9 @@ function bindInspectorControls() {
     showToast(`Duplicated clip to Bar ${copy.timeline_start_bar + 1}`);
   });
 
-  dom.btnDeleteClip.addEventListener("click", () => {
-    const clip = getSelectedClip();
-    if (!clip || !state.arrangement) return;
-    pushUndoSnapshot("Delete clip");
-    state.arrangement.clips = state.arrangement.clips.filter((c) => norm(c.clip_id) !== norm(clip.clip_id));
-    state.selectedClipId = null;
-    state.dirty = true;
-    engine.onArrangementSwapped();
-    renderMixerAndTimeline();
-    renderMixRibbon();
-    renderClipInspector();
-    showToast("Removed clip from timeline");
-  });
+  dom.btnDeleteClip.addEventListener("click", deleteSelectedClip);
+  if (dom.btnToggleDisableClip) dom.btnToggleDisableClip.addEventListener("click", toggleDisableSelectedClip);
+  if (dom.btnParkClip) dom.btnParkClip.addEventListener("click", parkSelectedClip);
 }
 
 // ===========================================================================
@@ -2867,6 +3530,7 @@ function computeTrackEnergyAtBar(barPos) {
   for (const tr of arr.tracks) rawByTrack.set(norm(tr.track_id), 0);
 
   for (const clip of arr.clips || []) {
+    if (clip.disabled) continue;
     const start = Number(clip.timeline_start_bar || 0);
     const dur = Math.max(0.1, Number(clip.timeline_duration_bars || 1));
     if (barPos < start || barPos > start + dur) continue;
@@ -3203,7 +3867,7 @@ function bindGlobalControls() {
   // Keyboard shortcuts (ignored when typing in inputs/textareas)
   window.addEventListener("keydown", (ev) => {
     const tag = norm(ev.target?.tagName);
-    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (tag === "input" || tag === "textarea" || tag === "select" || ev.target?.isContentEditable) return;
 
     if ((ev.ctrlKey || ev.metaKey) && norm(ev.key) === "z") {
       ev.preventDefault();
@@ -3215,6 +3879,30 @@ function bindGlobalControls() {
       ev.preventDefault();
       performRedo();
       return;
+    }
+
+    if ((ev.key === "Delete" || ev.key === "Backspace") && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      if (getSelectedClip()) {
+        ev.preventDefault();
+        deleteSelectedClip();
+        return;
+      }
+    }
+
+    if (norm(ev.key) === "m" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      if (getSelectedClip()) {
+        ev.preventDefault();
+        toggleDisableSelectedClip();
+        return;
+      }
+    }
+
+    if (norm(ev.key) === "p" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      if (getSelectedClip()) {
+        ev.preventDefault();
+        parkSelectedClip();
+        return;
+      }
     }
 
     if (ev.code === "Space") {

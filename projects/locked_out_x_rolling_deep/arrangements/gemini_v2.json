@@ -1,0 +1,1240 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "Locked Out X Rolling Deep",
+  "mode": "hybrid",
+  "iteration": 2,
+  "generator": {
+    "provider": "gemini",
+    "model": "gemini-4-neon",
+    "notes": "Round 2 Continuous Overlapping Blend upgrade over v1: (1) Eliminated all hard section seams by maintaining continuous Act 1 stems across bars 8 and 16 and staggering 1.5-4 bar overlapping crossfades across bars 24, 28, 44, 60, 68, and 84 so >=3 stems span every section boundary; (2) Eliminated all V-shaped dip-to-zero fades and both 2-beat silence dropouts (27.5-28.0 and 67.5-68.0): incoming drop stems enter at full punch (fade_in_beats=0.1) while outgoing stems remain active and duck gently (-4 to -6 dB) over 1.5-2 bars after the boundary, and back-to-back vocal exchanges use 0.1-beat de-click fades plus echo/reverb tails; (3) Sustained >=80% cross-track overlap via HPF-carved guitar/synth layers, HPF percussion, and 4:3 metric phrasing; (4) Applied stretch_mode='fit_to_clip' across all non-looped vocal and instrumental chunks; (5) Enabled stem_source='external_found' on all rolling_deep vocals (conf 0.6278) and instrumental (conf 0.7804) clips per external_manifest.json (keeping rolling_deep drums at 'separated' since external conf 0.1418 < 0.25)."
+  },
+  "master": {
+    "bpm": 103.36,
+    "tempo_automation": [
+      {
+        "bar": 24,
+        "bpm": 103.36,
+        "curve": "step"
+      },
+      {
+        "bar": 28,
+        "bpm": 143.58,
+        "curve": "linear"
+      }
+    ],
+    "key": "C major",
+    "camelot": "8B",
+    "time_signature": "4/4",
+    "total_bars": 90
+  },
+  "compatibility_scores": {
+    "harmonic": 0.92,
+    "rhythmic": 0.87,
+    "spectral_balance": 0.93,
+    "overall": 0.91,
+    "camelot_distance": 1,
+    "predicted_user_rating": 0.91,
+    "sub_bass_clash_guard_applied": true
+  },
+  "video_plan": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "cut_density_mode": "energy_wave",
+    "split_screen_on_dual_vocals": true,
+    "frame_locked": true,
+    "lip_sync_vocal_priority": true,
+    "encoder": "auto"
+  },
+  "tracks": [
+    {
+      "track_id": "locked_out",
+      "title": "Locked Out of Heaven",
+      "artist": "Bruno Mars",
+      "source_bpm": 143.58,
+      "source_key": "C major",
+      "source_camelot": "8B",
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "normal",
+      "video_source": "media/locked_out.mp4",
+      "video_audio_offset_sec": 0.0
+    },
+    {
+      "track_id": "rolling_deep",
+      "title": "Rolling in the Deep",
+      "artist": "Adele",
+      "source_bpm": 103.36,
+      "source_key": "G minor",
+      "source_camelot": "6A",
+      "pitch_shift_semitones": 2,
+      "stretch_mode": "normal",
+      "video_source": "media/rolling_deep.mp4",
+      "video_audio_offset_sec": 0.0
+    }
+  ],
+  "pinned_moments": [],
+  "sections": [
+    {
+      "name": "Act 1 Intro - Adele Stomp & Bruno Shimmer",
+      "start_bar": 0,
+      "end_bar": 8,
+      "energy": 0.44,
+      "blend_note": "Establish Adele's native 103.36 BPM stomp groove and studio instrumental while Bruno's HPF guitar shimmer and light percussion layer smoothly by bar 2-4."
+    },
+    {
+      "name": "Act 1 Tease - Pre-Chorus Elevation",
+      "start_bar": 8,
+      "end_bar": 16,
+      "energy": 0.60,
+      "blend_note": "Continuous Adele groove gains bass at bar 7 while Bruno's filtered synth riff and vocal tease weave cleanly through pre-chorus breath pockets."
+    },
+    {
+      "name": "Act 1 Peak - Rolling in the Deep Chorus 1",
+      "start_bar": 16,
+      "end_bar": 24,
+      "energy": 0.86,
+      "blend_note": "Continuous Act 1 stems explode into Chorus 1 external studio vocals and instrumental layered beneath HPF-carved Bruno chorus synths and percussion."
+    },
+    {
+      "name": "Wide-BPM Bridge - Linear Tempo Ramp",
+      "start_bar": 24,
+      "end_bar": 28,
+      "energy": 0.56,
+      "blend_note": "Zero-dropout linear tempo ramp 103.36 -> 143.58 BPM across bars 24-28: Adele breakdown vocal + claps overlap cleanly with Bruno guitar swell and HPF snare build."
+    },
+    {
+      "name": "Act 2 Lock-In - Bruno Verse Over 4:3 Guitar Bed",
+      "start_bar": 28,
+      "end_bar": 44,
+      "energy": 0.74,
+      "blend_note": "Bruno's native 143.58 BPM verse slams cleanly at bar 28 while outgoing bridge layers pull back after lock-in and Adele's 4:3 external instrumental weaves underneath."
+    },
+    {
+      "name": "Peak Mashup - Chorus Call & Response",
+      "start_bar": 44,
+      "end_bar": 60,
+      "energy": 0.94,
+      "blend_note": "Chorus 1 slams cleanly at bar 44 while verse stems taper over 44-46; Bruno and Adele trade hooks (44-52, 52-56, 56-60) with zero vocal dip."
+    },
+    {
+      "name": "Breakdown & Role Swap",
+      "start_bar": 60,
+      "end_bar": 68,
+      "energy": 0.46,
+      "blend_note": "Bruno's testify chord bed enters early at bar 58 before Chorus 1 drums taper across 60-62; Bruno (60-64) hands off to Adele's rising hook and snare build (64-68)."
+    },
+    {
+      "name": "Final Climax - Dual Hook Synthesis",
+      "start_bar": 68,
+      "end_bar": 84,
+      "energy": 0.98,
+      "blend_note": "Full-energy 4-bar call-and-response between Bruno Chorus 2 and Adele Final Chorus belts over continuous drums and sidechain-ducked studio textures."
+    },
+    {
+      "name": "Outro - Staggered Instrumental Dissolve",
+      "start_bar": 84,
+      "end_bar": 90,
+      "energy": 0.30,
+      "blend_note": "Climax stems carry smoothly past bar 84 into staggered outro layers: bass exits at 87.5, Adele HPF claps at 88.5, Bruno drums at 89, guitar echo resolves at 90."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "act1_adele_drums",
+      "track_id": "rolling_deep",
+      "stem": "drums",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 26,
+      "source_start_sec": 23.708,
+      "source_end_sec": 83.127,
+      "gain_db": -0.3,
+      "fade_in_beats": 1.0,
+      "fade_out_beats": 4.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -2.0 },
+        { "bar_offset": 1.0, "gain_db": 0.0 },
+        { "bar_offset": 24.0, "gain_db": 0.0 },
+        { "bar_offset": 26.0, "gain_db": -5.0 }
+      ],
+      "visual_priority": 5,
+      "rationale": "Continuous Act 1 stomp-to-Chorus-1 drums with zero dips at bars 8 and 16, pulling back gently over bars 24-26 after bridge claps are locked in."
+    },
+    {
+      "clip_id": "act1_adele_inst",
+      "track_id": "rolling_deep",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 26.5,
+      "source_start_sec": 23.708,
+      "source_end_sec": 84.265,
+      "gain_db": -4.8,
+      "fade_in_beats": 2.0,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 120,
+        "mid_db": -2.0
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -3.0 },
+        { "bar_offset": 1.0, "gain_db": 0.0 },
+        { "bar_offset": 24.5, "gain_db": 0.0 },
+        { "bar_offset": 26.5, "gain_db": -5.5 }
+      ],
+      "visual_priority": 4,
+      "rationale": "Continuous external studio instrumental across Act 1 (zero boundary dips at 8/16), pulling back gently after bridge guitars swell in."
+    },
+    {
+      "clip_id": "act1_adele_vocals",
+      "track_id": "rolling_deep",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 23.5,
+      "source_start_sec": 23.708,
+      "source_end_sec": 77.415,
+      "gain_db": 0.8,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 0.15,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 3.0,
+        "reverb_send": 0.22
+      },
+      "visual_priority": 10,
+      "rationale": "Continuous external studio Adele Verse -> Pre-Chorus -> Chorus 1 vocals handing directly into the Bar 23.5 breakdown vocal with de-click + echo tail."
+    },
+    {
+      "clip_id": "act1_adele_bass",
+      "track_id": "rolling_deep",
+      "stem": "bass",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 7,
+      "timeline_duration_bars": 18.5,
+      "source_start_sec": 39.706,
+      "source_end_sec": 81.990,
+      "gain_db": -0.8,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 4.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6.0 },
+        { "bar_offset": 1.0, "gain_db": 0.0 },
+        { "bar_offset": 17.0, "gain_db": 0.0 },
+        { "bar_offset": 18.5, "gain_db": -5.0 }
+      ],
+      "visual_priority": 4,
+      "rationale": "Adele bassline enters 1 bar ahead of bar 8, anchors pre-chorus and Chorus 1 continuously, and pulls back smoothly past bar 24."
+    },
+    {
+      "clip_id": "act1_intro_bruno_other",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 2,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 4.598,
+      "source_end_sec": 20.921,
+      "gain_db": -5.5,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 380,
+        "lowpass_hz": 3200,
+        "mid_db": -2.0
+      },
+      "fx": {
+        "reverb_send": 0.20
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6.0 },
+        { "bar_offset": 1.5, "gain_db": 0.0 },
+        { "bar_offset": 8.0, "gain_db": 0.0 },
+        { "bar_offset": 10.0, "gain_db": -5.0 }
+      ],
+      "visual_priority": 6,
+      "rationale": "HPF'd Bruno syncopated guitar shimmer swells in at bar 2 and stays at full blend across bar 8 until act1_tease_bruno_other locks in at bar 10."
+    },
+    {
+      "clip_id": "act1_intro_bruno_drums",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 4,
+      "timeline_duration_bars": 6.5,
+      "source_start_sec": 6.223,
+      "source_end_sec": 16.835,
+      "gain_db": -5.5,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 260,
+        "lowpass_hz": 9000
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6.0 },
+        { "bar_offset": 1.5, "gain_db": 0.0 },
+        { "bar_offset": 5.0, "gain_db": 0.0 },
+        { "bar_offset": 6.5, "gain_db": -5.0 }
+      ],
+      "visual_priority": 4,
+      "rationale": "High-passed Bruno top-percussion layer builds pocket continuity across bar 8."
+    },
+    {
+      "clip_id": "act1_tease_bruno_other",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 10,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 51.943,
+      "source_end_sec": 68.267,
+      "gain_db": -4.8,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 360,
+        "lowpass_hz": 3400,
+        "mid_db": -2.0
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.24
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6.0 },
+        { "bar_offset": 1.5, "gain_db": 0.0 },
+        { "bar_offset": 8.0, "gain_db": 0.0 },
+        { "bar_offset": 10.0, "gain_db": -5.0 }
+      ],
+      "visual_priority": 6,
+      "rationale": "Overlaps act1_intro_bruno_other across bars 10-12 and carries across bar 16 until act1_chorus_bruno_accent takes over at 18."
+    },
+    {
+      "clip_id": "act1_chorus_bruno_accent",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 18,
+      "timeline_duration_bars": 8.5,
+      "source_start_sec": 58.491,
+      "source_end_sec": 72.353,
+      "gain_db": -4.8,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 380,
+        "lowpass_hz": 3400
+      },
+      "fx": {
+        "reverb_send": 0.25
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6.0 },
+        { "bar_offset": 1.5, "gain_db": 0.0 },
+        { "bar_offset": 6.5, "gain_db": 0.0 },
+        { "bar_offset": 8.5, "gain_db": -5.0 }
+      ],
+      "visual_priority": 5,
+      "rationale": "Bruno chorus synth shimmer overlaps act1_tease_bruno_other (18-20) and carries across bar 24 into bridge_ramp_bruno_guitar."
+    },
+    {
+      "clip_id": "act1_chorus_bruno_drums",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 20,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 64.993,
+      "source_end_sec": 74.815,
+      "gain_db": -5.0,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 280,
+        "lowpass_hz": 9000
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6.0 },
+        { "bar_offset": 1.5, "gain_db": 0.0 },
+        { "bar_offset": 4.5, "gain_db": 0.0 },
+        { "bar_offset": 6.0, "gain_db": -5.0 }
+      ],
+      "visual_priority": 4,
+      "rationale": "High-passed Bruno percussion layer glues Chorus 1 across bar 24 into the bridge ramp."
+    },
+    {
+      "clip_id": "bridge_adele_claps",
+      "track_id": "rolling_deep",
+      "stem": "drums",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 23,
+      "timeline_duration_bars": 5.5,
+      "source_start_sec": 151.719,
+      "source_end_sec": 160.845,
+      "gain_db": -3.2,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 3.0,
+      "eq": {
+        "highpass_hz": 360
+      },
+      "fx": {
+        "echo_out_beats": 2.0,
+        "reverb_send": 0.25
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -5.0 },
+        { "bar_offset": 1.0, "gain_db": 0.0 },
+        { "bar_offset": 4.5, "gain_db": 0.0 },
+        { "bar_offset": 5.5, "gain_db": -5.0 }
+      ],
+      "visual_priority": 5,
+      "rationale": "Sub-stripped Adele handclaps lock in 1 bar before bar 24, ride the tempo ramp, and pull back after bar 28."
+    },
+    {
+      "clip_id": "bridge_adele_acapella",
+      "track_id": "rolling_deep",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 23.5,
+      "timeline_duration_bars": 4.5,
+      "source_start_sec": 170.040,
+      "source_end_sec": 177.935,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.15,
+      "fade_out_beats": 1.0,
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 4.0,
+        "reverb_send": 0.30
+      },
+      "visual_priority": 10,
+      "rationale": "External studio Adele breakdown vocal spanning bar 24 and echoing cleanly into bar 28 with zero dropout."
+    },
+    {
+      "clip_id": "bridge_ramp_bruno_guitar",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 24.5,
+      "timeline_duration_bars": 6.0,
+      "source_start_sec": 4.598,
+      "source_end_sec": 14.396,
+      "gain_db": -2.5,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 240
+      },
+      "fx": {
+        "reverb_send": 0.24
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6.0 },
+        { "bar_offset": 2.0, "gain_db": 0.0 },
+        { "bar_offset": 4.0, "gain_db": 0.0 },
+        { "bar_offset": 6.0, "gain_db": -5.0 }
+      ],
+      "visual_priority": 7,
+      "rationale": "Bruno guitar riff swells across the 103.36 -> 143.58 BPM ramp and remains present until act2_verse_bruno_other locks in past bar 28."
+    },
+    {
+      "clip_id": "bridge_ramp_bruno_snare",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 25.0,
+      "timeline_duration_bars": 4.5,
+      "source_start_sec": 128.662,
+      "source_end_sec": 136.046,
+      "gain_db": -2.2,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 3.0,
+      "eq": {
+        "highpass_hz": 300
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6.0 },
+        { "bar_offset": 2.0, "gain_db": 0.0 },
+        { "bar_offset": 3.25, "gain_db": 0.0 },
+        { "bar_offset": 4.5, "gain_db": -5.0 }
+      ],
+      "visual_priority": 5,
+      "rationale": "HPF'd snare build ramps smoothly across bar 28 and pulls back over 28-29.5 after Act 2 drums hit."
+    },
+    {
+      "clip_id": "bridge_adele_inst",
+      "track_id": "rolling_deep",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 25.0,
+      "timeline_duration_bars": 7.0,
+      "source_start_sec": 172.524,
+      "source_end_sec": 184.274,
+      "gain_db": -5.5,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 260,
+        "lowpass_hz": 3200,
+        "mid_db": -2.0
+      },
+      "fx": {
+        "reverb_send": 0.25
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6.0 },
+        { "bar_offset": 1.5, "gain_db": 0.0 },
+        { "bar_offset": 5.0, "gain_db": 0.0 },
+        { "bar_offset": 7.0, "gain_db": -5.5 }
+      ],
+      "visual_priority": 5,
+      "rationale": "External studio Adele breakdown chords overlap act1_adele_inst (25-26.5) and bridge across bar 28 into act2_adele_inst_groove."
+    },
+    {
+      "clip_id": "act2_verse_bruno_drums",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 28,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 4.598,
+      "source_end_sec": 33.971,
+      "gain_db": 0.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 4.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0.0 },
+        { "bar_offset": 16.0, "gain_db": 0.0 },
+        { "bar_offset": 18.0, "gain_db": -5.0 }
+      ],
+      "visual_priority": 5,
+      "rationale": "Act 2 Bruno drums slam at bar 28 (de-click only, no dip) and carry 2 bars past bar 44 while Chorus 1 drums enter."
+    },
+    {
+      "clip_id": "act2_verse_bruno_bass",
+      "track_id": "locked_out",
+      "stem": "bass",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 28,
+      "timeline_duration_bars": 17.5,
+      "source_start_sec": 4.598,
+      "source_end_sec": 33.158,
+      "gain_db": -0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 4.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0.0 },
+        { "bar_offset": 16.0, "gain_db": 0.0 },
+        { "bar_offset": 17.5, "gain_db": -5.0 }
+      ],
+      "visual_priority": 4,
+      "rationale": "Bruno pocket bassline locks at bar 28 and tapers smoothly over 44-45.5."
+    },
+    {
+      "clip_id": "act2_verse_bruno_other",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 28,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 4.598,
+      "source_end_sec": 33.971,
+      "gain_db": -3.2,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 150,
+        "mid_db": -2.5
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0.0 },
+        { "bar_offset": 16.0, "gain_db": 0.0 },
+        { "bar_offset": 18.0, "gain_db": -5.0 }
+      ],
+      "visual_priority": 5,
+      "rationale": "Bruno verse guitar/synth bed enters cleanly at bar 28 and overlaps past bar 44."
+    },
+    {
+      "clip_id": "act2_verse_bruno_vocals",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 29,
+      "timeline_duration_bars": 15,
+      "source_start_sec": 6.223,
+      "source_end_sec": 30.720,
+      "gain_db": 0.8,
+      "fade_in_beats": 0.15,
+      "fade_out_beats": 0.15,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.20
+      },
+      "visual_priority": 10,
+      "rationale": "Bruno Verse 1 lead vocal locked at 143.58 BPM handing directly into Chorus 1 vocal."
+    },
+    {
+      "clip_id": "act2_adele_inst_groove",
+      "track_id": "rolling_deep",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 30,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 78.553,
+      "source_end_sec": 110.550,
+      "gain_db": -6.2,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 240,
+        "lowpass_hz": 3200,
+        "mid_db": -2.5
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6.0 },
+        { "bar_offset": 1.5, "gain_db": 0.0 },
+        { "bar_offset": 16.0, "gain_db": 0.0 },
+        { "bar_offset": 18.0, "gain_db": -5.0 }
+      ],
+      "visual_priority": 5,
+      "rationale": "4:3 metric-matched external studio Adele verse instrumental (14 source bars -> 18 master bars) spanning past bar 44 into peak_adele_inst_layer."
+    },
+    {
+      "clip_id": "act2_adele_claps_build",
+      "track_id": "rolling_deep",
+      "stem": "drums",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 38,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 151.719,
+      "source_end_sec": 165.419,
+      "gain_db": -5.0,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 360
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6.0 },
+        { "bar_offset": 2.0, "gain_db": 0.0 },
+        { "bar_offset": 6.0, "gain_db": 0.0 },
+        { "bar_offset": 8.0, "gain_db": -5.0 }
+      ],
+      "visual_priority": 4,
+      "rationale": "4:3-aligned HPF Adele handclaps lift pre-chorus momentum across bar 44."
+    },
+    {
+      "clip_id": "peak_bruno_drums",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 58.491,
+      "source_end_sec": 87.864,
+      "gain_db": 0.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 4.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0.0 },
+        { "bar_offset": 16.0, "gain_db": 0.0 },
+        { "bar_offset": 18.0, "gain_db": -5.0 }
+      ],
+      "visual_priority": 5,
+      "rationale": "Chorus 1 driving drum kit slams cleanly at bar 44 and tapers across bars 60-62 after breakdown_bruno_other locks in."
+    },
+    {
+      "clip_id": "peak_bruno_bass",
+      "track_id": "locked_out",
+      "stem": "bass",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 17.5,
+      "source_start_sec": 58.491,
+      "source_end_sec": 87.040,
+      "gain_db": -0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 4.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0.0 },
+        { "bar_offset": 16.0, "gain_db": 0.0 },
+        { "bar_offset": 17.5, "gain_db": -5.5 }
+      ],
+      "visual_priority": 4,
+      "rationale": "Chorus 1 bassline enters full-impact at bar 44 and pulls back gently across bar 60."
+    },
+    {
+      "clip_id": "peak_bruno_other",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 58.491,
+      "source_end_sec": 87.864,
+      "gain_db": -3.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 165,
+        "mid_db": -2.5
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0.0 },
+        { "bar_offset": 8.0, "gain_db": -1.5 },
+        { "bar_offset": 16.0, "gain_db": -1.5 },
+        { "bar_offset": 18.0, "gain_db": -6.0 }
+      ],
+      "visual_priority": 4,
+      "rationale": "Chorus 1 synths/guitar carry smoothly across bar 60 into Breakdown."
+    },
+    {
+      "clip_id": "peak_bruno_vocals_a",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 58.491,
+      "source_end_sec": 71.541,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.22
+      },
+      "visual_priority": 10,
+      "rationale": "Bruno Chorus 1 hook handing directly to Adele at bar 52 via de-click + echo tail."
+    },
+    {
+      "clip_id": "peak_adele_inst_layer",
+      "track_id": "rolling_deep",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 46,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 115.124,
+      "source_end_sec": 145.984,
+      "gain_db": -5.5,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 210,
+        "lowpass_hz": 3600,
+        "mid_db": -2.5
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6.0 },
+        { "bar_offset": 2.0, "gain_db": 0.0 },
+        { "bar_offset": 16.0, "gain_db": 0.0 },
+        { "bar_offset": 18.0, "gain_db": -5.5 }
+      ],
+      "visual_priority": 5,
+      "rationale": "4:3 external studio Adele chorus instrumental overlaps act2_adele_inst_groove (46-48) and carries across bar 60 into breakdown_adele_inst."
+    },
+    {
+      "clip_id": "peak_adele_vocals_answer",
+      "track_id": "rolling_deep",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 52,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 115.124,
+      "source_end_sec": 121.974,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 120
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 9,
+      "rationale": "External studio Adele Chorus 1 belt ('We could have had it all') in 4:3 metric lock with zero seam dip."
+    },
+    {
+      "clip_id": "peak_bruno_vocals_b",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 56,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 78.066,
+      "source_end_sec": 84.590,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 3.0,
+        "reverb_send": 0.24
+      },
+      "visual_priority": 10,
+      "rationale": "Bruno answers back ('Can I just stay here') handing cleanly into breakdown at bar 60."
+    },
+    {
+      "clip_id": "breakdown_bruno_other",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 58,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 185.806,
+      "source_end_sec": 205.822,
+      "gain_db": -2.5,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 150,
+        "lowpass_hz": 4000
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6.0 },
+        { "bar_offset": 1.5, "gain_db": 0.0 },
+        { "bar_offset": 10.0, "gain_db": 0.0 },
+        { "bar_offset": 12.0, "gain_db": -5.5 }
+      ],
+      "visual_priority": 5,
+      "rationale": "Drumless testify chord bed enters 2 bars before bar 60 and spans past bar 68 into Final Climax."
+    },
+    {
+      "clip_id": "breakdown_bruno_vocals",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 189.150,
+      "source_end_sec": 195.883,
+      "gain_db": 0.8,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 9,
+      "rationale": "Bruno's intimate breakdown vocal ('You bring me to my knees') handing directly to Adele at bar 64."
+    },
+    {
+      "clip_id": "breakdown_adele_inst",
+      "track_id": "rolling_deep",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 62,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 172.524,
+      "source_end_sec": 186.572,
+      "gain_db": -4.5,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 180,
+        "lowpass_hz": 3800
+      },
+      "fx": {
+        "reverb_send": 0.22
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6.0 },
+        { "bar_offset": 1.5, "gain_db": 0.0 },
+        { "bar_offset": 6.0, "gain_db": 0.0 },
+        { "bar_offset": 8.0, "gain_db": -5.5 }
+      ],
+      "visual_priority": 5,
+      "rationale": "External studio Adele breakdown chords overlap peak_adele_inst_layer (62-64) and carry across bar 68 into Final Climax."
+    },
+    {
+      "clip_id": "breakdown_snare_build",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 63.0,
+      "timeline_duration_bars": 6.5,
+      "source_start_sec": 128.662,
+      "source_end_sec": 139.296,
+      "gain_db": -2.0,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 3.0,
+      "eq": {
+        "highpass_hz": 260
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6.0 },
+        { "bar_offset": 2.5, "gain_db": 0.0 },
+        { "bar_offset": 5.0, "gain_db": 0.0 },
+        { "bar_offset": 6.5, "gain_db": -5.5 }
+      ],
+      "visual_priority": 5,
+      "rationale": "HPF'd snare build swells across bar 68 and pulls back cleanly after Final Climax drums slam."
+    },
+    {
+      "clip_id": "breakdown_adele_build_vocals",
+      "track_id": "rolling_deep",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 177.331,
+      "source_end_sec": 184.274,
+      "gain_db": 1.2,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 120
+      },
+      "fx": {
+        "echo_out_beats": 3.0,
+        "reverb_send": 0.30
+      },
+      "visual_priority": 10,
+      "rationale": "External studio Adele build vocal carrying continuously into Bar 68 Final Climax."
+    },
+    {
+      "clip_id": "climax_bruno_drums",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 68,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 136.858,
+      "source_end_sec": 166.232,
+      "gain_db": 0.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 4.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0.0 },
+        { "bar_offset": 16.0, "gain_db": 0.0 },
+        { "bar_offset": 18.0, "gain_db": -5.0 }
+      ],
+      "visual_priority": 5,
+      "rationale": "Chorus 2 peak drums slam cleanly at Bar 68 and overlap outro_bruno_drums across 84-86."
+    },
+    {
+      "clip_id": "climax_bruno_bass",
+      "track_id": "locked_out",
+      "stem": "bass",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 68,
+      "timeline_duration_bars": 17.5,
+      "source_start_sec": 136.858,
+      "source_end_sec": 165.419,
+      "gain_db": -0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 4.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0.0 },
+        { "bar_offset": 16.0, "gain_db": 0.0 },
+        { "bar_offset": 17.5, "gain_db": -5.5 }
+      ],
+      "visual_priority": 4,
+      "rationale": "Chorus 2 bassline enters full-impact at Bar 68 and carries past bar 84."
+    },
+    {
+      "clip_id": "climax_bruno_other",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 68,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 136.858,
+      "source_end_sec": 166.232,
+      "gain_db": -3.2,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 165,
+        "mid_db": -2.5
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0.0 },
+        { "bar_offset": 4.0, "gain_db": -1.5 },
+        { "bar_offset": 8.0, "gain_db": 0.0 },
+        { "bar_offset": 12.0, "gain_db": -1.5 },
+        { "bar_offset": 16.0, "gain_db": -1.5 },
+        { "bar_offset": 18.0, "gain_db": -5.5 }
+      ],
+      "visual_priority": 4,
+      "rationale": "Chorus 2 chords breathe smoothly under call-and-response vocals and overlap past bar 84."
+    },
+    {
+      "clip_id": "climax_adele_inst",
+      "track_id": "rolling_deep",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 68,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 186.572,
+      "source_end_sec": 216.758,
+      "gain_db": -5.8,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 4.0,
+      "eq": {
+        "highpass_hz": 220,
+        "lowpass_hz": 3600,
+        "mid_db": -2.5
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0.0 },
+        { "bar_offset": 16.0, "gain_db": 0.0 },
+        { "bar_offset": 18.0, "gain_db": -6.0 }
+      ],
+      "visual_priority": 5,
+      "rationale": "4:3 external studio Adele final chorus instrumental (13 source bars -> 18 master bars) carrying across bar 84."
+    },
+    {
+      "clip_id": "climax_bruno_vocals_1",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 68,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 136.858,
+      "source_end_sec": 143.360,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.20
+      },
+      "visual_priority": 10,
+      "rationale": "Final climax call 1: Bruno Chorus 2 entry."
+    },
+    {
+      "clip_id": "climax_adele_vocals_1",
+      "track_id": "rolling_deep",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 186.572,
+      "source_end_sec": 193.538,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 125
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 10,
+      "rationale": "Final climax response 1: External studio Adele Final Chorus belt ('We could have had it all!')."
+    },
+    {
+      "clip_id": "climax_bruno_vocals_2",
+      "track_id": "locked_out",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 76,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 149.908,
+      "source_end_sec": 156.433,
+      "gain_db": 1.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.22
+      },
+      "visual_priority": 10,
+      "rationale": "Final climax call 2: Bruno soaring chorus payoff."
+    },
+    {
+      "clip_id": "climax_adele_vocals_2",
+      "track_id": "rolling_deep",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 80,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 214.436,
+      "source_end_sec": 221.402,
+      "gain_db": 1.2,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "eq": {
+        "highpass_hz": 125
+      },
+      "fx": {
+        "echo_out_beats": 4.0,
+        "reverb_send": 0.30
+      },
+      "visual_priority": 10,
+      "rationale": "Final climax response 2: External studio Adele final 'Rolling in the deep!' echoing into Outro."
+    },
+    {
+      "clip_id": "outro_adele_claps",
+      "track_id": "rolling_deep",
+      "stem": "drums",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 83,
+      "timeline_duration_bars": 5.5,
+      "source_start_sec": 216.758,
+      "source_end_sec": 226.046,
+      "gain_db": -5.2,
+      "fade_in_beats": 4.0,
+      "fade_out_beats": 6.0,
+      "eq": {
+        "highpass_hz": 300
+      },
+      "fx": {
+        "reverb_send": 0.25
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": -6.0 },
+        { "bar_offset": 1.0, "gain_db": 0.0 },
+        { "bar_offset": 3.5, "gain_db": -2.0 },
+        { "bar_offset": 5.5, "gain_db": -12.0 }
+      ],
+      "visual_priority": 4,
+      "rationale": "HPF'd Adele percussion enters 1 bar ahead of bar 84 and lingers softly into the outro dissolve."
+    },
+    {
+      "clip_id": "outro_bruno_drums",
+      "track_id": "locked_out",
+      "stem": "drums",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 84,
+      "timeline_duration_bars": 5,
+      "source_start_sec": 215.620,
+      "source_end_sec": 223.771,
+      "gain_db": -0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 6.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0.0 },
+        { "bar_offset": 3.0, "gain_db": -3.0 },
+        { "bar_offset": 5.0, "gain_db": -14.0 }
+      ],
+      "visual_priority": 5,
+      "rationale": "Outro drums take over cleanly at bar 84 and taper out at bar 89."
+    },
+    {
+      "clip_id": "outro_bruno_bass",
+      "track_id": "locked_out",
+      "stem": "bass",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 84,
+      "timeline_duration_bars": 3.5,
+      "source_start_sec": 215.620,
+      "source_end_sec": 221.333,
+      "gain_db": -1.0,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 4.0,
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0.0 },
+        { "bar_offset": 2.0, "gain_db": -2.0 },
+        { "bar_offset": 3.5, "gain_db": -10.0 }
+      ],
+      "visual_priority": 4,
+      "rationale": "Outro bassline exits early at 87.5 for a clean low-end finish."
+    },
+    {
+      "clip_id": "outro_bruno_other",
+      "track_id": "locked_out",
+      "stem": "other",
+      "stem_source": "separated",
+      "stretch_mode": "fit_to_clip",
+      "timeline_start_bar": 84,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 215.620,
+      "source_end_sec": 225.419,
+      "gain_db": -2.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 8.0,
+      "eq": {
+        "highpass_hz": 150,
+        "lowpass_hz": 4200
+      },
+      "fx": {
+        "echo_out_beats": 4.0,
+        "reverb_send": 0.28
+      },
+      "gain_curve": [
+        { "bar_offset": 0, "gain_db": 0.0 },
+        { "bar_offset": 3.5, "gain_db": -3.5 },
+        { "bar_offset": 6.0, "gain_db": -16.0 }
+      ],
+      "visual_priority": 6,
+      "rationale": "Signature guitar riff resolves alone with a warm reverb/echo wash."
+    }
+  ]
+}

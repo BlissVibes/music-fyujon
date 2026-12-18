@@ -425,7 +425,7 @@ def _loop_or_fit_segment(seg: np.ndarray, target_samples: int, loop: bool, sr: i
 
 
 def _apply_fades(audio: np.ndarray, fade_in_samples: int, fade_out_samples: int) -> np.ndarray:
-    """Apply smooth raised-cosine fade-in and fade-out curves."""
+    """Apply smooth equal-power (sin/cos) fade-in and fade-out curves (no -3 dB midpoint dip)."""
     n = audio.shape[0]
     if n == 0:
         return audio
@@ -433,10 +433,10 @@ def _apply_fades(audio: np.ndarray, fade_in_samples: int, fade_out_samples: int)
     fi = max(0, min(n, fade_in_samples))
     fo = max(0, min(n, fade_out_samples))
     if fi > 1:
-        curve = (0.5 * (1.0 - np.cos(np.linspace(0.0, math.pi, fi, dtype=np.float32))))[:, None]
+        curve = np.sin(np.linspace(0.0, 0.5 * math.pi, fi, dtype=np.float32))[:, None]
         out[:fi] *= curve
     if fo > 1:
-        curve = (0.5 * (1.0 + np.cos(np.linspace(0.0, math.pi, fo, dtype=np.float32))))[:, None]
+        curve = np.cos(np.linspace(0.0, 0.5 * math.pi, fo, dtype=np.float32))[:, None]
         out[n - fo :] *= curve
     return out
 
@@ -735,6 +735,8 @@ def _render_core(
     # Pre-plan clip placements (only clips intersecting window)
     placed: list[dict[str, Any]] = []
     for idx, clip in enumerate(clips):
+        if bool(clip.get("disabled", False)):
+            continue
         c_start_bar = float(clip["timeline_start_bar"])
         c_dur_bars = float(clip["timeline_duration_bars"])
         c_end_bar = c_start_bar + c_dur_bars

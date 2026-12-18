@@ -1,0 +1,2381 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "Robyn × Royksopp × Britney (3-Song Trilogy)",
+  "mode": "hybrid",
+  "iteration": 3,
+  "generator": {
+    "provider": "chatgpt",
+    "model": "gpt-6.3-astra",
+    "notes": "Surgical revision of chatgpt_v2.json. Preserve all 88 bars, seven sections, source selections, vocal pickups, tempo automation, pitch shifts, video priorities and pinned moments. Route Robyn instrumental beds to external_found at supplied confidence 0.8725 and Royksopp instrumental beds to external_found at 0.7507. Keep Robyn vocals separated at 0.1894 and all Britney material separated. Retain isolated separated drums and bass for exclusive low-end control, and retain the separated Royksopp riser to preserve the two-beat percussion break before bar 64. High-pass every secondary instrumental bed at 200 Hz or higher. Replace prolonged consecutive-clip fades with 0.0625–0.125-beat de-clicks at bars 16, 18, 31.75, 32, 40, 48, 58, 62, 64, 66, 68, 72, 76, 78, 80 and 82 wherever clips directly exchange roles. Retain longer fades on independently overlapping layers. Limit intermediate gain automation to a minimum of -6 dB, reserving -18 dB for bar 88. Continuous placements across bars 8, 16, 32, 48, 64 and 80 number 4, 4, 3, 3, 2 and 3 respectively. Scheduled cross-song overlap covers bars 6–86, approximately 90.91 percent of the timeline. Preserve the original 4:3 Britney phrasing and single pre-climax drum breath. Structural audit only. Rendered loudness continuity, external alignment, phase coherence, vocal bleed and audible overlap remain unverified."
+  },
+  "master": {
+    "bpm": 120.3,
+    "key": "F# major",
+    "camelot": "2B",
+    "time_signature": "4/4",
+    "total_bars": 88,
+    "tempo_automation": [
+      {
+        "bar": 0,
+        "bpm": 120.3,
+        "curve": "step"
+      },
+      {
+        "bar": 48,
+        "bpm": 120.3,
+        "curve": "linear"
+      },
+      {
+        "bar": 56,
+        "bpm": 123.05,
+        "curve": "linear"
+      },
+      {
+        "bar": 88,
+        "bpm": 123.05,
+        "curve": "linear"
+      }
+    ]
+  },
+  "compatibility_scores": {
+    "camelot_distance": 1,
+    "sub_bass_clash_guard_applied": true
+  },
+  "video_plan": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "cut_density_mode": "energy_wave",
+    "split_screen_on_dual_vocals": false,
+    "frame_locked": true,
+    "lip_sync_vocal_priority": true,
+    "encoder": "auto"
+  },
+  "tracks": [
+    {
+      "track_id": "dancing_on_my_own",
+      "title": "Dancing On My Own",
+      "artist": "Robyn",
+      "source_bpm": 117.46,
+      "source_key": "F# major",
+      "source_camelot": "2B",
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/dancing_on_my_own.mp4",
+      "video_audio_offset_sec": 0
+    },
+    {
+      "track_id": "do_it_again",
+      "title": "Do It Again",
+      "artist": "Royksopp & Robyn",
+      "source_bpm": 123.05,
+      "source_key": "F minor",
+      "source_camelot": "4A",
+      "pitch_shift_semitones": -2,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/do_it_again.mp4",
+      "video_audio_offset_sec": 0
+    },
+    {
+      "track_id": "baby_one_more_time",
+      "title": "...Baby One More Time",
+      "artist": "Britney Spears",
+      "source_bpm": 92.29,
+      "source_key": "C minor",
+      "source_camelot": "5A",
+      "pitch_shift_semitones": 3,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/baby_one_more_time.mp4",
+      "video_audio_offset_sec": 0
+    }
+  ],
+  "pinned_moments": [],
+  "sections": [
+    {
+      "name": "I — Alone on the Floor",
+      "start_bar": 0,
+      "end_bar": 8,
+      "energy": 0.39,
+      "blend_note": "Robyn establishes the pulse. A distant filtered Royksopp texture begins rising at bar 6 underneath the established groove."
+    },
+    {
+      "name": "II — Again in the Distance",
+      "start_bar": 8,
+      "end_bar": 16,
+      "energy": 0.55,
+      "blend_note": "The electronic vocal tease and Robyn's answer trade space. Upper percussion and synth continue through the upcoming kit change."
+    },
+    {
+      "name": "III — Watching You Dance",
+      "start_bar": 16,
+      "end_bar": 32,
+      "energy": 0.69,
+      "blend_note": "Robyn's verse rides the Royksopp drum pocket. The bass carries through the verse entrance, with a filtered Robyn percussion tail behind the new kit. The first chorus arrives without a rhythm vacancy."
+    },
+    {
+      "name": "IV — Dancing Again",
+      "start_bar": 32,
+      "end_bar": 48,
+      "energy": 0.91,
+      "blend_note": "Robyn's chorus opens over the Royksopp drop. The outgoing verse texture releases over two bars. Robyn's bass returns at bar 40 and her breakdown atmosphere begins emerging at bar 46."
+    },
+    {
+      "name": "V — One More Time",
+      "start_bar": 48,
+      "end_bar": 64,
+      "energy": 0.43,
+      "blend_note": "The chorus percussion and synth dissolve over the exposed Royksopp lead. Robyn's breakdown carries the tempo ramp into Britney's keyboard reveal. Continuous filtered harmony supports the sole two-beat drum breath before bar 64."
+    },
+    {
+      "name": "VI — Again, Again, One More Time",
+      "start_bar": 64,
+      "end_bar": 80,
+      "energy": 0.98,
+      "blend_note": "One continuous club kit supports the three-way vocal exchange. Britney's keyboard and the Royksopp riser retreat underneath the first response. Robyn's returning synth begins two bars before the outro."
+    },
+    {
+      "name": "VII — The Empty Dancefloor",
+      "start_bar": 80,
+      "end_bar": 88,
+      "energy": 0.31,
+      "blend_note": "Britney's final echo dissolves over continuing percussion and the closing electronic riff. The bass withdraws first, then the percussion, leaving Robyn's recorded synth decay alone."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "i01_robyn_opening_synth",
+      "track_id": "dancing_on_my_own",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 9.079,
+      "source_end_sec": 33.692,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 220,
+        "lowpass_hz": 4800,
+        "mid_db": -1.5,
+        "low_db": -4
+      },
+      "fx": {
+        "reverb_send": 0.12
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Use the verified external instrumental from the first reliable downbeat. Keep the kick and bass fundamentals on their dedicated stems."
+    },
+    {
+      "clip_id": "i02_robyn_opening_drums",
+      "track_id": "dancing_on_my_own",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 9.079,
+      "source_end_sec": 41.889,
+      "gain_db": -0.7,
+      "fade_in_beats": 2,
+      "fade_out_beats": 0.0625,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -0.5
+        }
+      ],
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Maintain the outgoing kit level until the bar-16 transfer, with a short de-click release."
+    },
+    {
+      "clip_id": "i03_robyn_opening_bass",
+      "track_id": "dancing_on_my_own",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 4,
+      "timeline_duration_bars": 14,
+      "source_start_sec": 17.276,
+      "source_end_sec": 45.999,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1,
+      "fade_in_beats": 4,
+      "fade_out_beats": 0.0625,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 13.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": 0
+        }
+      ],
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Carry the original bass through the bar-16 kit transfer and maintain its level until the bar-18 phrase change."
+    },
+    {
+      "clip_id": "ii00_again_filtered_approach",
+      "track_id": "do_it_again",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 6,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 226.279,
+      "source_end_sec": 237.888,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 650,
+        "lowpass_hz": 3600,
+        "mid_db": -3
+      },
+      "fx": {
+        "reverb_send": 0.24,
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Introduce the verified electronic instrumental two bars before its vocal reveal. Its narrow frequency range leaves Robyn in control of the rhythm."
+    },
+    {
+      "clip_id": "ii01_again_distant_call",
+      "track_id": "do_it_again",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 8,
+      "timeline_duration_bars": 3,
+      "source_start_sec": 174.01,
+      "source_end_sec": 179.815,
+      "gain_db": -3,
+      "fade_in_beats": 1,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 0.75,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -4
+        }
+      ],
+      "eq": {
+        "highpass_hz": 360,
+        "lowpass_hz": 4200
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.27
+      },
+      "visual_priority": 9,
+      "visual_mode": "fullscreen",
+      "rationale": "Reveal the second song through an isolated three-bar vocal window with a one-bar answer gap."
+    },
+    {
+      "clip_id": "ii02_again_synth_handoff",
+      "track_id": "do_it_again",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 10,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 234.011,
+      "source_end_sec": 249.498,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.75,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 280,
+        "lowpass_hz": 3800,
+        "mid_db": -2,
+        "low_db": -5
+      },
+      "fx": {
+        "sidechain_duck_db": -2,
+        "reverb_send": 0.12
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Reach the incoming level by bar 11 and carry the electronic motif through bar 17 before its final release."
+    },
+    {
+      "clip_id": "ii03_robyn_answer",
+      "track_id": "dancing_on_my_own",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 11.75,
+      "timeline_duration_bars": 2.5,
+      "source_start_sec": 16.765,
+      "source_end_sec": 21.897,
+      "gain_db": 0.5,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Preserve a one-beat lead-in and release around Robyn's second isolated opening phrase."
+    },
+    {
+      "clip_id": "ii04_again_percussion_tease",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 12,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 241.766,
+      "source_end_sec": 253.376,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 240,
+        "low_db": -6,
+        "high_db": -1
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Keep upper percussion moving through the primary kit change without adding another kick fundamental."
+    },
+    {
+      "clip_id": "ii05_robyn_percussion_release",
+      "track_id": "dancing_on_my_own",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 41.889,
+      "source_end_sec": 45.999,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.5,
+      "fade_in_beats": 0.0625,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 250,
+        "low_db": -10,
+        "mid_db": -2
+      },
+      "fx": {
+        "reverb_send": 0.1
+      },
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Release Robyn's outgoing cymbal texture after the primary kick transfers to Royksopp."
+    },
+    {
+      "clip_id": "iii01_again_verse_drums",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 234.011,
+      "source_end_sec": 264.986,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.0625,
+      "fade_out_beats": 0.0625,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -0.8
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        }
+      ],
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Maintain the full verse pulse through the chorus pickup and exchange kits with short de-clicks at bars 16 and 32."
+    },
+    {
+      "clip_id": "iii02_robyn_verse_bass",
+      "track_id": "dancing_on_my_own",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 18,
+      "timeline_duration_bars": 14,
+      "source_start_sec": 13.189,
+      "source_end_sec": 41.889,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1,
+      "fade_in_beats": 0.0625,
+      "fade_out_beats": 0.0625,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": 0
+        }
+      ],
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Resume the original verse bass at its corresponding source position. Preserve exclusive sub ownership and level continuity at both ends."
+    },
+    {
+      "clip_id": "iii03_again_breathing_bed",
+      "track_id": "do_it_again",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 234.011,
+      "source_end_sec": 268.864,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 1.75,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 2.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 5.75,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 9.75,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 10.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 11.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 14.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 17,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 240,
+        "lowpass_hz": 3900,
+        "mid_db": -2.5,
+        "low_db": -5
+      },
+      "fx": {
+        "sidechain_duck_db": -2,
+        "reverb_send": 0.1
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Retain all four vocal-gap swells on the verified instrumental. Maintain the outgoing color until the chorus bed reaches its working level."
+    },
+    {
+      "clip_id": "iii04_robyn_complete_verse",
+      "track_id": "dancing_on_my_own",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 15.75,
+      "timeline_duration_bars": 14.5,
+      "source_start_sec": 8.568,
+      "source_end_sec": 38.313,
+      "gain_db": 1,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 0.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.25,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 8.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12.25,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 14.5,
+          "gain_db": -2
+        }
+      ],
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.17
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Keep the four opening vocal statements in their original sequence with continuous internal phrasing and a one-beat pickup allowance."
+    },
+    {
+      "clip_id": "iii05_again_predrop_whisper",
+      "track_id": "do_it_again",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 30.75,
+      "timeline_duration_bars": 1,
+      "source_start_sec": 112.083,
+      "source_end_sec": 114.01,
+      "gain_db": -2.5,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 0.125,
+      "eq": {
+        "highpass_hz": 420,
+        "lowpass_hz": 4800
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.24
+      },
+      "visual_priority": 9,
+      "visual_mode": "fullscreen",
+      "rationale": "Keep the isolated response between Robyn's verse release and chorus pickup over continuous percussion."
+    },
+    {
+      "clip_id": "iii06_robyn_chorus_air",
+      "track_id": "dancing_on_my_own",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 30,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 37.802,
+      "source_end_sec": 45.999,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 1.75,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 720,
+        "lowpass_hz": 4500,
+        "mid_db": -3
+      },
+      "fx": {
+        "reverb_send": 0.26,
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Carry a narrow band of the verified Robyn instrumental across bar 32 to support her pickup and cover the rhythm transfer."
+    },
+    {
+      "clip_id": "iv01_robyn_chorus_lead",
+      "track_id": "dancing_on_my_own",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 31.75,
+      "timeline_duration_bars": 16.25,
+      "source_start_sec": 41.378,
+      "source_end_sec": 74.722,
+      "gain_db": 1,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 0.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.25,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 8.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12.25,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 15.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16.25,
+          "gain_db": -1
+        }
+      ],
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.2
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Preserve the pickup and continuous first hook. Shorten the bar-48 release so the incoming vocal inherits a stable lead level."
+    },
+    {
+      "clip_id": "iv02_again_drop_drums",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 172.083,
+      "source_end_sec": 206.913,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0,
+      "fade_in_beats": 0.0625,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.75,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 17,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -6
+        }
+      ],
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Keep the chorus downbeat intact. Carry meaningful percussion through bar 49 while the breakdown instrumental takes over."
+    },
+    {
+      "clip_id": "iv03_again_drop_bass",
+      "track_id": "do_it_again",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 172.083,
+      "source_end_sec": 187.571,
+      "gain_db": -0.8,
+      "fade_in_beats": 0.0625,
+      "fade_out_beats": 0.0625,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        }
+      ],
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Keep the bass at its working level across both exclusive low-end exchanges."
+    },
+    {
+      "clip_id": "iv04_again_drop_synth",
+      "track_id": "do_it_again",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 172.083,
+      "source_end_sec": 191.448,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 6.75,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 7.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 250,
+        "lowpass_hz": 4100,
+        "mid_db": -2.5,
+        "low_db": -5
+      },
+      "fx": {
+        "sidechain_duck_db": -3,
+        "reverb_send": 0.12
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Preserve the seventh-bar breath and sustain the verified electronic instrumental beyond the bar-40 bass transfer."
+    },
+    {
+      "clip_id": "iv05_robyn_chorus_bass_return",
+      "track_id": "dancing_on_my_own",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 40,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 58.305,
+      "source_end_sec": 74.722,
+      "gain_db": -0.8,
+      "fade_in_beats": 0.0625,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        }
+      ],
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Switch bass ownership precisely at bar 40 and retain rhythmic weight through the breakdown entrance."
+    },
+    {
+      "clip_id": "iv06_robyn_chorus_synth_return",
+      "track_id": "dancing_on_my_own",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 40,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 58.305,
+      "source_end_sec": 78.832,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 250,
+        "lowpass_hz": 4500,
+        "mid_db": -2,
+        "low_db": -5
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Retain the outgoing chorus instrumental behind the exposed Royksopp vocal while the breakdown bed takes over."
+    },
+    {
+      "clip_id": "v01_robyn_breakdown_air",
+      "track_id": "dancing_on_my_own",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 46,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 136.255,
+      "source_end_sec": 160.891,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 220,
+        "lowpass_hz": 3600,
+        "mid_db": -2,
+        "low_db": -4
+      },
+      "fx": {
+        "reverb_send": 0.26
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Establish the verified breakdown instrumental before bar 48 and carry its atmosphere through bar 58. Britney's keyboard has four bars to establish itself underneath."
+    },
+    {
+      "clip_id": "v02_again_exposed_lead",
+      "track_id": "do_it_again",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 48,
+      "timeline_duration_bars": 7.25,
+      "source_start_sec": 181.766,
+      "source_end_sec": 195.791,
+      "gain_db": 0.8,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.25,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 120
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Enter immediately on the bar-48 vocal exchange and retain the complete seven-bar active window."
+    },
+    {
+      "clip_id": "v03_britney_keyboard_reveal",
+      "track_id": "baby_one_more_time",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 54,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 12.179,
+      "source_end_sec": 27.7595,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 2.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.75,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 200,
+        "lowpass_hz": 4200,
+        "mid_db": -1.5
+      },
+      "fx": {
+        "reverb_send": 0.2
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Retain the near-native keyboard reveal and its bar-56 anchor. Hold the outgoing keyboard level steady through the direct bar-62 exchange."
+    },
+    {
+      "clip_id": "v04_britney_exposed_phrase",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 58,
+      "timeline_duration_bars": 2.75,
+      "source_start_sec": 142.525,
+      "source_end_sec": 147.888,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.8,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 0.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.75,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 120
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.26
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Use the isolated breakdown phrase ending immediately before Britney's measured vocal gap. Its 5.363-second source span fits the 5.364-second destination."
+    },
+    {
+      "clip_id": "v05_again_filtered_riser",
+      "track_id": "do_it_again",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 58,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 230.156,
+      "source_end_sec": 245.644,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 550,
+        "lowpass_hz": 6500,
+        "mid_db": -2
+      },
+      "fx": {
+        "reverb_send": 0.23,
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Use the isolated harmonic stem here to keep percussion out of the two-beat pre-climax breath. Carry the rise across bar 64 and release after the incoming riff establishes itself."
+    },
+    {
+      "clip_id": "v06_again_build_percussion",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 3.5,
+      "source_start_sec": 234.011,
+      "source_end_sec": 240.803,
+      "gain_db": -4.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 3.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": 0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 250,
+        "low_db": -8
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Build with upper percussion only and clear the drum stem for the two beats preceding bar 64."
+    },
+    {
+      "clip_id": "v07_again_last_call",
+      "track_id": "do_it_again",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 61,
+      "timeline_duration_bars": 2.75,
+      "source_start_sec": 212.741,
+      "source_end_sec": 218.059,
+      "gain_db": 0.3,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.75,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 125
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.2
+      },
+      "visual_priority": 9,
+      "visual_mode": "fullscreen",
+      "rationale": "Return the electronic vocal motif above the build, leaving its release exposed during the rhythm mute."
+    },
+    {
+      "clip_id": "v08_britney_keyboard_suspension",
+      "track_id": "baby_one_more_time",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 62,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 142.687,
+      "source_end_sec": 150.442,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2.5
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 1.875,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 320,
+        "lowpass_hz": 1750,
+        "mid_db": -1.5
+      },
+      "fx": {
+        "reverb_send": 0.27,
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Match the outgoing keyboard's nominal level at bar 62. Keep three sparse Britney source bars audible across four master bars, including the final percussion mute."
+    },
+    {
+      "clip_id": "vi01_again_final_drums",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 172.083,
+      "source_end_sec": 206.913,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0,
+      "fade_in_beats": 0.0625,
+      "fade_out_beats": 0.0625,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 17,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -1.5
+        }
+      ],
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Carry the primary kick two bars into the outro and maintain its level through the bar-82 kit exchange."
+    },
+    {
+      "clip_id": "vi02_again_final_bass",
+      "track_id": "do_it_again",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 172.083,
+      "source_end_sec": 187.571,
+      "gain_db": -0.7,
+      "fade_in_beats": 0.0625,
+      "fade_out_beats": 0.0625,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.75,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        }
+      ],
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Deliver the bass immediately after the single drum breath and sustain it until the bar-72 reprise."
+    },
+    {
+      "clip_id": "vi03_again_final_riff",
+      "track_id": "do_it_again",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 172.083,
+      "source_end_sec": 183.693,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 280,
+        "lowpass_hz": 3500,
+        "mid_db": -3,
+        "low_db": -5
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Bring the verified electronic riff in on the climax downbeat and let it recede underneath Robyn's answer."
+    },
+    {
+      "clip_id": "vi04_britney_hook_a",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 67.779,
+      "source_end_sec": 71.645,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 0.0625,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "reverb_send": 0.15
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Anchor six original Britney beats over eight master beats and maintain the phrase level into its adjacent source continuation."
+    },
+    {
+      "clip_id": "vi05_britney_hook_b",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 66,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 71.645,
+      "source_end_sec": 75.511,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.0625,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 0.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -0.5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Continue directly from the adjacent source material at bar 66 and deliver the next vocal exchange without a prolonged amplitude dip."
+    },
+    {
+      "clip_id": "vi06_robyn_hook_answer",
+      "track_id": "dancing_on_my_own",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 68,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 107.555,
+      "source_end_sec": 115.751,
+      "gain_db": 1,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -1
+        }
+      ],
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.17
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Answer Britney with Robyn's three-bar vocal statement and its original low-activity release bar."
+    },
+    {
+      "clip_id": "vi07_robyn_hook_harmony",
+      "track_id": "dancing_on_my_own",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 68,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 107.555,
+      "source_end_sec": 119.861,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 2.75,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 260,
+        "lowpass_hz": 4200,
+        "mid_db": -2.5,
+        "low_db": -5
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Keep the verified Robyn instrumental moving through the handoff to the Royksopp vocal at bar 72."
+    },
+    {
+      "clip_id": "vi08_again_bass_reprise",
+      "track_id": "do_it_again",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 172.083,
+      "source_end_sec": 187.571,
+      "gain_db": -0.6,
+      "fade_in_beats": 0.0625,
+      "fade_out_beats": 0.0625,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -1.5
+        }
+      ],
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Reprise the strongest bass contour and retain continuous low-end ownership through the bar-80 exchange."
+    },
+    {
+      "clip_id": "vi09_again_signature_answer",
+      "track_id": "do_it_again",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 164.351,
+      "source_end_sec": 172.083,
+      "gain_db": 0.8,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.8
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -1
+        }
+      ],
+      "eq": {
+        "highpass_hz": 120
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Give Do It Again its own four-bar lead statement before the compressed closing exchange."
+    },
+    {
+      "clip_id": "vi10_britney_keyboard_counterpart",
+      "track_id": "baby_one_more_time",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 16.161,
+      "source_end_sec": 27.7595,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 2.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 200,
+        "lowpass_hz": 3600,
+        "mid_db": -3
+      },
+      "fx": {
+        "sidechain_duck_db": -3,
+        "reverb_send": 0.13
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Maintain the 4:3 keyboard counterpoint beneath Royksopp and release it after the closing electronic riff has established itself."
+    },
+    {
+      "clip_id": "vi11_robyn_final_call",
+      "track_id": "dancing_on_my_own",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 76,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 218.314,
+      "source_end_sec": 222.424,
+      "gain_db": 1,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 0.125,
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "split_screen",
+      "rationale": "Use Robyn's isolated late-song two-bar vocal window as the final call. Preserve its articulation into the bar-78 response."
+    },
+    {
+      "clip_id": "vi12_again_closing_riff",
+      "track_id": "do_it_again",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 76,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 179.815,
+      "source_end_sec": 191.448,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 3.25,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 260,
+        "lowpass_hz": 3900,
+        "mid_db": -2.5,
+        "low_db": -5
+      },
+      "fx": {
+        "sidechain_duck_db": -3,
+        "reverb_send": 0.16
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Let the verified electronic signature riff continue two bars beyond the final lyric while Robyn's closing instrumental rises."
+    },
+    {
+      "clip_id": "vi13_britney_final_response",
+      "track_id": "baby_one_more_time",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 78,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 221.379,
+      "source_end_sec": 225.28,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.2,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 0.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -1
+        }
+      ],
+      "eq": {
+        "highpass_hz": 120
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.28
+      },
+      "visual_priority": 10,
+      "visual_mode": "split_screen",
+      "rationale": "Keep the final six-beat Britney response intact through its measured endpoint. The four-beat echo carries the last word into the outro."
+    },
+    {
+      "clip_id": "vii01_again_exit_drums",
+      "track_id": "do_it_again",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 82,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 299.839,
+      "source_end_sec": 307.618,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.8,
+      "fade_in_beats": 0.0625,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.7
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -4.5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -6
+        }
+      ],
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Match the outgoing kit's nominal -1.5 dB level at bar 82. Let the declining percussion source and a final one-bar release complete the withdrawal."
+    },
+    {
+      "clip_id": "vii02_again_exit_bass",
+      "track_id": "do_it_again",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 80,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 295.962,
+      "source_end_sec": 303.717,
+      "gain_db": -1.5,
+      "fade_in_beats": 0.0625,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.6
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -4.5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -6
+        }
+      ],
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Match the outgoing bass's nominal -2.1 dB level at bar 80 and withdraw progressively before the percussion ends."
+    },
+    {
+      "clip_id": "vii03_robyn_returning_synth",
+      "track_id": "dancing_on_my_own",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 78,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 218.314,
+      "source_end_sec": 238.793,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 9.5,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -18
+        }
+      ],
+      "eq": {
+        "highpass_hz": 220,
+        "lowpass_hz": 4800,
+        "mid_db": -1.5,
+        "low_db": -4
+      },
+      "fx": {
+        "reverb_send": 0.22
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Begin the verified Robyn instrumental beneath Britney's final response. Establish it before bar 80, preserve the recorded decay after bar 84 and reserve the only deep gain release for the final bar."
+    }
+  ]
+}

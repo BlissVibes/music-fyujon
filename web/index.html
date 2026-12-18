@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Music Fyujon — Live Stem Mixer &amp; AI Arrangement Studio</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=0.3.0" />
 </head>
 <body>
   <div id="app" class="studio-shell">
@@ -15,6 +15,7 @@
           <span class="brand-dot" id="audioStatusLed"></span>
           <span class="brand-title">MUSIC <strong>FYUJON</strong></span>
           <span class="brand-tag">STUDIO</span>
+          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.3.0</span>
         </div>
 
         <div class="project-picker">
@@ -189,7 +190,7 @@
         <!-- Bottom Status / Render Player Bar -->
         <div class="timeline-statusbar">
           <div class="status-left">
-            <span id="statusHint">Space: Play/Pause · Drag clips to move · Drag right edge to resize/loop · Click ruler to scrub</span>
+            <span id="statusHint">Space: Play/Pause · Drag clips to move · Drag left/right edges to stretch/trim · Drag corners to fade · Shift/Dbl-Click for keyframes · P: Park · M: Disable · Del: Delete</span>
           </div>
           <div id="renderPlayerWrap" class="render-player-wrap hidden">
             <span class="render-label">Offline Render:</span>
@@ -223,19 +224,24 @@
                   <div id="inspClipMeta" class="insp-sub">Track A · clip_01</div>
                 </div>
                 <div class="insp-actions">
-                  <button id="btnDuplicateClip" class="mini-btn" title="Duplicate clip">Dup</button>
-                  <button id="btnDeleteClip" class="mini-btn danger" title="Delete clip">Del</button>
+                  <button id="btnDuplicateClip" type="button" class="mini-btn" title="Duplicate clip">Dup</button>
+                  <button id="btnDeleteClip" type="button" class="mini-btn danger" title="Delete clip (Del / Backspace)">🗑 Delete</button>
                 </div>
+              </div>
+
+              <div class="insp-state-actions">
+                <button id="btnToggleDisableClip" type="button" class="mini-btn" title="Disable / Mute this clip without removing it (M)">⊘ Disable</button>
+                <button id="btnParkClip" type="button" class="mini-btn" title="Park clip into this song's Parked Bin (P)">📦 Park</button>
               </div>
 
               <div class="form-grid two-col">
                 <label class="field">
                   <span>Start Bar</span>
-                  <input id="inspStartBar" type="number" min="0" step="0.5" />
+                  <input id="inspStartBar" type="number" min="1" step="0.25" />
                 </label>
                 <label class="field">
                   <span>Duration (Bars)</span>
-                  <input id="inspDurationBars" type="number" min="0.5" step="0.5" />
+                  <input id="inspDurationBars" type="number" min="0.25" step="0.25" />
                 </label>
               </div>
 
@@ -261,12 +267,23 @@
               <div class="form-grid two-col">
                 <label class="field">
                   <span>Fade In (Beats)</span>
-                  <input id="inspFadeIn" type="number" min="0" max="32" step="0.5" />
+                  <input id="inspFadeIn" type="number" min="0" max="32" step="0.25" />
                 </label>
                 <label class="field">
                   <span>Fade Out (Beats)</span>
-                  <input id="inspFadeOut" type="number" min="0" max="32" step="0.5" />
+                  <input id="inspFadeOut" type="number" min="0" max="32" step="0.25" />
                 </label>
+              </div>
+
+              <div class="field">
+                <div class="field-row">
+                  <span>Volume Keyframes <strong id="inspKfCount" class="mono-val">0 pts</strong></span>
+                  <span class="hint-text">Shift+Click / Dbl-Click clip</span>
+                </div>
+                <div class="insp-kf-actions">
+                  <button id="btnAddKfAtPlayhead" type="button" class="chip-btn">◆ Add Keyframe at Playhead</button>
+                  <button id="btnResetGainCurve" type="button" class="chip-btn">Reset Curve</button>
+                </div>
               </div>
 
               <div class="field">
@@ -488,6 +505,6 @@
   <!-- TOAST CONTAINER -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <script type="module" src="/app.js"></script>
+  <script type="module" src="/app.js?v=0.3.0"></script>
 </body>
 </html>

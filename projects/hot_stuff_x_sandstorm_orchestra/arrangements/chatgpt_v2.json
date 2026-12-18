@@ -1,0 +1,1499 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "Hot Stuff X Sandstorm Orchestra",
+  "mode": "mashup",
+  "iteration": 2,
+  "generator": {
+    "provider": "chatgpt",
+    "model": "gpt-6.3-astra",
+    "notes": "Targeted round 2 retry. Preserved all 18 clip placements, source windows, original pitches, 126 BPM master, seven sections and vocal pickups. Applied the producer-verified external manifest to hs_vocal_invitation, hs_vocal_first_movement and hs_vocal_final_movement using external_found at confidence 0.4633. All remaining clips use separated stems. No instrumental clips are present. Reworked the four-bar harmonic overlaps at bars 6–10, 14–18, 30–34, 46–50, 54–58, 62–66 and 78–82. Incoming beds reach nominal gain at bars 7, 15, 31, 47, 55, 63 and 79 respectively. Outgoing transition curves hold above -3 dB until at least two bars later, then release through short terminal fades. Removed -18 dB automation endpoints and shortened both sides of the bar 24 bass splice to 0.1 beats. Preserved the sole two-beat rhythm breath at 63.5 with continuous vocals and orchestral coverage. Timeline audit gives zero uncovered intervals, zero simultaneous whole-mix cuts and 74.5 of 88 bars of dual-track coverage (84.66%). Bass, drum and lead vocal lanes remain individually exclusive. These are structural checks from the supplied arrangement and analysis. Rendered dropout detection, audible seam quality and external vocal alignment remain unauditioned."
+  },
+  "master": {
+    "bpm": 126,
+    "key": "G major",
+    "camelot": "9B",
+    "time_signature": "4/4",
+    "total_bars": 88
+  },
+  "compatibility_scores": {
+    "overall": 0.669,
+    "camelot_distance": 1,
+    "sub_bass_clash_guard_applied": true
+  },
+  "video_plan": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "cut_density_mode": "energy_wave",
+    "split_screen_on_dual_vocals": false,
+    "frame_locked": true,
+    "lip_sync_vocal_priority": true,
+    "encoder": "auto"
+  },
+  "tracks": [
+    {
+      "track_id": "hot_stuff",
+      "title": "Hot Stuff",
+      "artist": "Donna Summer",
+      "source_bpm": 123.03,
+      "source_key": "G major",
+      "source_camelot": "9B",
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/hot_stuff.mp4",
+      "video_audio_offset_sec": 0
+    },
+    {
+      "track_id": "sandstorm_orchestra",
+      "title": "Sandstorm (Orchestral)",
+      "artist": "Darude & Auckland Symphony Orchestra",
+      "source_bpm": 135.99,
+      "source_key": "E minor",
+      "source_camelot": "9A",
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/sandstorm_orchestra.mp4",
+      "video_audio_offset_sec": 0
+    }
+  ],
+  "pinned_moments": [],
+  "sections": [
+    {
+      "name": "01 — Disco Overture",
+      "start_bar": 0,
+      "end_bar": 8,
+      "energy": 0.4,
+      "blend_note": "Establish the original disco pocket. Introduce filtered orchestral movement at bar 6 while the opening riff continues through bar 10."
+    },
+    {
+      "name": "02 — Gathering Strings",
+      "start_bar": 8,
+      "end_bar": 16,
+      "energy": 0.54,
+      "blend_note": "Keep the disco rhythm continuous beneath two orchestral swells. Begin the quieter verse texture at bar 14 and make room for Donna's pickup at 15.5."
+    },
+    {
+      "name": "03 — Donna Takes the Stage",
+      "start_bar": 16,
+      "end_bar": 32,
+      "energy": 0.69,
+      "blend_note": "Let Donna's isolated invitation open into an orchestral answer. Bring the sustained lead in at 23.5. Introduce the first orchestral chorus at bar 30 while the kit and bass continue through the downbeat."
+    },
+    {
+      "name": "04 — Hot Stuff in the Storm",
+      "start_bar": 32,
+      "end_bar": 48,
+      "energy": 0.92,
+      "blend_note": "Land the first hook over continuous disco rhythm. Release the orchestral verse by bar 34 and lift the ensemble in Donna's gaps at bars 41, 43 and 45. Begin the interlude at bar 46."
+    },
+    {
+      "name": "05 — Eye of the Storm",
+      "start_bar": 48,
+      "end_bar": 64,
+      "energy": 0.41,
+      "blend_note": "Let the outgoing kit and orchestral chorus dissolve through bar 50. Expose the strings, introduce the crescendo at 54 and restore Donna at 55.5. Rebuild the rhythm at 60. Keep both orchestral textures and the vocal moving through the two-beat rhythm breath before bar 64."
+    },
+    {
+      "name": "06 — Symphonic Inferno",
+      "start_bar": 64,
+      "end_bar": 80,
+      "energy": 0.98,
+      "blend_note": "Resolve the crescendo into the late orchestral hook. Let the outgoing build decay until bar 66. Feature the instrumental answer at bar 75 and introduce the coda quietly at bar 78."
+    },
+    {
+      "name": "07 — Last Dance",
+      "start_bar": 80,
+      "end_bar": 88,
+      "energy": 0.31,
+      "blend_note": "Let Donna's echo clear over the orchestral handoff. Release the climax at 82, bass at 84 and drums at 86. Leave the final two bars to the orchestral decay."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "hs_drums_open",
+      "track_id": "hot_stuff",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 50,
+      "source_start_sec": 0,
+      "source_end_sec": 99.66,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.8
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 30,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 31.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 32,
+          "gain_db": 0.5
+        },
+        {
+          "bar_offset": 40,
+          "gain_db": 0.2
+        },
+        {
+          "bar_offset": 44,
+          "gain_db": 0.5
+        },
+        {
+          "bar_offset": 46,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 47.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 48,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 49,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 50,
+          "gain_db": -6
+        }
+      ],
+      "hard_cut": false,
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Maintain the uninterrupted kit through the first peak. Hold its presence beneath the incoming interlude until bar 49, then release over the final four beats."
+    },
+    {
+      "clip_id": "hs_bass_open",
+      "track_id": "hot_stuff",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 0,
+      "source_end_sec": 47.833,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1,
+      "fade_in_beats": 4,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 22,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 23.75,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -0.5
+        }
+      ],
+      "hard_cut": false,
+      "visual_priority": 3,
+      "rationale": "Maintain the opening bass through bar 24 with a 0.1-beat release. Match the incoming bass at an effective -1.5 dB to minimize the splice dip."
+    },
+    {
+      "clip_id": "hs_signature_intro",
+      "track_id": "hot_stuff",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 0,
+      "source_end_sec": 19.946,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8.75,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 150,
+        "mid_db": -0.5
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.12
+      },
+      "hard_cut": false,
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Keep the disco riff present across bar 8. The orchestral tease reaches nominal gain at bar 7, leaving two bars of established overlap before the riff releases."
+    },
+    {
+      "clip_id": "so_filtered_tease",
+      "track_id": "sandstorm_orchestra",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 6,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 40.333,
+      "source_end_sec": 61.533,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 10.75,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 380,
+        "lowpass_hz": 4800,
+        "mid_db": -1
+      },
+      "fx": {
+        "reverb_send": 0.22,
+        "echo_out_beats": 2
+      },
+      "hard_cut": false,
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Reach nominal gain by bar 7 and sustain the motif across the first transition. Retain the filtered upper texture through Donna's pickup before releasing from bar 17."
+    },
+    {
+      "clip_id": "so_verse_bed",
+      "track_id": "sandstorm_orchestra",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 14,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 26.215,
+      "source_end_sec": 61.533,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9.5,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 13.25,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": -2.5
+        },
+        {
+          "bar_offset": 16.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 17,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 18.75,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 19,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 170,
+        "lowpass_hz": 4600,
+        "mid_db": -1.5
+      },
+      "fx": {
+        "reverb_send": 0.16,
+        "sidechain_duck_db": -1
+      },
+      "hard_cut": false,
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Use the quieter source entrance at nominal gain by bar 15. Keep the verse present through the first chorus downbeat and begin its terminal release at bar 33."
+    },
+    {
+      "clip_id": "hs_vocal_invitation",
+      "track_id": "hot_stuff",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 15.5,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 174.347,
+      "source_end_sec": 182.3115,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.5,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.22
+      },
+      "visual_priority": 9,
+      "visual_mode": "fullscreen",
+      "rationale": "Use the aligned external studio vocal for the isolated source window at bars 88–91 with half a bar of preroll and release room."
+    },
+    {
+      "clip_id": "hs_vocal_first_movement",
+      "track_id": "hot_stuff",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 23.5,
+      "timeline_duration_bars": 25,
+      "source_start_sec": 30.917,
+      "source_end_sec": 80.7355,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0.4
+        },
+        {
+          "bar_offset": 8.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12.5,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 16.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 20.5,
+          "gain_db": 0.3
+        },
+        {
+          "bar_offset": 22.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 24.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 25,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 110,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.17
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Use the aligned external studio vocal across source bars 16–40, including the earlier vocal activity missed by the nominal chorus label. Source bar 24 lands on the first drop at timeline bar 32."
+    },
+    {
+      "clip_id": "hs_bass_peak_one",
+      "track_id": "hot_stuff",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 24,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 31.904,
+      "source_end_sec": 79.737,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 22,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 23,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 23.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -6
+        }
+      ],
+      "hard_cut": false,
+      "visual_priority": 3,
+      "rationale": "Use a gain-matched 0.1-beat entrance at the bar 24 bass splice. Preserve the chorus progression and withdraw the sub over the last bar while the kit and orchestral interlude continue."
+    },
+    {
+      "clip_id": "so_chorus_first",
+      "track_id": "sandstorm_orchestra",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 30,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 79.064,
+      "source_end_sec": 114.242,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 5.25,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8.5,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 9.75,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 10.5,
+          "gain_db": -2.5
+        },
+        {
+          "bar_offset": 11.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 11.75,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 12.75,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 13.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 13.75,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 14.75,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 15.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.75,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 17,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 18.75,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 19,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 180,
+        "lowpass_hz": 4800,
+        "mid_db": -1.5
+      },
+      "fx": {
+        "reverb_send": 0.18,
+        "echo_out_beats": 2,
+        "sidechain_duck_db": -1
+      },
+      "hard_cut": false,
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Establish the orchestral chorus at nominal gain by bar 31. Preserve the three replies at bars 41.25, 43.25 and 45.25. Keep the chorus present through bar 48 and release from bar 49 over the established interlude."
+    },
+    {
+      "clip_id": "so_exposed_interlude",
+      "track_id": "sandstorm_orchestra",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 46,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 147.679,
+      "source_end_sec": 168.716,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 8.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 10.75,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 150,
+        "high_db": 0.5
+      },
+      "fx": {
+        "reverb_send": 0.27,
+        "echo_out_beats": 3
+      },
+      "hard_cut": false,
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Bring the exposed strings to nominal gain at bar 47 before the rhythm recedes. Sustain the interlude through the returning vocal and begin the final release at bar 57."
+    },
+    {
+      "clip_id": "so_crescendo",
+      "track_id": "sandstorm_orchestra",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 54,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 182.718,
+      "source_end_sec": 203.802,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 5.25,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 8.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 9.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 10.75,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 320,
+        "lowpass_hz": 4600,
+        "mid_db": -1.5
+      },
+      "fx": {
+        "reverb_send": 0.18,
+        "sidechain_duck_db": -1
+      },
+      "hard_cut": false,
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Establish the crescendo by bar 55. Preserve harmonic motion through the two-beat rhythm breath and the final downbeat. Release from bar 65 after the incoming hook has held nominal gain for two bars."
+    },
+    {
+      "clip_id": "hs_vocal_final_movement",
+      "track_id": "hot_stuff",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 55.5,
+      "timeline_duration_bars": 24.75,
+      "source_start_sec": 94.6675,
+      "source_end_sec": 143.97525,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0.4
+        },
+        {
+          "bar_offset": 8.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12.5,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 16.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 18.5,
+          "gain_db": 0.2
+        },
+        {
+          "bar_offset": 20.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 22.5,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 24.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 24.75,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 115,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.2
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Carry the aligned external studio vocal continuously through the drumless buildup and final drop. Source bar 56 lands on timeline bar 64. Retain a beat of post-phrase release."
+    },
+    {
+      "clip_id": "hs_drums_final_build",
+      "track_id": "hot_stuff",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 3.5,
+      "source_start_sec": 103.654,
+      "source_end_sec": 110.5965,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1,
+      "fade_in_beats": 4,
+      "fade_out_beats": 0.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -4
+        }
+      ],
+      "hard_cut": false,
+      "visual_priority": 4,
+      "rationale": "Rebuild rhythmic anticipation over fourteen beats. Reserve the final two beats for Donna and the overlapping orchestral passages."
+    },
+    {
+      "clip_id": "hs_bass_final_build",
+      "track_id": "hot_stuff",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 3.5,
+      "source_start_sec": 103.654,
+      "source_end_sec": 110.5965,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.5,
+      "fade_in_beats": 5,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 2.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -6
+        }
+      ],
+      "hard_cut": false,
+      "visual_priority": 3,
+      "rationale": "Restore the low end gradually and finish the release at bar 63.5."
+    },
+    {
+      "clip_id": "so_final_climax",
+      "track_id": "sandstorm_orchestra",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 62,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 210.86,
+      "source_end_sec": 246.155,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 5.25,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 9.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 11.25,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -4.5
+        },
+        {
+          "bar_offset": 12.75,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 13.125,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 13.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 13.875,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -4.5
+        },
+        {
+          "bar_offset": 15.25,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 17,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 17.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 18.75,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 19,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 185,
+        "lowpass_hz": 5000,
+        "mid_db": -2,
+        "high_db": 0.5
+      },
+      "fx": {
+        "reverb_send": 0.19,
+        "echo_out_beats": 3,
+        "sidechain_duck_db": -1
+      },
+      "hard_cut": false,
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Reach nominal gain at bar 63 so the orchestral hook carries the rhythm breath. Preserve the strongest reply at 75.5 and sustain the final phrase until the coda has been established for two bars at bar 81."
+    },
+    {
+      "clip_id": "hs_drums_final",
+      "track_id": "hot_stuff",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 22,
+      "source_start_sec": 111.595,
+      "source_end_sec": 155.434,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0,
+      "fade_in_beats": 0.03,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -0.2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 22,
+          "gain_db": -12
+        }
+      ],
+      "hard_cut": false,
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "The full disco kit anchors the final orchestral hook and continues seamlessly into a progressively quieter outro."
+    },
+    {
+      "clip_id": "hs_bass_final",
+      "track_id": "hot_stuff",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 111.595,
+      "source_end_sec": 151.44,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.08,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -12
+        }
+      ],
+      "hard_cut": false,
+      "visual_priority": 3,
+      "rationale": "Keep the original vocal and bass phrasing together through the climax. Remove the bass two bars before the kit exits."
+    },
+    {
+      "clip_id": "so_coda",
+      "track_id": "sandstorm_orchestra",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 78,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 246.155,
+      "source_end_sec": 264.011,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 9.5,
+          "gain_db": -4.5
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 160,
+        "lowpass_hz": 8000,
+        "mid_db": -0.5
+      },
+      "fx": {
+        "reverb_send": 0.25
+      },
+      "hard_cut": false,
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Establish the coda by bar 79 and maintain nominal gain across the quieter source phrase beginning at source bar 140. Reserve the eight-beat terminal fade for the actual end of the arrangement and finish before the detected crowd-vocal window."
+    }
+  ]
+}

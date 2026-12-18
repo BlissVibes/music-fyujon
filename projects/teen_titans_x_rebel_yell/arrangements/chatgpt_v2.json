@@ -1,0 +1,2533 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "Teen Titans X Rebel Yell",
+  "mode": "mashup",
+  "iteration": 2,
+  "generator": {
+    "provider": "chatgpt",
+    "model": "gpt-6.3-astra",
+    "notes": "Round 2 preserves the 83.4 BPM master, natural vocal pitches, seven-section structure, four pinned moments and original lead-vocal selections. Both tracks use fit_to_clip for measured phrase alignment. Bars 6–10 introduce a filtered Titans riff beneath the opening pulse. Bars 14–18 overlap the verse guitar with the outgoing filtered motif and consolidate the continuous Rebel Yell rhythm section across bar 16. Bars 22–26 stagger the inverse pairing. Bars 30–34 replace the first rhythm withdrawal with continuous drums, bass and a filtered Titans bridge. Bars 42–50 stagger the chorus answer and breakdown entrance, with the external Titans instrumental entering at bar 46 and the outgoing kit continuing until bar 50. Bars 54–60 overlap the filtered instrumental, opening riff and returning percussion. Bars 60–66 carry the Rebel Yell pulse across the final drop, retaining the sole two-beat drum withdrawal at 63.5. Bars 66–78 introduce restrained Titans instrumental answers beneath Billy's responses. Bars 78–82 overlap the closing riff and signature pulse, with uninterrupted Rebel Yell drums and bass through bar 80. Back-to-back vocal edits use short de-click envelopes. External Rebel Yell vocals and Titans instrumental clips use the supplied alignment confidences of 0.4107 and 0.4458 respectively. All six internal section boundaries have multiple spanning clips. Cross-song timeline coverage exceeds 70% by scheduled clip duration. These are arrangement-level checks based on the supplied analysis and manifest information. Rendered seam quality, external stem alignment, lyric boundaries and chord-level compatibility remain unauditioned."
+  },
+  "master": {
+    "bpm": 83.4,
+    "key": "E minor",
+    "camelot": "9A",
+    "time_signature": "4/4",
+    "total_bars": 88
+  },
+  "compatibility_scores": {
+    "rhythmic": 1.0,
+    "overall": 0.88,
+    "camelot_distance": 1,
+    "sub_bass_clash_guard_applied": true
+  },
+  "video_plan": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "cut_density_mode": "energy_wave",
+    "split_screen_on_dual_vocals": false,
+    "frame_locked": true,
+    "lip_sync_vocal_priority": true,
+    "encoder": "auto"
+  },
+  "tracks": [
+    {
+      "track_id": "teen_titans",
+      "title": "Teen Titans Theme",
+      "artist": "Puffy AmiYumi",
+      "source_bpm": 83.36,
+      "source_key": "E minor",
+      "source_camelot": "9A",
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/teen_titans.mp4",
+      "video_audio_offset_sec": 0
+    },
+    {
+      "track_id": "rebel_yell",
+      "title": "Rebel Yell",
+      "artist": "Billy Idol",
+      "source_bpm": 83.36,
+      "source_key": "B minor",
+      "source_camelot": "10A",
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/rebel_yell.mp4",
+      "video_audio_offset_sec": 0
+    }
+  ],
+  "pinned_moments": [
+    {
+      "moment_id": "ry_opening_pulse",
+      "track_id": "rebel_yell",
+      "label": "Opening guitar and synth pulse",
+      "stems": [
+        "other"
+      ],
+      "source_start_sec": 7.152,
+      "source_end_sec": 18.669,
+      "pinned_by": "ai",
+      "notes": "Four clean instrumental bars for the opening and closing motif."
+    },
+    {
+      "moment_id": "tt_chant_candidate",
+      "track_id": "teen_titans",
+      "label": "Percussive chorus chant candidate",
+      "stems": [
+        "vocals"
+      ],
+      "source_start_sec": 105.767,
+      "source_end_sec": 117.4,
+      "pinned_by": "ai",
+      "notes": "High vocal activity over an unusually drum-forward source passage. Audition for the spelling chant and consonant boundaries."
+    },
+    {
+      "moment_id": "ry_response_candidate",
+      "track_id": "rebel_yell",
+      "label": "Two-bar chorus response candidate",
+      "stems": [
+        "vocals"
+      ],
+      "source_start_sec": 248.988,
+      "source_end_sec": 254.746,
+      "pinned_by": "ai",
+      "notes": "Peak vocal activity followed by a nearly silent vocal bar. Candidate for the repeated final answer."
+    },
+    {
+      "moment_id": "tt_instrumental_riff",
+      "track_id": "teen_titans",
+      "label": "Instrumental role-swap riff",
+      "stems": [
+        "other"
+      ],
+      "source_start_sec": 129.056,
+      "source_end_sec": 149.42,
+      "pinned_by": "ai",
+      "notes": "Seven bars of near-zero vocal activity suitable for the breakdown and instrumental answer."
+    }
+  ],
+  "sections": [
+    {
+      "name": "Intro — Midnight Pulse",
+      "start_bar": 0,
+      "end_bar": 8,
+      "energy": 0.39,
+      "blend_note": "Establish the Rebel Yell pulse and kit, introduce bass at bar 4, then let a distant Titans riff emerge at bar 6."
+    },
+    {
+      "name": "Tease — Signal Incoming",
+      "start_bar": 8,
+      "end_bar": 16,
+      "energy": 0.55,
+      "blend_note": "Two Titans vocal signals rise above the continuous rhythm section. The verse guitar enters two bars early beneath the filtered pulse."
+    },
+    {
+      "name": "Verse Blend — Trading Places",
+      "start_bar": 16,
+      "end_bar": 32,
+      "energy": 0.69,
+      "blend_note": "Titans leads over Rebel Yell drums and bass. Introduce the Titans riff at bar 22, switch singers at 24 and carry the rhythm through the chorus pickup."
+    },
+    {
+      "name": "Chorus 1 — Titans After Midnight",
+      "start_bar": 32,
+      "end_bar": 48,
+      "energy": 0.91,
+      "blend_note": "Let the Titans bridge decay through bar 34 over the driving Rebel Yell rhythm. Restore the guitar at bar 36. Billy answers at 44 while the filtered Titans instrumental rises underneath."
+    },
+    {
+      "name": "Breakdown — Reverse Transmission",
+      "start_bar": 48,
+      "end_bar": 64,
+      "energy": 0.43,
+      "blend_note": "Let the outgoing kit recede through bar 50. Float Billy over the band-limited Titans instrumental, open the riff at 54 and rebuild with Titans drums at 56. Carry the guitar pulse across the sole two-beat drum withdrawal."
+    },
+    {
+      "name": "Final Climax — Call and Response",
+      "start_bar": 64,
+      "end_bar": 80,
+      "energy": 0.98,
+      "blend_note": "Alternate the original two-bar vocal calls over uninterrupted Rebel Yell drums and bass. Use filtered Titans answers beneath Billy, then open the Titans closing riff into the returning signature pulse."
+    },
+    {
+      "name": "Outro — Last Transmission",
+      "start_bar": 80,
+      "end_bar": 88,
+      "energy": 0.31,
+      "blend_note": "Carry the closing riff through bar 82, release bass at 84 and drums at 86, then leave the opening motif alone for the final two bars."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "intro_ry_pulse",
+      "track_id": "rebel_yell",
+      "stem": "other",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 7.152,
+      "source_end_sec": 35.944,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3,
+      "fade_in_beats": 2,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.5,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 145,
+        "lowpass_hz": 7200
+      },
+      "fx": {
+        "reverb_send": 0.12
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Extend the opening performance two bars beyond the first section marker."
+    },
+    {
+      "clip_id": "intro_tease_ry_drums",
+      "track_id": "rebel_yell",
+      "stem": "drums",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 30,
+      "source_start_sec": 7.152,
+      "source_end_sec": 93.53,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.6,
+      "fade_in_beats": 4,
+      "fade_out_beats": 0.08,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -0.8
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 19.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 23.5,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 24.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 30,
+          "gain_db": 0
+        }
+      ],
+      "visual_priority": 4,
+      "rationale": "Consolidate the contiguous opening and verse drum sources into one performance across bars 8 and 16."
+    },
+    {
+      "clip_id": "intro_tease_ry_bass",
+      "track_id": "rebel_yell",
+      "stem": "bass",
+      "timeline_start_bar": 4,
+      "timeline_duration_bars": 26,
+      "source_start_sec": 18.669,
+      "source_end_sec": 93.53,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.9,
+      "fade_in_beats": 4,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -0.8
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 23,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 26,
+          "gain_db": 0
+        }
+      ],
+      "visual_priority": 3,
+      "rationale": "Remove the bass envelope seam at bar 16."
+    },
+    {
+      "clip_id": "tease_tt_riff_preentry",
+      "track_id": "teen_titans",
+      "stem": "other",
+      "timeline_start_bar": 6,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 120.326,
+      "source_end_sec": 149.42,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 580,
+        "lowpass_hz": 3100,
+        "mid_db": -2.5
+      },
+      "fx": {
+        "reverb_send": 0.22,
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 5,
+      "rationale": "Introduce the second song before bar 8 with a narrow guitar texture that leaves the opening rhythm intact."
+    },
+    {
+      "clip_id": "tease_ry_filtered_pulse",
+      "track_id": "rebel_yell",
+      "stem": "other",
+      "timeline_start_bar": 8,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 7.152,
+      "source_end_sec": 35.944,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 4,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 0.75,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 2.5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 7.25,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 180,
+        "lowpass_hz": 4200,
+        "mid_db": -2
+      },
+      "fx": {
+        "reverb_send": 0.1
+      },
+      "visual_priority": 6,
+      "rationale": "Use a continuous measured phrase with two bars of overlap into the verse."
+    },
+    {
+      "clip_id": "tease_tt_first_signal",
+      "track_id": "teen_titans",
+      "stem": "vocals",
+      "timeline_start_bar": 9,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 59.234,
+      "source_end_sec": 65.039,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3,
+      "fade_in_beats": 1,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 0.4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 0.9,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 460,
+        "lowpass_hz": 4800
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.26
+      },
+      "visual_priority": 9,
+      "visual_mode": "fullscreen",
+      "rationale": "The source vocal activity drops sharply in the second bar, leaving a natural delay pocket."
+    },
+    {
+      "clip_id": "tease_tt_second_signal",
+      "track_id": "teen_titans",
+      "stem": "vocals",
+      "timeline_start_bar": 13,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 65.039,
+      "source_end_sec": 70.867,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.5,
+      "fade_in_beats": 1,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 320,
+        "lowpass_hz": 6500
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.21
+      },
+      "visual_priority": 9,
+      "visual_mode": "fullscreen",
+      "rationale": "Reveal more vocal body on the second tease, followed by the measured source breath."
+    },
+    {
+      "clip_id": "verse_ry_guitar_pocket",
+      "track_id": "rebel_yell",
+      "stem": "other",
+      "timeline_start_bar": 14,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 47.438,
+      "source_end_sec": 82.013,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.25,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 5.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 7.75,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 8.25,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 9.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 185,
+        "lowpass_hz": 3900,
+        "mid_db": -2.5
+      },
+      "fx": {
+        "sidechain_duck_db": -1.5
+      },
+      "visual_priority": 5,
+      "rationale": "Extend the original guitar selection in both directions while retaining its source alignment at bar 16."
+    },
+    {
+      "clip_id": "verse_tt_lead",
+      "track_id": "teen_titans",
+      "stem": "vocals",
+      "timeline_start_bar": 15.5,
+      "timeline_duration_bars": 8.5,
+      "source_start_sec": 8.321,
+      "source_end_sec": 33.042,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.8,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.5,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 4.5,
+          "gain_db": 0.2
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.75,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 8.5,
+          "gain_db": -2
+        }
+      ],
+      "eq": {
+        "highpass_hz": 115,
+        "high_db": 0.6
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.16
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Allow two beats of source preroll before the first reliable Titans downbeat at 9.776 seconds."
+    },
+    {
+      "clip_id": "verse_tt_riff_answer",
+      "track_id": "teen_titans",
+      "stem": "other",
+      "timeline_start_bar": 22,
+      "timeline_duration_bars": 9,
+      "source_start_sec": 123.228,
+      "source_end_sec": 149.42,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 2.75,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 195,
+        "lowpass_hz": 3500,
+        "mid_db": -3
+      },
+      "fx": {
+        "sidechain_duck_db": -2,
+        "reverb_send": 0.13
+      },
+      "visual_priority": 6,
+      "rationale": "Bring the inverse pairing in two bars early, retaining the pinned riff downbeat at bar 24."
+    },
+    {
+      "clip_id": "verse_ry_answer",
+      "track_id": "rebel_yell",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 24,
+      "timeline_duration_bars": 7.5,
+      "source_start_sec": 21.525,
+      "source_end_sec": 43.143,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.6,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1.2
+        },
+        {
+          "bar_offset": 0.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0.3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 105
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Use the aligned external vocal while preserving the original phrase and pickup handoff."
+    },
+    {
+      "clip_id": "verse_tt_chorus_bridge",
+      "track_id": "teen_titans",
+      "stem": "other",
+      "timeline_start_bar": 28,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 129.056,
+      "source_end_sec": 146.518,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 420,
+        "lowpass_hz": 2800,
+        "mid_db": -2.5
+      },
+      "fx": {
+        "reverb_send": 0.23,
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 5,
+      "rationale": "Carry a filtered harmonic tail over the first chorus boundary without adding a second rhythm section."
+    },
+    {
+      "clip_id": "chorus_ry_drums",
+      "track_id": "rebel_yell",
+      "stem": "drums",
+      "timeline_start_bar": 30,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 35.944,
+      "source_end_sec": 93.53,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.2,
+      "fade_in_beats": 0.08,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.75,
+          "gain_db": -0.2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9.75,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 13.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 17,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 19,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -6
+        }
+      ],
+      "visual_priority": 5,
+      "rationale": "Move the source edit to bar 30, retain the original chorus downbeat and carry the kit two bars into the breakdown."
+    },
+    {
+      "clip_id": "chorus_ry_bass",
+      "track_id": "rebel_yell",
+      "stem": "bass",
+      "timeline_start_bar": 30,
+      "timeline_duration_bars": 18,
+      "source_start_sec": 35.944,
+      "source_end_sec": 87.748,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.6,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -0.2
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 13.75,
+          "gain_db": -0.7
+        },
+        {
+          "bar_offset": 14.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 17,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -4
+        }
+      ],
+      "visual_priority": 3,
+      "rationale": "Keep the low end continuous through the first chorus pickup and release it ahead of the outgoing kit."
+    },
+    {
+      "clip_id": "chorus_tt_pickup_and_lead",
+      "track_id": "teen_titans",
+      "stem": "vocals",
+      "timeline_start_bar": 31.5,
+      "timeline_duration_bars": 12.5,
+      "source_start_sec": 69.416,
+      "source_end_sec": 105.767,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 10.5,
+          "gain_db": 0.3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12.5,
+          "gain_db": -2
+        }
+      ],
+      "eq": {
+        "highpass_hz": 120,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.17
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Retain the two-beat pickup and the original twelve-bar chorus over a continuous rhythm section."
+    },
+    {
+      "clip_id": "chorus_ry_pulse_return",
+      "track_id": "rebel_yell",
+      "stem": "other",
+      "timeline_start_bar": 36,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 53.22,
+      "source_end_sec": 82.013,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 1.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 3.75,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4.25,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 190,
+        "lowpass_hz": 4100,
+        "mid_db": -2.5
+      },
+      "fx": {
+        "sidechain_duck_db": -1.5
+      },
+      "visual_priority": 6,
+      "rationale": "Extend the original guitar passage across Billy's entrance."
+    },
+    {
+      "clip_id": "chorus_ry_answer_bed",
+      "track_id": "rebel_yell",
+      "stem": "other",
+      "timeline_start_bar": 42,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 53.22,
+      "source_end_sec": 76.254,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 6,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 2.75,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.25,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 200,
+        "lowpass_hz": 4200,
+        "mid_db": -2
+      },
+      "fx": {
+        "reverb_send": 0.17,
+        "sidechain_duck_db": -1.5
+      },
+      "visual_priority": 6,
+      "rationale": "Enter two bars before the answer and continue two bars beyond the breakdown marker."
+    },
+    {
+      "clip_id": "chorus_tt_answer_texture",
+      "track_id": "teen_titans",
+      "stem": "other",
+      "timeline_start_bar": 42,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 131.959,
+      "source_end_sec": 149.42,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 850,
+        "lowpass_hz": 3600,
+        "mid_db": -3
+      },
+      "fx": {
+        "reverb_send": 0.19,
+        "sidechain_duck_db": -2.5
+      },
+      "visual_priority": 4,
+      "rationale": "Keep a restrained Titans texture behind the vocal answer while preparing the filtered breakdown."
+    },
+    {
+      "clip_id": "chorus_ry_vocal_answer",
+      "track_id": "rebel_yell",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 58.956,
+      "source_end_sec": 70.496,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.9,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.7
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": 0.3
+        },
+        {
+          "bar_offset": 2.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        }
+      ],
+      "eq": {
+        "highpass_hz": 105
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Retain the measured vocal-window ending with a short de-click into the next Billy phrase."
+    },
+    {
+      "clip_id": "break_tt_filtered_riff",
+      "track_id": "teen_titans",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 46,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 123.228,
+      "source_end_sec": 152.323,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 240,
+        "lowpass_hz": 1600,
+        "low_db": -5,
+        "mid_db": -2
+      },
+      "fx": {
+        "reverb_send": 0.27,
+        "sidechain_duck_db": -1.5
+      },
+      "visual_priority": 7,
+      "rationale": "Use the aligned external instrumental as a band-limited bridge. The pinned riff arrives at bar 48. High-pass filtering keeps its embedded kick and bass out of the outgoing rhythm section."
+    },
+    {
+      "clip_id": "break_ry_intimate_lead",
+      "track_id": "rebel_yell",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 48,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 182.764,
+      "source_end_sec": 217.292,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 4.5,
+          "gain_db": 0.4
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": 0.2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 9.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 11.25,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 110,
+        "high_db": 0.4
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.27
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Use the external lower-density verse window for a spacious contrast to the first chorus."
+    },
+    {
+      "clip_id": "break_tt_open_riff",
+      "track_id": "teen_titans",
+      "stem": "other",
+      "timeline_start_bar": 54,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 131.959,
+      "source_end_sec": 155.225,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4.75,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 185,
+        "lowpass_hz": 3600,
+        "mid_db": -2
+      },
+      "fx": {
+        "reverb_send": 0.17
+      },
+      "visual_priority": 6,
+      "rationale": "Open the upper spectrum two bars before the filtered instrumental finishes and sustain it into the pulse build."
+    },
+    {
+      "clip_id": "break_tt_drums_build",
+      "track_id": "teen_titans",
+      "stem": "drums",
+      "timeline_start_bar": 56,
+      "timeline_duration_bars": 7.5,
+      "source_start_sec": 105.767,
+      "source_end_sec": 127.594,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1,
+      "fade_in_beats": 6,
+      "fade_out_beats": 0.125,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4.5,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 7.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -1
+        }
+      ],
+      "visual_priority": 5,
+      "rationale": "Preserve the drum-forward build and reserve the final two beats for the sole intentional drum withdrawal."
+    },
+    {
+      "clip_id": "build_ry_pulse",
+      "track_id": "rebel_yell",
+      "stem": "other",
+      "timeline_start_bar": 58,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 7.152,
+      "source_end_sec": 30.186,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 2.75,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 320,
+        "lowpass_hz": 5400
+      },
+      "fx": {
+        "reverb_send": 0.19
+      },
+      "visual_priority": 7,
+      "rationale": "Maintain a pitched pulse throughout the drum withdrawal and two bars beyond the final downbeat."
+    },
+    {
+      "clip_id": "build_ry_pulse_roll",
+      "track_id": "rebel_yell",
+      "stem": "other",
+      "timeline_start_bar": 62,
+      "timeline_duration_bars": 1.5,
+      "source_start_sec": 7.152,
+      "source_end_sec": 8.592,
+      "loop": true,
+      "stretch_mode": "normal",
+      "gain_db": -4,
+      "fade_in_beats": 1,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 780,
+        "lowpass_hz": 7000
+      },
+      "fx": {
+        "reverb_send": 0.22
+      },
+      "visual_priority": 7,
+      "rationale": "Repeat the measured half-bar three times over the sustained pulse. Normal stretch preserves the loop subdivision."
+    },
+    {
+      "clip_id": "final_tt_call_01",
+      "track_id": "teen_titans",
+      "stem": "vocals",
+      "timeline_start_bar": 63.5,
+      "timeline_duration_bars": 2.5,
+      "source_start_sec": 104.316,
+      "source_end_sec": 111.595,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.125,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": 0.2
+        },
+        {
+          "bar_offset": 2.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.5,
+          "gain_db": -2
+        }
+      ],
+      "eq": {
+        "highpass_hz": 120,
+        "high_db": 0.7
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.15
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Expose two beats of vocal preroll above the continuing guitar pulse."
+    },
+    {
+      "clip_id": "final_ry_drums",
+      "track_id": "rebel_yell",
+      "stem": "drums",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 22,
+      "source_start_sec": 220.195,
+      "source_end_sec": 283.539,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0,
+      "fade_in_beats": 0.0625,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 11.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 17,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 18.5,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 21,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 22,
+          "gain_db": -6
+        }
+      ],
+      "visual_priority": 5,
+      "rationale": "Consolidate the final and outro drums into one continuous source performance through bar 86."
+    },
+    {
+      "clip_id": "final_ry_bass",
+      "track_id": "rebel_yell",
+      "stem": "bass",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 220.195,
+      "source_end_sec": 277.827,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -0.4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 11.5,
+          "gain_db": -0.6
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -0.8
+        },
+        {
+          "bar_offset": 17,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 18,
+          "gain_db": -2.5
+        },
+        {
+          "bar_offset": 19,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -6
+        }
+      ],
+      "visual_priority": 4,
+      "rationale": "Remove the paired bass fades at bar 80 and retain a single low-end foundation until bar 84."
+    },
+    {
+      "clip_id": "final_tt_response_texture_01",
+      "track_id": "teen_titans",
+      "stem": "other",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 129.056,
+      "source_end_sec": 146.518,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 520,
+        "lowpass_hz": 3300,
+        "mid_db": -3
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5,
+        "reverb_send": 0.14
+      },
+      "visual_priority": 5,
+      "rationale": "Let the Titans guitar answer emerge beneath Billy while keeping the first chant forward."
+    },
+    {
+      "clip_id": "final_ry_response_01",
+      "track_id": "rebel_yell",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 66,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 64.737,
+      "source_end_sec": 70.496,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.7
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.25,
+          "gain_db": 0.2
+        },
+        {
+          "bar_offset": 1.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        }
+      ],
+      "eq": {
+        "highpass_hz": 105
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.15
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "A two-bar Billy answer ending at the first measured vocal break."
+    },
+    {
+      "clip_id": "final_ry_answer_riff_01",
+      "track_id": "rebel_yell",
+      "stem": "other",
+      "timeline_start_bar": 65,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 61.858,
+      "source_end_sec": 73.375,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 1.75,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 2.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 190,
+        "lowpass_hz": 4400,
+        "mid_db": -2
+      },
+      "fx": {
+        "sidechain_duck_db": -1.5
+      },
+      "visual_priority": 6,
+      "rationale": "Frame the two-bar answer with a beat-aligned guitar entrance and release."
+    },
+    {
+      "clip_id": "final_tt_call_02",
+      "track_id": "teen_titans",
+      "stem": "vocals",
+      "timeline_start_bar": 68,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 111.595,
+      "source_end_sec": 117.4,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.1,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.25,
+          "gain_db": 0.2
+        },
+        {
+          "bar_offset": 1.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        }
+      ],
+      "eq": {
+        "highpass_hz": 120,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.15
+      },
+      "visual_priority": 10,
+      "visual_mode": "split_screen",
+      "rationale": "Continue the second half of the Titans chant candidate after Billy's reply."
+    },
+    {
+      "clip_id": "final_tt_response_texture_02",
+      "track_id": "teen_titans",
+      "stem": "other",
+      "timeline_start_bar": 68,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 126.131,
+      "source_end_sec": 149.42,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 650,
+        "lowpass_hz": 3200,
+        "mid_db": -3
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5,
+        "reverb_send": 0.15
+      },
+      "visual_priority": 5,
+      "rationale": "Carry the Titans identity through the second answer and extended refrain using a narrow filtered riff."
+    },
+    {
+      "clip_id": "final_ry_answer_riff_02",
+      "track_id": "rebel_yell",
+      "stem": "other",
+      "timeline_start_bar": 69,
+      "timeline_duration_bars": 5,
+      "source_start_sec": 246.131,
+      "source_end_sec": 260.505,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 1.75,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 2.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 175,
+        "lowpass_hz": 4600,
+        "mid_db": -2
+      },
+      "fx": {
+        "sidechain_duck_db": -1.5
+      },
+      "visual_priority": 6,
+      "rationale": "Carry the response guitar through the entrance of the longer refrain."
+    },
+    {
+      "clip_id": "final_ry_response_02",
+      "track_id": "rebel_yell",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 70,
+      "timeline_duration_bars": 2,
+      "source_start_sec": 248.988,
+      "source_end_sec": 254.746,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.25,
+          "gain_db": 0.2
+        },
+        {
+          "bar_offset": 1.75,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        }
+      ],
+      "eq": {
+        "highpass_hz": 110
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.16
+      },
+      "visual_priority": 10,
+      "visual_mode": "split_screen",
+      "rationale": "Use the strongest measured two-bar vocal response immediately before the source vocal dropout."
+    },
+    {
+      "clip_id": "final_ry_extended_bed",
+      "track_id": "rebel_yell",
+      "stem": "other",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 231.712,
+      "source_end_sec": 248.988,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 4,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 0.75,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2.25,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 170,
+        "lowpass_hz": 4800,
+        "mid_db": -2
+      },
+      "fx": {
+        "sidechain_duck_db": -1.5
+      },
+      "visual_priority": 6,
+      "rationale": "Overlap the response guitar and release beneath the Titans closing statement."
+    },
+    {
+      "clip_id": "final_ry_extended_refrain",
+      "track_id": "rebel_yell",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 72,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 231.712,
+      "source_end_sec": 243.206,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.8,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 0.1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -0.3
+        },
+        {
+          "bar_offset": 2.5,
+          "gain_db": 0.2
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2.5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 105,
+        "high_db": 0.4
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Expand the short exchanges into the original four-bar refrain before the closing Titans statement."
+    },
+    {
+      "clip_id": "final_tt_hook_riff",
+      "track_id": "teen_titans",
+      "stem": "other",
+      "timeline_start_bar": 74,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 158.128,
+      "source_end_sec": 181.417,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 6,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 2.75,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4.75,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 7,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 200,
+        "lowpass_hz": 3800,
+        "mid_db": -2.5
+      },
+      "fx": {
+        "sidechain_duck_db": -2,
+        "reverb_send": 0.14
+      },
+      "visual_priority": 7,
+      "rationale": "Preserve the closing hook's source alignment at bar 76 and let the riff continue two bars beyond its vocal."
+    },
+    {
+      "clip_id": "final_tt_closing_hook",
+      "track_id": "teen_titans",
+      "stem": "vocals",
+      "timeline_start_bar": 76,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 163.956,
+      "source_end_sec": 175.589,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.2,
+      "fade_in_beats": 0.1,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 0.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": 0.1
+        },
+        {
+          "bar_offset": 2.5,
+          "gain_db": 0.3
+        },
+        {
+          "bar_offset": 3.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.75,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        }
+      ],
+      "eq": {
+        "highpass_hz": 120,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.27
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Resolve the exchange on the Titans final chorus window, ending at a measured near-silent vocal bar."
+    },
+    {
+      "clip_id": "outro_ry_signature_pulse",
+      "track_id": "rebel_yell",
+      "stem": "other",
+      "timeline_start_bar": 78,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 7.152,
+      "source_end_sec": 18.669,
+      "loop": true,
+      "stretch_mode": "normal",
+      "gain_db": -3.5,
+      "fade_in_beats": 6,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 9,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 150,
+        "lowpass_hz": 5400,
+        "high_db": -1
+      },
+      "fx": {
+        "reverb_send": 0.2
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Bring back the pinned four-bar motif before the outro downbeat. Preserve its native loop period and let the final two bars resolve alone."
+    }
+  ]
+}

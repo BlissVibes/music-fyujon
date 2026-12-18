@@ -1265,7 +1265,7 @@ def serve_index() -> FileResponse:
     index_path = WEB_DIR / "index.html"
     if not index_path.exists():
         raise HTTPException(status_code=404, detail="web/index.html not found")
-    return FileResponse(path=str(index_path), media_type="text/html; charset=utf-8")
+    return FileResponse(path=str(index_path), media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
 
 
 @app.get("/{asset_path:path}")
