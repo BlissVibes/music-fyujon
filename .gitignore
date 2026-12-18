@@ -1,0 +1,35 @@
+# Media, downloaded tracks, stems, and rendered exports (too large for git)
+projects/*/media/
+projects/*/stems/
+projects/*/renders/
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.ogg
+*.opus
+*.mp4
+*.mkv
+*.webm
+*.mov
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Node / Web UI
+node_modules/
+dist/
+.vite/
+
+# Secrets & local configs
+.env
+.env.local
+*.cookies.txt
+
+# OS
+.DS_Store
+Thumbs.db

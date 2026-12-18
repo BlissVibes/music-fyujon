@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://music-fyujon.local/schemas/arrangement.schema.json",
+  "title": "Music Fyujon Arrangement",
+  "description": "Shared timeline schema produced by Gemini or ChatGPT and consumed by the live mixer, audio renderer, and synced music video assembler.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_name",
+    "generator",
+    "master",
+    "tracks",
+    "clips"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "0.1.0"
+    },
+    "project_name": {
+      "type": "string"
+    },
+    "iteration": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+    },
+    "generator": {
+      "type": "object",
+      "required": ["provider", "model"],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": ["gemini", "chatgpt", "human", "hybrid"]
+        },
+        "model": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string",
+          "description": "High-level creative rationale for the blend strategy, key/BPM choices, and standout moments."
+        }
+      }
+    },
+    "master": {
+      "type": "object",
+      "required": ["bpm", "key", "time_signature"],
+      "properties": {
+        "bpm": {
+          "type": "number",
+          "minimum": 40,
+          "maximum": 240
+        },
+        "key": {
+          "type": "string",
+          "description": "Target musical key, e.g. 'F# minor' or '8A'."
+        },
+        "camelot": {
+          "type": "string",
+          "description": "Target Camelot wheel code, e.g. '11A'."
+        },
+        "time_signature": {
+          "type": "string",
+          "default": "4/4"
+        },
+        "total_bars": {
+          "type": "number",
+          "minimum": 1
+        }
+      }
+    },
+    "tracks": {
+      "type": "array",
+      "description": "Source songs participating in the mashup and their global tempo/pitch alignment.",
+      "items": {
+        "type": "object",
+        "required": ["track_id", "title", "artist", "source_bpm", "source_key"],
+        "properties": {
+          "track_id": { "type": "string" },
+          "title": { "type": "string" },
+          "artist": { "type": "string" },
+          "source_bpm": { "type": "number" },
+          "source_key": { "type": "string" },
+          "source_camelot": { "type": "string" },
+          "pitch_shift_semitones": {
+            "type": "number",
+            "default": 0,
+            "description": "Semitones to shift this song to match master key."
+          },
+          "stretch_mode": {
+            "type": "string",
+            "enum": ["normal", "half_time", "double_time"],
+            "default": "normal"
+          },
+          "video_source": {
+            "type": "string",
+            "description": "Relative path to synced source music video (for Phase 2 video assembly)."
+          },
+          "video_audio_offset_sec": {
+            "type": "number",
+            "default": 0,
+            "description": "Offset in seconds between the master audio file and the music video stream."
+          }
+        }
+      }
+    },
+    "pinned_moments": {
+      "type": "array",
+      "description": "User-identified or AI-discovered signature moments and loops to feature or iterate on.",
+      "items": {
+        "type": "object",
+        "required": ["moment_id", "track_id", "label", "source_start_sec", "source_end_sec"],
+        "properties": {
+          "moment_id": { "type": "string" },
+          "track_id": { "type": "string" },
+          "label": { "type": "string" },
+          "stems": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "source_start_sec": { "type": "number", "minimum": 0 },
+          "source_end_sec": { "type": "number", "minimum": 0 },
+          "pinned_by": {
+            "type": "string",
+            "enum": ["user", "ai"],
+            "default": "user"
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "description": "Named sections on the master remix timeline for easy navigation and live cueing.",
+      "items": {
+        "type": "object",
+        "required": ["name", "start_bar", "end_bar"],
+        "properties": {
+          "name": { "type": "string" },
+          "start_bar": { "type": "number", "minimum": 0 },
+          "end_bar": { "type": "number", "minimum": 0 },
+          "energy": { "type": "number", "minimum": 0, "maximum": 1 },
+          "blend_note": { "type": "string" }
+        }
+      }
+    },
+    "clips": {
+      "type": "array",
+      "description": "Individual stem placements on the remix timeline.",
+      "items": {
+        "type": "object",
+        "required": [
+          "clip_id",
+          "track_id",
+          "stem",
+          "timeline_start_bar",
+          "timeline_duration_bars",
+          "source_start_sec",
+          "source_end_sec"
+        ],
+        "properties": {
+          "clip_id": { "type": "string" },
+          "track_id": { "type": "string" },
+          "stem": {
+            "type": "string",
+            "enum": ["vocals", "drums", "bass", "other", "guitar", "piano", "instrumental", "full"]
+          },
+          "stem_source": {
+            "type": "string",
+            "enum": ["separated", "external_found"],
+            "default": "separated"
+          },
+          "timeline_start_bar": { "type": "number", "minimum": 0 },
+          "timeline_duration_bars": { "type": "number", "exclusiveMinimum": 0 },
+          "source_start_sec": { "type": "number", "minimum": 0 },
+          "source_end_sec": { "type": "number", "minimum": 0 },
+          "loop": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true, repeat [source_start_sec, source_end_sec] to fill timeline_duration_bars."
+          },
+          "gain_db": {
+            "type": "number",
+            "default": 0
+          },
+          "fade_in_beats": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0
+          },
+          "fade_out_beats": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0
+          },
+          "filter": {
+            "type": "object",
+            "properties": {
+              "highpass_hz": { "type": "number" },
+              "lowpass_hz": { "type": "number" }
+            }
+          },
+          "visual_priority": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "default": 5,
+            "description": "Priority for Phase 2 music video cutting (higher = prefer this track's music video during this clip; vocals usually 8-10)."
+          },
+          "visual_mode": {
+            "type": "string",
+            "enum": ["auto", "fullscreen", "split_screen", "pip", "none"],
+            "default": "auto"
+          },
+          "rationale": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
