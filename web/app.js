@@ -1244,11 +1244,15 @@ const state = {
   scorecard: null,
   activeRaveJob: null,
   ravePollTimer: null,
+  leaderboardItems: [],
+  leaderboardLoading: false,
+  leaderboardError: null,
 };
 
 let projectLoadSeq = 0;
 let trainingLoadSeq = 0;
 let scoreLoadSeq = 0;
+let leaderboardLoadSeq = 0;
 let trainingSaveTimer = null;
 let lastMixRibbonLegendHtml = "";
 let lastBarBeatText = "";
@@ -1285,6 +1289,7 @@ const dom = {
   btnTrainingMode: document.getElementById("btnTrainingMode"),
   btnRevealModels: document.getElementById("btnRevealModels"),
   revealLabel: document.getElementById("revealLabel"),
+  btnOpenLeaderboard: document.getElementById("btnOpenLeaderboard"),
   btnOpenRate: document.getElementById("btnOpenRate"),
   audioModeBadge: document.getElementById("audioModeBadge"),
   activeMixSubtitle: document.getElementById("activeMixSubtitle"),
@@ -1437,6 +1442,15 @@ const dom = {
   raveNoteInput: document.getElementById("raveNoteInput"),
   raveImportStatus: document.getElementById("raveImportStatus"),
   btnRaveImportSubmit: document.getElementById("btnRaveImportSubmit"),
+
+  // Leaderboard Modal
+  leaderboardModalBackdrop: document.getElementById("leaderboardModalBackdrop"),
+  lbSubtitle: document.getElementById("lbSubtitle"),
+  btnRefreshLeaderboard: document.getElementById("btnRefreshLeaderboard"),
+  btnCloseLeaderboard: document.getElementById("btnCloseLeaderboard"),
+  lbSortSelect: document.getElementById("lbSortSelect"),
+  lbGradedOnly: document.getElementById("lbGradedOnly"),
+  lbTableBody: document.getElementById("lbTableBody"),
 
   toastContainer: document.getElementById("toastContainer"),
 };
@@ -5799,6 +5813,238 @@ function bindRaveImportModal() {
 }
 
 // ===========================================================================
+// v0.5.1: Mashup Leaderboard Modal
+// ===========================================================================
+
+function isFiniteScore(val) {
+  return val !== null && val !== undefined && val !== "" && Number.isFinite(Number(val));
+}
+
+function formatLbNumber(val, decimals = 2) {
+  if (!isFiniteScore(val)) return "—";
+  return Number(val).toFixed(decimals);
+}
+
+function stripJsonExtNorm(val) {
+  return norm(val).replace(/\.json$/i, "");
+}
+
+function getSortedFilteredLeaderboardItems() {
+  const rawItems = Array.isArray(state.leaderboardItems) ? state.leaderboardItems : [];
+  const gradedOnly = Boolean(dom.lbGradedOnly?.checked);
+  const sortKey = norm(dom.lbSortSelect?.value || "calibrated_score");
+
+  const filtered = gradedOnly
+    ? rawItems.filter((item) => isFiniteScore(item?.human_grade))
+    : rawItems.slice();
+
+  filtered.sort((a, b) => {
+    const aCal = isFiniteScore(a?.calibrated_score) ? Number(a.calibrated_score) : -Infinity;
+    const bCal = isFiniteScore(b?.calibrated_score) ? Number(b.calibrated_score) : -Infinity;
+    const aMath = isFiniteScore(a?.math_score) ? Number(a.math_score) : -Infinity;
+    const bMath = isFiniteScore(b?.math_score) ? Number(b.math_score) : -Infinity;
+    const aHasHum = isFiniteScore(a?.human_grade);
+    const bHasHum = isFiniteScore(b?.human_grade);
+    const aHum = aHasHum ? Number(a.human_grade) : -Infinity;
+    const bHum = bHasHum ? Number(b.human_grade) : -Infinity;
+
+    if (sortKey === "math_score") {
+      if (bMath !== aMath) return bMath - aMath;
+      if (bCal !== aCal) return bCal - aCal;
+    } else if (sortKey === "human_grade") {
+      if (aHasHum !== bHasHum) return aHasHum ? -1 : 1;
+      if (bHum !== aHum) return bHum - aHum;
+      if (bCal !== aCal) return bCal - aCal;
+    } else {
+      if (bCal !== aCal) return bCal - aCal;
+      if (bMath !== aMath) return bMath - aMath;
+    }
+
+    const slugCmp = norm(a?.project_slug).localeCompare(norm(b?.project_slug));
+    if (slugCmp !== 0) return slugCmp;
+    return norm(a?.arrangement_id).localeCompare(norm(b?.arrangement_id));
+  });
+
+  return filtered;
+}
+
+function renderLeaderboard() {
+  if (!dom.lbTableBody) return;
+  const tbody = dom.lbTableBody;
+  tbody.innerHTML = "";
+
+  const sortLabels = {
+    calibrated_score: "Calibrated Score (Math + Your Grades)",
+    math_score: "Math Score",
+    human_grade: "Your Grade",
+  };
+  const sortKey = norm(dom.lbSortSelect?.value || "calibrated_score");
+  const baseSubtitle = `Ranked by ${sortLabels[sortKey] || sortLabels.calibrated_score}`;
+
+  if (state.leaderboardLoading) {
+    if (dom.lbSubtitle) dom.lbSubtitle.textContent = `${baseSubtitle} · Loading...`;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="lb-state-cell" colspan="10">Loading leaderboard scores...</td>`;
+    tbody.appendChild(tr);
+    return;
+  }
+
+  if (state.leaderboardError) {
+    if (dom.lbSubtitle) dom.lbSubtitle.textContent = baseSubtitle;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="lb-state-cell error" colspan="10">Failed to load leaderboard: ${escapeHtml(state.leaderboardError)}</td>`;
+    tbody.appendChild(tr);
+    return;
+  }
+
+  const allItems = Array.isArray(state.leaderboardItems) ? state.leaderboardItems : [];
+  const items = getSortedFilteredLeaderboardItems();
+  const sampleCount = allItems.length > 0 ? Number(allItems[0]?.sample_count || 0) : 0;
+
+  if (dom.lbSubtitle) {
+    const countsPart = allItems.length > 0
+      ? ` · ${items.length}/${allItems.length} mix${allItems.length === 1 ? "" : "es"} · ${sampleCount} grade${sampleCount === 1 ? "" : "s"}`
+      : "";
+    dom.lbSubtitle.textContent = `${baseSubtitle}${countsPart}`;
+  }
+
+  if (items.length === 0) {
+    const tr = document.createElement("tr");
+    const msg =
+      allItems.length > 0 && dom.lbGradedOnly?.checked
+        ? "No graded mixes yet. Uncheck 'Only graded mixes' to see all arrangements."
+        : "No arrangements found across projects yet.";
+    tr.innerHTML = `<td class="lb-state-cell" colspan="10">${escapeHtml(msg)}</td>`;
+    tbody.appendChild(tr);
+    return;
+  }
+
+  const activeSlugNorm = norm(state.currentSlug);
+  const activeMeta = getSlotMeta(state.activeSlot);
+  const activeArrNorm = stripJsonExtNorm(activeMeta?.arrangement_id || "");
+
+  items.forEach((item, idx) => {
+    const rank = idx + 1;
+    const slug = String(item?.project_slug || "");
+    const arrId = String(item?.arrangement_id || "");
+    const sub = item?.sub_scores || {};
+    const hasHuman = isFiniteScore(item?.human_grade);
+    const notes = typeof item?.human_notes === "string" ? item.human_notes.trim() : "";
+
+    const isCurrentMix =
+      activeSlugNorm &&
+      norm(slug) === activeSlugNorm &&
+      activeArrNorm &&
+      stripJsonExtNorm(arrId) === activeArrNorm;
+
+    const tr = document.createElement("tr");
+    tr.className = `lb-row${isCurrentMix ? " active-mix" : ""}`;
+    tr.title = notes
+      ? `Open ${slug} / ${arrId}\nNote: ${notes}`
+      : `Click to open ${slug} / ${arrId}`;
+
+    const rankClass = rank <= 3 ? `lb-rank top-${rank}` : "lb-rank";
+    const calText = formatLbNumber(item?.calibrated_score, 2);
+    const mathText = formatLbNumber(item?.math_score, 2);
+    const humText = hasHuman ? formatLbNumber(item.human_grade, 1) : "—";
+    const noteDot = notes ? `<span class="lb-note-dot" title="${escapeHtml(notes)}"></span>` : "";
+
+    tr.innerHTML = `
+      <td class="col-rank"><span class="${rankClass}">${rank}</span></td>
+      <td class="col-project" title="${escapeHtml(slug)}">${escapeHtml(slug)}</td>
+      <td class="col-mix" title="${escapeHtml(arrId)}">${escapeHtml(arrId)}${noteDot}</td>
+      <td class="col-num"><span class="lb-score-pill ${isFiniteScore(item?.calibrated_score) ? "calibrated" : "empty"}">${escapeHtml(calText)}</span></td>
+      <td class="col-num"><span class="lb-score-pill ${isFiniteScore(item?.math_score) ? "math" : "empty"}">${escapeHtml(mathText)}</span></td>
+      <td class="col-num"><span class="lb-score-pill ${hasHuman ? "human" : "empty"}">${escapeHtml(humText)}</span></td>
+      <td class="col-sub">${escapeHtml(formatLbNumber(sub.continuity, 2))}</td>
+      <td class="col-sub">${escapeHtml(formatLbNumber(sub.overlap_richness, 2))}</td>
+      <td class="col-sub">${escapeHtml(formatLbNumber(sub.harmony_lock, 2))}</td>
+      <td class="col-sub">${escapeHtml(formatLbNumber(sub.tempo_fit, 2))}</td>
+    `;
+
+    tr.addEventListener("click", async () => {
+      await openLeaderboardEntry(item);
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+async function openLeaderboardEntry(item) {
+  if (!item?.project_slug) return;
+  dom.leaderboardModalBackdrop?.classList.add("hidden");
+
+  await initProjects(item.project_slug);
+
+  const targetArrRaw = norm(item.arrangement_id);
+  const targetArrStem = stripJsonExtNorm(item.arrangement_id);
+  const slots = state.projectData?.blind_ab || [];
+  const matchedSlot = slots.find((s) => {
+    const sRaw = norm(s?.arrangement_id);
+    return sRaw === targetArrRaw || stripJsonExtNorm(sRaw) === targetArrStem;
+  });
+
+  if (matchedSlot?.blind_id) {
+    await selectSlot(matchedSlot.blind_id);
+  } else {
+    showToast(`Opened ${item.project_slug} (slot for ${item.arrangement_id || "mix"} not in active A/B).`, "info");
+  }
+}
+
+async function loadLeaderboard() {
+  const token = ++leaderboardLoadSeq;
+  state.leaderboardLoading = true;
+  state.leaderboardError = null;
+  if (dom.btnRefreshLeaderboard) dom.btnRefreshLeaderboard.disabled = true;
+  renderLeaderboard();
+
+  try {
+    const res = await fetch("/api/benchmarks/leaderboard");
+    if (token !== leaderboardLoadSeq) return;
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.detail || `HTTP ${res.status}`);
+    }
+    state.leaderboardItems = Array.isArray(data.items) ? data.items : [];
+    state.leaderboardError = null;
+  } catch (err) {
+    if (token !== leaderboardLoadSeq) return;
+    state.leaderboardItems = [];
+    state.leaderboardError = err?.message || "Unknown error";
+  } finally {
+    if (token === leaderboardLoadSeq) {
+      state.leaderboardLoading = false;
+      if (dom.btnRefreshLeaderboard) dom.btnRefreshLeaderboard.disabled = false;
+      renderLeaderboard();
+    }
+  }
+}
+
+function bindLeaderboardModal() {
+  const openModal = () => {
+    dom.leaderboardModalBackdrop?.classList.remove("hidden");
+    loadLeaderboard();
+  };
+  const closeModal = () => {
+    dom.leaderboardModalBackdrop?.classList.add("hidden");
+  };
+
+  dom.btnOpenLeaderboard?.addEventListener("click", openModal);
+  dom.btnCloseLeaderboard?.addEventListener("click", closeModal);
+  dom.btnRefreshLeaderboard?.addEventListener("click", () => loadLeaderboard());
+  dom.lbSortSelect?.addEventListener("change", () => renderLeaderboard());
+  dom.lbGradedOnly?.addEventListener("change", () => renderLeaderboard());
+  dom.leaderboardModalBackdrop?.addEventListener("click", (ev) => {
+    if (ev.target === dom.leaderboardModalBackdrop) closeModal();
+  });
+  window.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && dom.leaderboardModalBackdrop && !dom.leaderboardModalBackdrop.classList.contains("hidden")) {
+      closeModal();
+    }
+  });
+}
+
+// ===========================================================================
 // Bootstrap
 // ===========================================================================
 
@@ -5808,6 +6054,7 @@ async function boot() {
   bindInspectorControls();
   bindTrainingControls();
   bindRaveImportModal();
+  bindLeaderboardModal();
   bindRateModal();
   startAnimationLoop();
   await initProjects();

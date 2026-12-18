@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Music Fyujon — Live Stem Mixer &amp; AI Arrangement Studio</title>
-  <link rel="stylesheet" href="/styles.css?v=0.5.0" />
+  <link rel="stylesheet" href="/styles.css?v=0.5.1" />
 </head>
 <body>
   <div id="app" class="studio-shell">
@@ -15,7 +15,7 @@
           <span class="brand-dot" id="audioStatusLed"></span>
           <span class="brand-title">MUSIC <strong>FYUJON</strong></span>
           <span class="brand-tag">STUDIO</span>
-          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.5.0</span>
+          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.5.1</span>
         </div>
 
         <div class="project-picker">
@@ -92,6 +92,10 @@
 
         <button id="btnRevealModels" class="pill-btn reveal-btn" title="Reveal which AI model produced Mix A and Mix B">
           <span id="revealLabel">Reveal Models</span>
+        </button>
+
+        <button id="btnOpenLeaderboard" type="button" class="pill-btn leaderboard-btn" title="View ranked mashup leaderboard across all projects">
+          🏆 Leaderboard
         </button>
 
         <button id="btnOpenRate" class="pill-btn accent-btn" title="Score Mix A vs Mix B for Blind Epistemic Calibration">
@@ -748,9 +752,62 @@
     </div>
   </div>
 
+  <!-- ==================== MASHUP LEADERBOARD MODAL ==================== -->
+  <div id="leaderboardModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="leaderboardModalTitle">
+    <div class="modal-card lb-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="leaderboardModalTitle">🏆 Mashup Leaderboard</h2>
+          <p id="lbSubtitle" class="modal-sub">Ranked by Calibrated Score (Math + Your Grades)</p>
+        </div>
+        <div class="lb-header-actions">
+          <button id="btnRefreshLeaderboard" type="button" class="pill-btn" title="Refresh leaderboard scores">↻ Refresh</button>
+          <button id="btnCloseLeaderboard" type="button" class="icon-btn" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body lb-modal-body">
+        <div class="lb-controls">
+          <label class="tool-inline" for="lbSortSelect">
+            <span>Sort by</span>
+            <select id="lbSortSelect" class="mini-select">
+              <option value="calibrated_score" selected>Calibrated Score</option>
+              <option value="math_score">Math Score</option>
+              <option value="human_grade">Your Grade</option>
+            </select>
+          </label>
+          <label class="lb-filter-check">
+            <input id="lbGradedOnly" type="checkbox" />
+            <span>Only graded mixes</span>
+          </label>
+        </div>
+
+        <div class="lb-table-wrap">
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th class="col-project">Project</th>
+                <th class="col-mix">Mix</th>
+                <th class="col-num">Calibrated</th>
+                <th class="col-num">Math</th>
+                <th class="col-num">Your Grade</th>
+                <th class="col-sub" title="Continuity">Cnt</th>
+                <th class="col-sub" title="Overlap Richness">Ovl</th>
+                <th class="col-sub" title="Harmony Lock">Hrm</th>
+                <th class="col-sub" title="Tempo Fit">Tmp</th>
+              </tr>
+            </thead>
+            <tbody id="lbTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST CONTAINER -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <script type="module" src="/app.js?v=0.5.0"></script>
+  <script type="module" src="/app.js?v=0.5.1"></script>
 </body>
 </html>
