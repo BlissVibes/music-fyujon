@@ -131,6 +131,70 @@ function gainToDb(g) {
   return `${db >= 0 ? "+" : ""}${db.toFixed(1)} dB`;
 }
 
+function gainToSliderDb(g) {
+  if (g <= 0.0001) return -48;
+  return clamp(20 * Math.log10(g), -48, 10);
+}
+
+function openInlineDbEditor(labelEl, currentDb, { min = -48, max = 10, onCommit } = {}) {
+  if (!labelEl || labelEl.querySelector(".lane-vol-db-input")) return;
+  const origText = labelEl.textContent;
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "lane-vol-db-input";
+  input.value = currentDb <= min && min === -48 ? "-inf" : Number(currentDb).toFixed(1);
+  input.setAttribute("aria-label", `Enter gain in dB (${min} to ${max})`);
+
+  let finished = false;
+  const restore = () => {
+    if (input.parentNode === labelEl) {
+      labelEl.removeChild(input);
+    }
+    labelEl.textContent = origText;
+  };
+  const commit = () => {
+    if (finished) return;
+    finished = true;
+    const raw = String(input.value || "").trim().toLowerCase().replace(/db$/i, "").trim();
+    if (raw === "-inf" || raw === "-∞" || raw === "mute") {
+      if (typeof onCommit === "function") onCommit(min);
+      return;
+    }
+    const parsed = parseFloat(raw.replace(/^\+/, ""));
+    if (!Number.isFinite(parsed)) {
+      restore();
+      return;
+    }
+    const clamped = clamp(parsed, min, max);
+    if (typeof onCommit === "function") onCommit(clamped);
+  };
+  const cancel = () => {
+    if (finished) return;
+    finished = true;
+    restore();
+  };
+
+  input.addEventListener("pointerdown", (e) => e.stopPropagation());
+  input.addEventListener("click", (e) => e.stopPropagation());
+  input.addEventListener("dblclick", (e) => e.stopPropagation());
+  input.addEventListener("keydown", (e) => {
+    e.stopPropagation();
+    if (e.key === "Enter") {
+      e.preventDefault();
+      commit();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      cancel();
+    }
+  });
+  input.addEventListener("blur", commit);
+
+  labelEl.textContent = "";
+  labelEl.appendChild(input);
+  input.focus();
+  input.select();
+}
+
 function laneKey(trackId, stem) {
   return `${norm(trackId)}::${norm(stem)}`;
 }
@@ -2035,6 +2099,7 @@ function renderMixerAndTimeline() {
       const mRow = document.createElement("div");
       mRow.className = `mixer-lane-row${isEffectivelyMuted ? " is-muted" : ""}`;
       mRow.dataset.laneKey = key;
+      const initDb = gainToSliderDb(mCfg.volume);
       mRow.innerHTML = `
         <div class="lane-accent-bar" style="background:${style.color}"></div>
         <div class="lane-info">
@@ -2047,8 +2112,8 @@ function renderMixerAndTimeline() {
           <button class="ms-btn hpf${mCfg.hpf ? " active" : ""}" data-action="hpf" title="Toggle 140Hz Bass-Cut HPF">HPF</button>
         </div>
         <div class="lane-vol-wrap">
-          <input class="lane-vol-slider" type="range" min="0" max="1.25" step="0.01" value="${mCfg.volume}" title="Channel Gain" />
-          <span class="lane-vol-db">${gainToDb(mCfg.volume)}</span>
+          <input class="lane-vol-slider" type="range" min="-48" max="10" step="0.5" value="${initDb.toFixed(1)}" title="Channel Gain (-∞ to +10 dB)" />
+          <span class="lane-vol-db${initDb > 0.05 ? " is-boosted" : ""}" title="Double-click to type exact dB">${gainToDb(mCfg.volume)}</span>
         </div>
       `;
 
@@ -2072,11 +2137,21 @@ function renderMixerAndTimeline() {
       });
       const volSlider = mRow.querySelector(".lane-vol-slider");
       const volDb = mRow.querySelector(".lane-vol-db");
-      volSlider.addEventListener("input", () => {
-        const val = parseFloat(volSlider.value);
-        state.mixer[key].volume = val;
-        volDb.textContent = gainToDb(val);
+      const applyChannelDb = (rawDb) => {
+        const clamped = clamp(rawDb, -48, 10);
+        const lin = clamped <= -48 ? 0 : dbToGain(clamped);
+        state.mixer[key].volume = lin;
+        volSlider.value = clamped.toFixed(1);
+        volDb.textContent = gainToDb(lin);
+        volDb.classList.toggle("is-boosted", clamped > 0.05);
         engine.syncMixerNodes();
+        renderMixRibbon();
+      };
+      volSlider.addEventListener("input", () => applyChannelDb(parseFloat(volSlider.value)));
+      volDb.addEventListener("dblclick", (ev) => {
+        ev.stopPropagation();
+        const cur = state.mixer[key].volume <= 0.0001 ? -48 : clamp(20 * Math.log10(state.mixer[key].volume), -48, 10);
+        openInlineDbEditor(volDb, cur, { min: -48, max: 10, onCommit: applyChannelDb });
       });
 
       dom.mixerLanesList.appendChild(mRow);
@@ -3148,6 +3223,27 @@ function bindInspectorControls() {
     });
   });
   dom.inspGainDb.addEventListener("change", () => commitSliderSnap("Adjust clip gain"));
+  if (dom.inspGainVal) {
+    dom.inspGainVal.style.cursor = "text";
+    dom.inspGainVal.title = "Double-click to type exact dB";
+    dom.inspGainVal.addEventListener("dblclick", (ev) => {
+      ev.stopPropagation();
+      const clip = getSelectedClip();
+      if (!clip) return;
+      const cur = Number(clip.gain_db ?? 0);
+      openInlineDbEditor(dom.inspGainVal, cur, {
+        min: -24,
+        max: 12,
+        onCommit: (val) => {
+          dom.inspGainDb.value = val;
+          dom.inspGainVal.textContent = `${val >= 0 ? "+" : ""}${val.toFixed(1)} dB`;
+          updateSelected((c) => {
+            c.gain_db = val;
+          }, true, "Adjust clip gain");
+        },
+      });
+    });
+  }
 
   dom.inspLoop.addEventListener("change", () => {
     updateSelected((c) => {

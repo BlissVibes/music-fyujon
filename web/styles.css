@@ -938,6 +938,29 @@ textarea {
   font-family: var(--font-mono);
   font-size: 9.5px;
   color: var(--text-muted);
+  cursor: text;
+  user-select: none;
+}
+
+.lane-vol-db:hover {
+  color: var(--text-primary);
+}
+
+.lane-vol-db.is-boosted {
+  color: #fbbf24;
+}
+
+.lane-vol-db-input {
+  width: 48px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  background: rgba(15, 23, 42, 0.95);
+  color: var(--text-primary);
+  border: 1px solid rgba(56, 189, 248, 0.75);
+  border-radius: 3px;
+  padding: 0 3px;
+  text-align: right;
+  outline: none;
 }
 
 /* ==================== SCROLLABLE TIMELINE VIEWPORT ==================== */
