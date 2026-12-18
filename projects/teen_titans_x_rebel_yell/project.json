@@ -1,0 +1,35 @@
+{
+  "slug": "teen_titans_x_rebel_yell",
+  "project_name": "Teen Titans X Rebel Yell",
+  "created_at": "2026-12-18T09:38:24.393331+00:00",
+  "updated_at": "2026-12-18T09:40:50.493451+00:00",
+  "tracks": [
+    {
+      "track_id": "teen_titans",
+      "title": "Teen Titans Theme",
+      "artist": "Puffy AmiYumi",
+      "source_url": "https://www.youtube.com/watch?v=TFyDMk1EJHM",
+      "youtube_id": "TFyDMk1EJHM",
+      "audio_path": "media/teen_titans.wav",
+      "video_path": "media/teen_titans.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 188.093,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T09:39:32.078572+00:00"
+    },
+    {
+      "track_id": "rebel_yell",
+      "title": "Rebel Yell",
+      "artist": "Billy Idol",
+      "source_url": "https://www.youtube.com/watch?v=ESIKf_wtLnM",
+      "youtube_id": "ESIKf_wtLnM",
+      "audio_path": "media/rebel_yell.wav",
+      "video_path": "media/rebel_yell.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 286.79,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T09:40:50.492922+00:00"
+    }
+  ],
+  "pinned_moments": []
+}

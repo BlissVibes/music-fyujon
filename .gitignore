@@ -1,7 +1,11 @@
-# Media, downloaded tracks, stems, and rendered exports (too large for git)
+# Media, downloaded tracks, stems, auditions, derived briefs, and rendered exports (too large for git)
 projects/*/media/
 projects/*/stems/
 projects/*/renders/
+projects/*/auditions/
+projects/*/prompts/brief_*.md
+projects/*/.demucs_gpu.lock
+.demucs_gpu.lock
 *.wav
 *.flac
 *.mp3

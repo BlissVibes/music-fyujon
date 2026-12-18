@@ -89,6 +89,17 @@ Avoid flatlining at `energy: 0.9`. Sculpt a 7-stage narrative arc via `sections[
 
 ---
 
+## 6B. Smooth Humanlike Envelopes & Anti-Cliff Rules (Cocktailpeanut Standard)
+
+Robotic AI mashups fail because clips cut in/out like harsh rectangular bricks. Sculpt **organic, breathing mixes**:
+* **Zero Abrupt Dropoffs:** Never leave `fade_out_beats: 0` on sustained stems unless explicitly crafting a dramatic pre-drop stop (`hard_cut: true`).
+* **Use `gain_curve` Keyframes for Organic Breathing:** On beds, riffs, and vocal overlaps, specify `gain_curve` (`[{"bar_offset": 0, "gain_db": -12}, {"bar_offset": 2, "gain_db": 0}, ...]`) so instruments swell naturally into vocal breath gaps and duck gracefully (`-3` to `-5 dB`) when a lead vocal re-enters.
+* **Generous Fades & Echo Tails:**
+  * Instrumental beds / risers / pads: `fade_in_beats: 2–8`, `fade_out_beats: 2–8`.
+  * Vocal exits into instrumental breaks or track swaps: `fade_out_beats: 0.5–2.0` paired with **`fx.echo_out_beats: 2–4`** and **`fx.reverb_send: 0.15–0.30`** so the last lyric dissolves into musical space instead of snapping off mid-breath.
+
+---
+
 ## 7. Benchmark Archetype Playbooks
 
 ### Archetype A — Close-BPM High-Energy Pair

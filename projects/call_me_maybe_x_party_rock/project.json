@@ -1,0 +1,35 @@
+{
+  "slug": "call_me_maybe_x_party_rock",
+  "project_name": "Call Me Maybe X Party Rock",
+  "created_at": "2026-12-18T09:38:33.019266+00:00",
+  "updated_at": "2026-12-18T09:40:19.928480+00:00",
+  "tracks": [
+    {
+      "track_id": "call_me_maybe",
+      "title": "Call Me Maybe",
+      "artist": "Carly Rae Jepsen",
+      "source_url": "https://www.youtube.com/watch?v=fWNaR-rxAic",
+      "audio_path": "media/call_me_maybe.wav",
+      "video_path": "media/call_me_maybe.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 199.297,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T09:40:19.523965+00:00",
+      "youtube_id": "fWNaR-rxAic"
+    },
+    {
+      "track_id": "party_rock",
+      "title": "Party Rock Anthem",
+      "artist": "LMFAO",
+      "source_url": "https://www.youtube.com/watch?v=zIh5AHxh-Ok",
+      "audio_path": "media/party_rock.wav",
+      "video_path": "media/party_rock.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 264.173,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T09:40:19.928480+00:00",
+      "youtube_id": "zIh5AHxh-Ok"
+    }
+  ],
+  "pinned_moments": []
+}

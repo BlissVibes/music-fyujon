@@ -226,16 +226,28 @@ def ingest_url(
 
     # 2) Download best audio stream and standardize to 44.1 kHz stereo WAV
     raw_audio_template = str(media_dir / f"{final_track_id}_raw_audio.%(ext)s")
+    js_runtimes = {"node": {"path": None}} if shutil.which("node") else {}
     audio_opts: dict[str, Any] = {
-        "format": "bestaudio/best",
+        "format": "bestaudio/best[protocol*=m3u8]/best",
         "outtmpl": raw_audio_template,
         "noplaylist": True,
         "quiet": True,
         "no_warnings": True,
         "overwrites": True,
     }
-    with yt_dlp.YoutubeDL(audio_opts) as ydl:
-        ydl.download([url])
+    if js_runtimes:
+        audio_opts["js_runtimes"] = js_runtimes
+    try:
+        with yt_dlp.YoutubeDL(audio_opts) as ydl:
+            ydl.download([url])
+    except Exception:
+        # Fallback explicitly to HLS m3u8 audio if YouTube DASH returns 403
+        hls_opts = {
+            **audio_opts,
+            "format": "bestaudio[protocol*=m3u8]/234/233/best[protocol*=m3u8]/best",
+        }
+        with yt_dlp.YoutubeDL(hls_opts) as ydl:
+            ydl.download([url])
 
     raw_audio_files = [
         p
@@ -271,9 +283,22 @@ def ingest_url(
             "no_warnings": True,
             "overwrites": True,
         }
+        if js_runtimes:
+            video_opts["js_runtimes"] = js_runtimes
         try:
-            with yt_dlp.YoutubeDL(video_opts) as ydl:
-                ydl.download([url])
+            try:
+                with yt_dlp.YoutubeDL(video_opts) as ydl:
+                    ydl.download([url])
+            except Exception:
+                hls_vid_opts = {
+                    **video_opts,
+                    "format": (
+                        f"bestvideo[height<={max_video_height}][protocol*=m3u8]+bestaudio[protocol*=m3u8]/"
+                        f"best[height<={max_video_height}][protocol*=m3u8]/best"
+                    ),
+                }
+                with yt_dlp.YoutubeDL(hls_vid_opts) as ydl:
+                    ydl.download([url])
             dl_vids = [
                 p
                 for p in media_dir.iterdir()

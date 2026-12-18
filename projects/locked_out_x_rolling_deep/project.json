@@ -1,0 +1,35 @@
+{
+  "slug": "locked_out_x_rolling_deep",
+  "project_name": "Locked Out X Rolling Deep",
+  "created_at": "2026-12-18T09:38:21.145745+00:00",
+  "updated_at": "2026-12-18T09:39:00.346343+00:00",
+  "tracks": [
+    {
+      "track_id": "locked_out",
+      "title": "Locked Out of Heaven",
+      "artist": "Bruno Mars",
+      "source_url": "https://www.youtube.com/watch?v=e-fA-gBCkj0",
+      "youtube_id": "e-fA-gBCkj0",
+      "audio_path": "media/locked_out.wav",
+      "video_path": "media/locked_out.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 234.162,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T09:38:40.979465+00:00"
+    },
+    {
+      "track_id": "rolling_deep",
+      "title": "Rolling in the Deep",
+      "artist": "Adele",
+      "source_url": "https://www.youtube.com/watch?v=rYEDA3JcQqw",
+      "youtube_id": "rYEDA3JcQqw",
+      "audio_path": "media/rolling_deep.wav",
+      "video_path": "media/rolling_deep.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 233.883,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T09:39:00.345816+00:00"
+    }
+  ],
+  "pinned_moments": []
+}

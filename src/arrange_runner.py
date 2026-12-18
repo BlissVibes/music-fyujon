@@ -26,6 +26,7 @@ import jsonschema
 
 from src import (
     PROMPTS_DIR,
+    REPO_ROOT,
     SCHEMAS_DIR,
     ci_equals,
     ensure_project_dirs,
@@ -34,6 +35,8 @@ from src import (
     save_json,
     slugify,
 )
+
+DEFAULT_CODEX_MODEL = "gpt-6.3-astra"
 
 DEFAULT_PLAYBOOK = """# Music Fyujon — AI Mashup Arranger Guidelines
 
@@ -402,13 +405,26 @@ def run_chatgpt_codex(
     clean_slug = resolve_project_slug(slug)
     dirs = ensure_project_dirs(clean_slug)
     codex_bin = status["codex_bin"]
+    effective_model = (model or DEFAULT_CODEX_MODEL).strip() or DEFAULT_CODEX_MODEL
     prompt_text = brief_path.read_text(encoding="utf-8")
 
     with tempfile.TemporaryDirectory(prefix="fyujon_codex_") as tmp:
         out_msg_file = Path(tmp) / "last_message.txt"
-        cmd = [codex_bin, "exec", "--output-last-message", str(out_msg_file)]
-        if model:
-            cmd.extend(["-m", model])
+        cmd = [
+            codex_bin,
+            "exec",
+            "-m",
+            effective_model,
+            "--ephemeral",
+            "--sandbox",
+            "read-only",
+            "--trust",
+            "--skip-git-repo-check",
+            "-C",
+            str(REPO_ROOT),
+            "--output-last-message",
+            str(out_msg_file),
+        ]
         for img in image_paths or []:
             if Path(img).exists():
                 cmd.extend(["-i", str(img)])
@@ -452,6 +468,12 @@ def run_chatgpt_codex(
             "error": f"Failed to parse JSON from Codex output ({exc}). Raw response saved to {raw_dump}",
             "brief_path": str(brief_path),
         }
+
+    if not isinstance(arr_data.get("generator"), dict):
+        arr_data["generator"] = {"provider": "chatgpt", "model": effective_model}
+    else:
+        arr_data["generator"]["provider"] = arr_data["generator"].get("provider") or "chatgpt"
+        arr_data["generator"]["model"] = effective_model
 
     arr_out = dirs["arrangements"] / f"chatgpt_v{version}.json"
     save_json(arr_out, arr_data)

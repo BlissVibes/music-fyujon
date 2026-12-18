@@ -90,6 +90,64 @@ function midiToFreq(midi) {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
+const TRACK_RIBBON_COLORS = [
+  { fill: "rgba(34, 211, 238, 0.78)", stroke: "#22d3ee", text: "#67e8f9" },
+  { fill: "rgba(244, 63, 142, 0.78)", stroke: "#f43f8e", text: "#f9a8d4" },
+  { fill: "rgba(245, 158, 11, 0.78)", stroke: "#f59e0b", text: "#fcd34d" },
+  { fill: "rgba(16, 185, 129, 0.78)", stroke: "#10b981", text: "#6ee7b7" },
+];
+
+function evalGainCurveDb(clip, barOffset) {
+  const curve = clip.gain_curve;
+  if (!Array.isArray(curve) || curve.length === 0) return 0;
+  const dur = Math.max(0.1, Number(clip.timeline_duration_bars || 1));
+  const pts = curve
+    .filter((p) => p && typeof p === "object")
+    .map((p) => ({
+      x: clamp(Number(p.bar_offset ?? 0), 0, dur),
+      y: clamp(Number(p.gain_db ?? 0), -60, 12),
+    }))
+    .sort((a, b) => a.x - b.x);
+  if (pts.length === 0) return 0;
+  if (pts[0].x > 0.0001) pts.unshift({ x: 0, y: pts.length > 1 ? 0 : pts[0].y });
+  if (pts[pts.length - 1].x < dur - 0.0001) pts.push({ x: dur, y: pts.length === 1 ? pts[0].y : 0 });
+
+  const x = clamp(barOffset, 0, dur);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    if (x >= a.x && x <= b.x) {
+      const span = Math.max(0.0001, b.x - a.x);
+      const t = (x - a.x) / span;
+      const smooth = 0.5 * (1 - Math.cos(Math.PI * t));
+      return a.y + (b.y - a.y) * smooth;
+    }
+  }
+  return pts[pts.length - 1].y;
+}
+
+function evalClipEnvelopeLinear(clip, barPos) {
+  const start = Number(clip.timeline_start_bar || 0);
+  const dur = Math.max(0.1, Number(clip.timeline_duration_bars || 1));
+  const end = start + dur;
+  if (barPos < start || barPos > end) return 0;
+
+  let gain = dbToGain(Number(clip.gain_db || 0) + evalGainCurveDb(clip, barPos - start));
+  const beatsIn = (barPos - start) * 4;
+  const beatsOut = (end - barPos) * 4;
+  const fi = Math.max(0.05, Number(clip.fade_in_beats || 0));
+  const rawFo = Number(clip.fade_out_beats || 0);
+  const fo = rawFo > 0 ? rawFo : clip.hard_cut ? 0.02 : 0.4;
+
+  if (beatsIn < fi) {
+    gain *= 0.5 * (1 - Math.cos((Math.PI * clamp(beatsIn / fi, 0, 1))));
+  }
+  if (beatsOut < fo) {
+    gain *= 0.5 * (1 - Math.cos((Math.PI * clamp(beatsOut / fo, 0, 1))));
+  }
+  return gain;
+}
+
 function deepClone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
@@ -523,7 +581,8 @@ class FyujonAudioEngine {
       clipHpf.frequency.value = Math.max(18, Number(clip.filter?.highpass_hz || 0));
 
       const clipGain = this.ctx.createGain();
-      const baseGain = dbToGain(clip.gain_db || 0);
+      const baseGainDb = Number(clip.gain_db || 0);
+      const baseGain = dbToGain(baseGainDb);
 
       const when = clipStart >= currentBar ? now + (clipStart - currentBar) * secPerBar : now;
       const offsetIntoClipSec = clipStart < currentBar ? (currentBar - clipStart) * secPerBar : 0;
@@ -532,19 +591,34 @@ class FyujonAudioEngine {
       const loopLen = Math.max(0.1, srcEnd - srcStart);
       const playOffset = clip.loop ? srcStart + (offsetIntoClipSec % loopLen) : srcStart + offsetIntoClipSec;
 
-      const fadeInSec = Math.max(0, Number(clip.fade_in_beats || 0)) * secPerBeat;
-      const fadeOutSec = Math.max(0, Number(clip.fade_out_beats || 0)) * secPerBeat;
+      const fadeInSec = Math.max(0.015, Number(clip.fade_in_beats || 0) * secPerBeat);
+      const rawFoBeats = Number(clip.fade_out_beats || 0);
+      const fadeOutSec = (rawFoBeats > 0 ? rawFoBeats : clip.hard_cut ? 0.04 : 0.4) * secPerBeat;
 
-      if (fadeInSec > 0.01 && offsetIntoClipSec < fadeInSec) {
-        clipGain.gain.setValueAtTime(0.0001, when);
-        clipGain.gain.linearRampToValueAtTime(baseGain, when + (fadeInSec - offsetIntoClipSec));
+      const hasCurve = Array.isArray(clip.gain_curve) && clip.gain_curve.length > 0;
+      if (hasCurve) {
+        const startRelBar = Math.max(0, currentBar - clipStart);
+        const stepBars = 0.125;
+        const initEnv = Math.max(0.0001, evalClipEnvelopeLinear(clip, clipStart + startRelBar));
+        clipGain.gain.setValueAtTime(initEnv, when);
+        for (let b = startRelBar + stepBars; b <= clipDur + 0.001; b += stepBars) {
+          const clampedB = Math.min(clipDur, b);
+          const tAt = when + (clampedB - startRelBar) * secPerBar;
+          const val = Math.max(0.0001, evalClipEnvelopeLinear(clip, clipStart + clampedB));
+          clipGain.gain.linearRampToValueAtTime(val, tAt);
+        }
       } else {
-        clipGain.gain.setValueAtTime(baseGain, when);
-      }
+        if (fadeInSec > 0.01 && offsetIntoClipSec < fadeInSec) {
+          clipGain.gain.setValueAtTime(0.0001, when);
+          clipGain.gain.linearRampToValueAtTime(baseGain, when + (fadeInSec - offsetIntoClipSec));
+        } else {
+          clipGain.gain.setValueAtTime(baseGain, when);
+        }
 
-      if (fadeOutSec > 0.01 && remainingSec > fadeOutSec) {
-        clipGain.gain.setValueAtTime(baseGain, when + remainingSec - fadeOutSec);
-        clipGain.gain.linearRampToValueAtTime(0.0001, when + remainingSec);
+        if (fadeOutSec > 0.01 && remainingSec > fadeOutSec) {
+          clipGain.gain.setValueAtTime(baseGain, when + remainingSec - fadeOutSec);
+          clipGain.gain.linearRampToValueAtTime(0.0001, when + remainingSec);
+        }
       }
 
       src.connect(clipHpf);
@@ -572,14 +646,8 @@ class FyujonAudioEngine {
       const key = laneKey(clip.track_id, clip.stem);
       const lane = this.ensureLane(key);
 
-      // Compute clip gain envelope (gain_db + fade_in / fade_out)
-      let env = dbToGain(clip.gain_db || 0);
-      const beatsFromStart = (barPos - start) * 4;
-      const beatsToEnd = (start + dur - barPos) * 4;
-      const fadeIn = Number(clip.fade_in_beats || 0);
-      const fadeOut = Number(clip.fade_out_beats || 0);
-      if (fadeIn > 0 && beatsFromStart < fadeIn) env *= clamp(beatsFromStart / fadeIn, 0.05, 1);
-      if (fadeOut > 0 && beatsToEnd < fadeOut) env *= clamp(beatsToEnd / fadeOut, 0.05, 1);
+      // Compute smooth clip gain envelope (gain_db + gain_curve + anti-cliff fades)
+      let env = evalClipEnvelopeLinear(clip, barPos);
 
       const clipHpfHz = Number(clip.filter?.highpass_hz || 0);
       const trackIsA = norm(clip.track_id).includes("a") || norm(clip.track_id) === norm(arr.tracks?.[0]?.track_id);
@@ -841,6 +909,10 @@ const dom = {
   snapSelect: document.getElementById("snapSelect"),
   zoomRange: document.getElementById("zoomRange"),
   btnMasterReset: document.getElementById("btnMasterReset"),
+  mixRibbonLegend: document.getElementById("mixRibbonLegend"),
+  mixRibbonScroll: document.getElementById("mixRibbonScroll"),
+  mixRibbonCanvas: document.getElementById("mixRibbonCanvas"),
+  mixRibbonPlayhead: document.getElementById("mixRibbonPlayhead"),
   mixerLanesList: document.getElementById("mixerLanesList"),
   timelineScroll: document.getElementById("timelineScroll"),
   timelineContent: document.getElementById("timelineContent"),
@@ -1162,6 +1234,7 @@ function getStemsForTrack(arr, trackId) {
 function renderAll() {
   renderTopbar();
   renderMixerAndTimeline();
+  renderMixRibbon();
   renderRuler();
   renderLoopBracket();
   renderSections();
@@ -1406,6 +1479,7 @@ function createClipElement(clip, style) {
       window.removeEventListener("pointerup", onUp);
       engine.onArrangementSwapped();
       renderMixerAndTimeline();
+      renderMixRibbon();
     };
 
     window.addEventListener("pointermove", onMove);
@@ -1446,6 +1520,7 @@ function drawClipWaveform(canvas, clip, color) {
       const barH = Math.max(2, peak * h * 0.72);
       ctx.fillRect(i * 3, midY - barH / 2, 2, barH);
     }
+    drawClipEnvelopeOverlay(ctx, clip, w, h, color);
     return;
   }
 
@@ -1466,6 +1541,30 @@ function drawClipWaveform(canvas, clip, color) {
     const barH = Math.max(2, amp * h * 0.68);
     ctx.fillRect(i * 3, midY - barH / 2, 2, barH);
   }
+  drawClipEnvelopeOverlay(ctx, clip, w, h, color);
+}
+
+function drawClipEnvelopeOverlay(ctx, clip, w, h, color) {
+  const start = Number(clip.timeline_start_bar || 0);
+  const dur = Math.max(0.1, Number(clip.timeline_duration_bars || 1));
+  const samples = Math.max(16, Math.min(80, Math.floor(w / 4)));
+  const baseGain = Math.max(0.01, dbToGain(Number(clip.gain_db || 0)));
+
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i <= samples; i++) {
+    const frac = i / samples;
+    const bPos = start + frac * dur;
+    const relEnv = clamp(evalClipEnvelopeLinear(clip, bPos) / baseGain, 0, 1.5);
+    const x = frac * w;
+    const y = h - clamp(relEnv / 1.25, 0.04, 0.95) * (h - 6) - 3;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = Array.isArray(clip.gain_curve) && clip.gain_curve.length ? "#ffffffcc" : `${color}aa`;
+  ctx.lineWidth = Array.isArray(clip.gain_curve) && clip.gain_curve.length ? 1.5 : 1;
+  ctx.stroke();
+  ctx.restore();
 }
 
 function renderRuler() {
@@ -2157,10 +2256,34 @@ async function refreshCalibrationSummary() {
 // ===========================================================================
 
 function bindTimelineInteractions() {
-  // Synchronize vertical scroll between timeline lanes and left mixer column
+  // Synchronize vertical scroll between timeline lanes and left mixer column,
+  // and horizontal scroll with the Cocktailpeanut Mix Balance Ribbon
   dom.timelineScroll.addEventListener("scroll", () => {
     dom.mixerLanesList.scrollTop = dom.timelineScroll.scrollTop;
+    if (dom.mixRibbonScroll) {
+      dom.mixRibbonScroll.scrollLeft = dom.timelineScroll.scrollLeft;
+    }
   });
+
+  // Click / Drag on Mix Balance Ribbon to scrub playhead
+  if (dom.mixRibbonScroll) {
+    dom.mixRibbonScroll.addEventListener("pointerdown", (ev) => {
+      const scrubRibbon = (clientX) => {
+        const rect = dom.mixRibbonScroll.getBoundingClientRect();
+        const x = Math.max(0, clientX - rect.left + dom.mixRibbonScroll.scrollLeft);
+        engine.seek(x / state.barWidthPx);
+        updatePlayheadVisual();
+      };
+      scrubRibbon(ev.clientX);
+      const onMove = (m) => scrubRibbon(m.clientX);
+      const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    });
+  }
 
   // Click / Drag on Ruler to scrub playhead
   dom.rulerRow.addEventListener("pointerdown", (ev) => {
@@ -2219,6 +2342,155 @@ function bindTimelineInteractions() {
 }
 
 // ===========================================================================
+// Cocktailpeanut-Style Stacked Mix-Percentage Ribbon
+// ===========================================================================
+
+function computeTrackEnergyAtBar(barPos) {
+  const arr = state.arrangement;
+  if (!arr || !Array.isArray(arr.tracks) || arr.tracks.length === 0) return [];
+  const anySolo = Object.values(state.mixer).some((m) => m.solo);
+  const stemWeight = { vocals: 1.45, drums: 1.0, bass: 0.95, other: 1.05, guitar: 1.05, piano: 1.05, instrumental: 1.25, full: 1.35 };
+
+  const rawByTrack = new Map();
+  for (const tr of arr.tracks) rawByTrack.set(norm(tr.track_id), 0);
+
+  for (const clip of arr.clips || []) {
+    const start = Number(clip.timeline_start_bar || 0);
+    const dur = Math.max(0.1, Number(clip.timeline_duration_bars || 1));
+    if (barPos < start || barPos > start + dur) continue;
+    const key = laneKey(clip.track_id, clip.stem);
+    const mCfg = state.mixer[key] || { mute: false, solo: false, volume: 1.0 };
+    const muted = mCfg.mute || (anySolo && !mCfg.solo);
+    if (muted) continue;
+
+    const env = evalClipEnvelopeLinear(clip, barPos) * Number(mCfg.volume ?? 1.0);
+    const w = stemWeight[norm(clip.stem)] || 1.0;
+    const tid = norm(clip.track_id);
+    rawByTrack.set(tid, (rawByTrack.get(tid) || 0) + env * w);
+  }
+
+  let total = 0;
+  for (const v of rawByTrack.values()) total += v;
+
+  return arr.tracks.map((tr, idx) => {
+    const tid = norm(tr.track_id);
+    const val = rawByTrack.get(tid) || 0;
+    const pct = total > 0.0001 ? (val / total) * 100 : 0;
+    return {
+      track: tr,
+      color: TRACK_RIBBON_COLORS[idx % TRACK_RIBBON_COLORS.length],
+      pct,
+    };
+  });
+}
+
+function updateMixRibbonLegend(barPos) {
+  if (!dom.mixRibbonLegend) return;
+  const shares = computeTrackEnergyAtBar(barPos);
+  dom.mixRibbonLegend.innerHTML = shares
+    .map((s) => {
+      const label = s.track.title || s.track.track_id;
+      const shortName = label.length > 14 ? `${label.slice(0, 13)}…` : label;
+      return `<span class="mix-ribbon-pill" title="${escapeHtml(label)}"><span class="mix-ribbon-dot" style="background:${s.color.stroke}"></span>${escapeHtml(shortName)} <strong>${Math.round(s.pct)}%</strong></span>`;
+    })
+    .join("");
+}
+
+function renderMixRibbon() {
+  const canvas = dom.mixRibbonCanvas;
+  const arr = state.arrangement;
+  if (!canvas || !arr) return;
+  const totalBars = Math.max(8, Number(arr.master?.total_bars || 40));
+  const width = Math.max(300, Math.round(totalBars * state.barWidthPx));
+  const height = 52;
+  canvas.width = width;
+  canvas.height = height;
+  canvas.style.width = `${width}px`;
+
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, width, height);
+
+  const tracks = arr.tracks || [];
+  if (tracks.length === 0) return;
+
+  const samples = Math.max(64, Math.min(900, Math.floor(width / 3)));
+  const rawSeries = [];
+  for (let i = 0; i <= samples; i++) {
+    const b = (i / samples) * totalBars;
+    rawSeries.push(computeTrackEnergyAtBar(b).map((s) => s.pct));
+  }
+
+  // Smooth slightly across neighboring samples for flowing Cocktailpeanut ribbon curves
+  const smoothed = rawSeries.map((_, i) => {
+    return tracks.map((__, tIdx) => {
+      let acc = 0;
+      let wt = 0;
+      for (let k = -2; k <= 2; k++) {
+        const j = clamp(i + k, 0, samples);
+        const w = 3 - Math.abs(k);
+        acc += rawSeries[j][tIdx] * w;
+        wt += w;
+      }
+      return acc / wt;
+    });
+  });
+
+  // Draw stacked percentage ribbons from bottom (0%) to top (100%)
+  const accum = new Array(samples + 1).fill(0);
+  for (let tIdx = 0; tIdx < tracks.length; tIdx++) {
+    const col = TRACK_RIBBON_COLORS[tIdx % TRACK_RIBBON_COLORS.length];
+    const nextAccum = accum.map((a, i) => {
+      const rowSum = smoothed[i].reduce((s, v) => s + v, 0);
+      const frac = rowSum > 0.01 ? (smoothed[i][tIdx] / rowSum) * 100 : 0;
+      return Math.min(100, a + frac);
+    });
+
+    ctx.beginPath();
+    for (let i = 0; i <= samples; i++) {
+      const x = (i / samples) * width;
+      const yTop = height - (nextAccum[i] / 100) * (height - 4) - 2;
+      if (i === 0) ctx.moveTo(x, yTop);
+      else ctx.lineTo(x, yTop);
+    }
+    for (let i = samples; i >= 0; i--) {
+      const x = (i / samples) * width;
+      const yBot = height - (accum[i] / 100) * (height - 4) - 2;
+      ctx.lineTo(x, yBot);
+    }
+    ctx.closePath();
+    ctx.fillStyle = col.fill;
+    ctx.fill();
+
+    // Crisp dividing curve along top edge
+    ctx.beginPath();
+    for (let i = 0; i <= samples; i++) {
+      const x = (i / samples) * width;
+      const yTop = height - (nextAccum[i] / 100) * (height - 4) - 2;
+      if (i === 0) ctx.moveTo(x, yTop);
+      else ctx.lineTo(x, yTop);
+    }
+    ctx.strokeStyle = col.stroke;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    for (let i = 0; i <= samples; i++) accum[i] = nextAccum[i];
+  }
+
+  // Subtle bar grid ticks
+  ctx.strokeStyle = "rgba(255,255,255,0.08)";
+  ctx.lineWidth = 1;
+  for (let b = 0; b <= totalBars; b += 4) {
+    const x = Math.round(b * state.barWidthPx) + 0.5;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
+    ctx.stroke();
+  }
+
+  updateMixRibbonLegend(engine.playheadBar);
+}
+
+// ===========================================================================
 // Playhead & Master VU Meter 60fps Loop
 // ===========================================================================
 
@@ -2228,6 +2500,10 @@ function updatePlayheadVisual() {
   const sec = bar * ((60 / bpm) * 4);
 
   dom.playhead.style.transform = `translateX(${bar * state.barWidthPx}px)`;
+  if (dom.mixRibbonPlayhead) {
+    dom.mixRibbonPlayhead.style.transform = `translateX(${bar * state.barWidthPx}px)`;
+  }
+  updateMixRibbonLegend(bar);
   dom.readoutBarBeat.textContent = formatBarBeat(bar);
   dom.readoutTime.textContent = formatTime(sec);
 }
@@ -2326,6 +2602,7 @@ function bindGlobalControls() {
   dom.zoomRange.addEventListener("input", () => {
     state.barWidthPx = parseInt(dom.zoomRange.value, 10) || 40;
     renderMixerAndTimeline();
+    renderMixRibbon();
     renderRuler();
     renderLoopBracket();
     renderSections();
@@ -2339,6 +2616,7 @@ function bindGlobalControls() {
     }
     engine.syncMixerNodes();
     renderMixerAndTimeline();
+    renderMixRibbon();
     showToast("Cleared all Mute & Solo states");
   });
 

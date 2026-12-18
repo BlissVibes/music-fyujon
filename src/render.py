@@ -30,6 +30,7 @@ import librosa
 import numpy as np
 import soundfile as sf
 from scipy import signal
+from scipy.interpolate import PchipInterpolator
 
 from src import (
     DEFAULT_SR,
@@ -435,6 +436,124 @@ def _apply_fades(audio: np.ndarray, fade_in_samples: int, fade_out_samples: int)
     return out
 
 
+def _apply_gain_curve(
+    audio: np.ndarray,
+    gain_curve: Optional[list[dict[str, Any]]],
+    clip_duration_bars: float,
+) -> np.ndarray:
+    """Apply smooth monotone-cubic (PCHIP) gain automation keyframes across a clip."""
+    if not gain_curve or audio.shape[0] < 2 or clip_duration_bars <= 0:
+        return audio
+
+    points: dict[float, float] = {}
+    for pt in gain_curve:
+        if not isinstance(pt, dict):
+            continue
+        b_off = max(0.0, min(float(clip_duration_bars), float(pt.get("bar_offset", 0.0))))
+        g_db = max(-60.0, min(12.0, float(pt.get("gain_db", 0.0))))
+        points[round(b_off, 6)] = g_db
+
+    if not points:
+        return audio
+
+    xs = sorted(points.keys())
+    if xs[0] > 1e-6:
+        points[0.0] = 0.0 if len(xs) > 1 else points[xs[0]]
+    if xs[-1] < float(clip_duration_bars) - 1e-6:
+        points[float(clip_duration_bars)] = points[xs[-1]] if len(xs) == 1 else 0.0
+
+    xs = sorted(points.keys())
+    ys = [points[x] for x in xs]
+    if len(xs) == 1:
+        return (audio * float(10.0 ** (ys[0] / 20.0))).astype(np.float32)
+
+    n = audio.shape[0]
+    x_samples = np.array([(x / float(clip_duration_bars)) * (n - 1) for x in xs], dtype=np.float64)
+    # Guarantee strictly increasing sample positions
+    for i in range(1, len(x_samples)):
+        if x_samples[i] <= x_samples[i - 1]:
+            x_samples[i] = x_samples[i - 1] + 1e-3
+
+    interp = PchipInterpolator(x_samples, np.array(ys, dtype=np.float64), extrapolate=True)
+    db_env = interp(np.arange(n, dtype=np.float64))
+    db_env = np.clip(db_env, -60.0, 12.0)
+    lin_env = (10.0 ** (db_env / 20.0)).astype(np.float32)[:, None]
+    return (audio * lin_env).astype(np.float32)
+
+
+def _render_echo_tail(
+    seg: np.ndarray,
+    echo_out_beats: float,
+    reverb_send: float,
+    bpm: float,
+    sr: int,
+) -> Optional[np.ndarray]:
+    """Synthesize a beat-synced darkened stereo echo-out & reverb wash tail after a clip ends."""
+    echo_beats = max(0.0, float(echo_out_beats or 0.0))
+    rev = max(0.0, min(1.0, float(reverb_send or 0.0)))
+    if (echo_beats <= 0.05 and rev <= 0.05) or seg.shape[0] < 64:
+        return None
+
+    sec_per_beat = 60.0 / max(40.0, min(240.0, float(bpm)))
+    total_tail_beats = max(echo_beats, 2.5 * rev if rev > 0.05 else 0.0)
+    tail_samples = max(int(0.25 * sr), int(round(total_tail_beats * sec_per_beat * sr)))
+    src_len = min(seg.shape[0], max(int(0.15 * sr), int(round(1.5 * sec_per_beat * sr))))
+    src_slice = seg[seg.shape[0] - src_len :].copy()
+
+    # Smoothly window the captured end-of-phrase slice to avoid clicks
+    win_fade = min(int(0.025 * sr), src_slice.shape[0] // 4)
+    if win_fade > 1:
+        ramp = np.linspace(0.0, 1.0, win_fade, dtype=np.float32)[:, None]
+        src_slice[:win_fade] *= ramp
+        src_slice[-win_fade:] *= (1.0 - ramp)
+
+    # Extra buffer to hold echo taps cleanly
+    out_len = tail_samples + src_len
+    tail = np.zeros((out_len, 2), dtype=np.float32)
+
+    if echo_beats > 0.05:
+        tap_interval = max(int(0.08 * sr), int(round(0.75 * sec_per_beat * sr)))  # dotted 8th
+        feedback = 0.54
+        tap_gain = 0.48
+        cur = src_slice.copy()
+        pos = 0
+        while pos < tail_samples and tap_gain > 0.02:
+            # Progressive low-pass darkening per repeat
+            sos = signal.butter(2, max(900.0, 4800.0 * (0.76 ** (pos / max(1, tap_interval)))), btype="lowpass", fs=sr, output="sos")
+            cur = signal.sosfilt(sos, cur, axis=0).astype(np.float32)
+            # Subtle ping-pong stereo offset
+            pan_l = 1.0 if ((pos // max(1, tap_interval)) % 2 == 0) else 0.72
+            pan_r = 0.72 if ((pos // max(1, tap_interval)) % 2 == 0) else 1.0
+            end_p = min(out_len, pos + cur.shape[0])
+            take = end_p - pos
+            if take > 0:
+                tail[pos:end_p, 0] += cur[:take, 0] * tap_gain * pan_l
+                tail[pos:end_p, 1] += cur[:take, 1] * tap_gain * pan_r
+            pos += tap_interval
+            tap_gain *= feedback
+
+    if rev > 0.05:
+        # Multi-tap diffused stereo shimmer wash
+        wash_taps_ms = [37, 61, 89, 127, 179, 241, 317]
+        sos_rev = signal.butter(2, 3600.0, btype="lowpass", fs=sr, output="sos")
+        diffused = signal.sosfilt(sos_rev, src_slice, axis=0).astype(np.float32)
+        for idx, ms in enumerate(wash_taps_ms):
+            offset = int(round((ms / 1000.0) * sr))
+            g = rev * 0.22 * (0.78 ** idx)
+            end_p = min(out_len, offset + diffused.shape[0])
+            take = end_p - offset
+            if take > 0:
+                ch0, ch1 = (0, 1) if idx % 2 == 0 else (1, 0)
+                tail[offset:end_p, 0] += diffused[:take, ch0] * g
+                tail[offset:end_p, 1] += diffused[:take, ch1] * g
+
+    # Gentle decay envelope at very end of tail
+    fade_end = min(out_len // 3, int(0.35 * sr))
+    if fade_end > 1:
+        tail[-fade_end:] *= np.linspace(1.0, 0.0, fade_end, dtype=np.float32)[:, None]
+    return tail
+
+
 def _master_limit(mix: np.ndarray, target_ceiling_db: float = -1.0) -> tuple[np.ndarray, float]:
     """Peak-normalize and apply smooth tanh soft-limiter with -1.0 dBFS ceiling."""
     if mix.size == 0:
@@ -737,12 +856,36 @@ def _render_core(
                 }
             )
 
-        # Apply fades & gain
-        fi_sec = clock.beats_to_sec(float(clip.get("fade_in_beats", 0.0)), at_bar=item["start_bar"])
-        fo_sec = clock.beats_to_sec(float(clip.get("fade_out_beats", 0.0)), at_bar=item["end_bar"])
-        seg = _apply_fades(seg, int(round(fi_sec * sr)), int(round(fo_sec * sr)))
+        # Apply smooth PCHIP gain_curve automation (before echo capture & fades)
+        seg = _apply_gain_curve(
+            seg,
+            clip.get("gain_curve"),
+            clip_duration_bars=float(clip["timeline_duration_bars"]),
+        )
 
+        # Capture raw clip gain before fade-out so echo_out / reverb tail rings naturally
         gain_lin = 10.0 ** (item["gain_db"] / 20.0)
+        fx = clip.get("fx") or {}
+        echo_beats = float(fx.get("echo_out_beats") or 0.0)
+        reverb_send = float(fx.get("reverb_send") or 0.0)
+        echo_tail: Optional[np.ndarray] = None
+        if echo_beats > 0.05 or reverb_send > 0.05:
+            end_bpm = clock.bpm_at_bar(item["end_bar"])
+            echo_tail = _render_echo_tail(seg * float(gain_lin), echo_beats, reverb_send, end_bpm, sr)
+
+        # Apply smooth fades with Zero-Cliff anti-dropoff guardrail
+        req_fi_beats = float(clip.get("fade_in_beats", 0.0))
+        req_fo_beats = float(clip.get("fade_out_beats", 0.0))
+        fi_sec = clock.beats_to_sec(req_fi_beats, at_bar=item["start_bar"])
+        if req_fo_beats <= 0.0 and not bool(clip.get("hard_cut", False)):
+            default_fo_beats = 0.15 if stem_name in (DRUM_STEMS | {"bass"}) else 0.5
+            fo_sec = clock.beats_to_sec(default_fo_beats, at_bar=item["end_bar"])
+        else:
+            fo_sec = clock.beats_to_sec(req_fo_beats, at_bar=item["end_bar"])
+
+        fi_samples = max(int(round(0.015 * sr)), int(round(fi_sec * sr)))
+        fo_samples = int(round(fo_sec * sr))
+        seg = _apply_fades(seg, fi_samples, fo_samples)
         seg = seg * float(gain_lin)
 
         # Mix clip into window buffer
@@ -754,6 +897,16 @@ def _render_core(
         copy_len = min(buf_e - buf_s, seg.shape[0] - src_offset)
         if copy_len > 0:
             mix[buf_s : buf_s + copy_len] += seg[src_offset : src_offset + copy_len]
+
+        # Mix echo/reverb tail extending seamlessly past clip out-point
+        if echo_tail is not None and echo_tail.shape[0] > 0:
+            t_start = item["end_sample"] - win_s_sample
+            t_src_off = max(0, -t_start)
+            t_buf_s = max(0, t_start)
+            t_buf_e = min(buf_len, t_start + echo_tail.shape[0])
+            t_len = min(t_buf_e - t_buf_s, echo_tail.shape[0] - t_src_off)
+            if t_len > 0:
+                mix[t_buf_s : t_buf_s + t_len] += echo_tail[t_src_off : t_src_off + t_len]
 
     mastered, peak_dbfs = _master_limit(mix, target_ceiling_db=-1.0)
     rms_val = float(np.sqrt(np.mean(mastered.astype(np.float64) ** 2))) if mastered.size else 0.0

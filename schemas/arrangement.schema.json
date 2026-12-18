@@ -324,6 +324,24 @@
             "minimum": 0,
             "default": 0
           },
+          "gain_curve": {
+            "type": "array",
+            "description": "Optional smooth gain automation keyframes relative to timeline_start_bar (Cocktailpeanut-style organic swells and vocal-gap breathing).",
+            "items": {
+              "type": "object",
+              "required": ["bar_offset", "gain_db"],
+              "properties": {
+                "bar_offset": { "type": "number", "minimum": 0 },
+                "gain_db": { "type": "number", "minimum": -60, "maximum": 12 }
+              },
+              "additionalProperties": false
+            }
+          },
+          "hard_cut": {
+            "type": "boolean",
+            "default": false,
+            "description": "Set true ONLY when an intentional sharp rhythmic stop is desired; otherwise the renderer applies a smooth anti-cliff release."
+          },
           "filter": {
             "type": "object",
             "description": "Legacy v0.1.0 filter object retained for backward compatibility; prefer 'eq' in v0.2.0.",
