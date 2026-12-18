@@ -19,7 +19,10 @@ import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from time import perf_counter as _time_perf
 from typing import Any, Optional
+
+_API_SLUG_RE = re.compile(r"^/api/projects/([^/]+)", flags=re.IGNORECASE)
 
 import numpy as np
 import soundfile as sf
@@ -78,6 +81,40 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def _api_request_logger(request: Request, call_next):
+    path = request.url.path
+    if not path.lower().startswith("/api/"):
+        return await call_next(request)
+    # Skip high-frequency static/poll noise on /api/logs itself
+    skip_log = path.lower() == "/api/logs"
+    t0 = _time_perf()
+    status_code = 500
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        return response
+    finally:
+        if not skip_log:
+            from src.logger import log_event
+
+            dur_ms = round((_time_perf() - t0) * 1000.0, 1)
+            m = _API_SLUG_RE.match(path)
+            slug = m.group(1) if m else None
+            log_event(
+                "api",
+                "http_request",
+                {
+                    "method": request.method,
+                    "path": path,
+                    "query": str(request.url.query or ""),
+                    "status_code": status_code,
+                    "duration_ms": dur_ms,
+                    "slug": slug,
+                },
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -1017,6 +1054,27 @@ async def save_arrangement(slug: str, name: str, request: Request) -> dict[str, 
     except Exception:
         pass
 
+    snap_name: Optional[str] = None
+    try:
+        from src.logger import log_event, snapshot_arrangement
+
+        snap = snapshot_arrangement(project_dir, real_name, arrangement, max_keep=60)
+        snap_name = snap.name if snap else None
+        log_event(
+            "timeline",
+            "arrangement_saved",
+            {
+                "slug": project_dir.name,
+                "name": real_name,
+                "clip_count": len(arrangement.get("clips", [])),
+                "edit_diff_summary": edit_diff_summary,
+                "snapshot": snap_name,
+            },
+            project_dir=project_dir,
+        )
+    except Exception:
+        pass
+
     return {
         "status": "saved",
         "project": project_dir.name,
@@ -1025,6 +1083,7 @@ async def save_arrangement(slug: str, name: str, request: Request) -> dict[str, 
         "clip_count": len(arrangement.get("clips", [])),
         "saved_at": _utc_now(),
         "edit_diff_summary": edit_diff_summary,
+        "snapshot": snap_name,
     }
 
 
@@ -2300,6 +2359,48 @@ def serve_project_media(slug: str, category: str, file_path: str) -> FileRespons
     if resolved is None:
         raise HTTPException(status_code=404, detail=f"Media file '{file_path}' not found")
     return _serve_media_file(resolved)
+
+
+# ---------------------------------------------------------------------------
+# Persistent Event Logs Endpoints
+# ---------------------------------------------------------------------------
+
+
+@app.post("/api/projects/{slug}/events")
+async def record_studio_event(slug: str, request: Request) -> dict[str, Any]:
+    project_dir = _require_project_dir(slug)
+    try:
+        raw_bytes = await request.body()
+        payload = json.loads(raw_bytes.decode("utf-8", errors="replace")) if raw_bytes else {}
+    except Exception:
+        payload = {}
+    if not isinstance(payload, dict):
+        payload = {}
+
+    event_name = str(payload.get("event") or "ui_event").strip()
+    from src.logger import log_event
+
+    log_event(
+        "timeline",
+        event_name,
+        {
+            "slug": project_dir.name,
+            "slot": payload.get("slot"),
+            "arrangement": payload.get("arrangement"),
+            "details": payload.get("details") if isinstance(payload.get("details"), dict) else {},
+        },
+        project_dir=project_dir,
+    )
+    return {"ok": True, "slug": project_dir.name, "event": event_name}
+
+
+@app.get("/api/logs")
+def get_logs(stream: str = "timeline", slug: Optional[str] = None, limit: int = 100) -> dict[str, Any]:
+    from src.logger import read_recent_logs
+
+    project_dir = _require_project_dir(slug) if slug else None
+    items = read_recent_logs(stream=stream, project_dir=project_dir, limit=limit)
+    return {"stream": stream, "slug": project_dir.name if project_dir else None, "count": len(items), "events": items}
 
 
 # ---------------------------------------------------------------------------

@@ -1698,6 +1698,7 @@ async function loadProject(slug) {
   try {
     localStorage.setItem("fyujon:last_project", slug);
   } catch {}
+  logStudioEvent("project_loaded", { is_switch: isProjectSwitch });
   state.selectedClipId = null;
   state.revealed = false;
   state.blindMode = true;
@@ -1951,6 +1952,7 @@ async function selectSlot(slotId, { silent = false } = {}) {
   loadScorecardForActiveSlot();
   if (!silent) {
     const label = getSlotDisplayLabel(slot);
+    logStudioEvent("slot_switched", { label });
     showToast(`Switched live to ${label}`);
   }
 }
@@ -2012,6 +2014,33 @@ function updateHistoryButtons() {
   }
 }
 
+function logStudioEvent(eventName, details = {}, { beacon = false } = {}) {
+  const slug = state.currentSlug;
+  if (!slug || norm(slug) === norm(DEMO_SLUG) || state.projectData?.isDemo) return;
+  const meta = getSlotMeta(state.activeSlot);
+  const payload = JSON.stringify({
+    event: String(eventName || "ui_event"),
+    slot: state.activeSlot,
+    arrangement: meta?.arrangement_id || null,
+    details: details && typeof details === "object" ? details : {},
+  });
+  const url = `/api/projects/${encodeURIComponent(slug)}/events`;
+  try {
+    if (beacon && typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      navigator.sendBeacon(url, new Blob([payload], { type: "application/json" }));
+      return;
+    }
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+      keepalive: Boolean(beacon),
+    }).catch(() => {});
+  } catch {
+    // Logging must never interrupt editing
+  }
+}
+
 function pushUndoSnapshot(label, preSnapshot = null) {
   const arr = preSnapshot || state.arrangement;
   if (!arr) return;
@@ -2025,6 +2054,7 @@ function pushUndoSnapshot(label, preSnapshot = null) {
   hist.redo = [];
   updateHistoryButtons();
   scheduleArrangementAutoSave();
+  logStudioEvent("timeline_edit", { action: label || "Edit", clip_id: state.selectedClipId });
 }
 
 function applyHistorySnapshot(snap) {
@@ -2052,6 +2082,7 @@ function performUndo() {
     selectedClipId: state.selectedClipId,
   });
   applyHistorySnapshot(prev);
+  logStudioEvent("undo", { action: prev.label });
   showToast(`Undid: ${prev.label}`);
 }
 
@@ -2065,6 +2096,7 @@ function performRedo() {
     selectedClipId: state.selectedClipId,
   });
   applyHistorySnapshot(next);
+  logStudioEvent("redo", { action: next.label });
   showToast(`Redid: ${next.label}`);
 }
 
@@ -3918,6 +3950,11 @@ async function saveCurrentArrangement({ silent = false } = {}) {
     }
     clearLocalDraft(slug, arrName);
     setArrSaveStatus("Auto-saved ✓", "ok");
+    logStudioEvent("arrangement_save_client", {
+      silent: Boolean(silent),
+      clip_count: data.clip_count,
+      snapshot: data.snapshot || null,
+    });
     if (!silent) showToast(`Saved ${data.name} (${data.clip_count} clips) to disk!`);
   } catch (err) {
     setArrSaveStatus("Draft cached (offline)", "warn");
@@ -6350,6 +6387,7 @@ async function boot() {
 }
 
 window.addEventListener("beforeunload", (ev) => {
+  logStudioEvent("page_unload", { dirty: Boolean(state.dirty) }, { beacon: true });
   if (state.dirty && state.arrangement) {
     const meta = getSlotMeta(state.activeSlot);
     writeLocalDraft(state.currentSlug, meta?.arrangement_id || state.activeSlot, state.arrangement);

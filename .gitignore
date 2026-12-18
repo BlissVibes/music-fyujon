@@ -34,6 +34,11 @@ dist/
 .env.local
 *.cookies.txt
 
+# Local persistent event logs & rolling arrangement snapshots
+logs/
+projects/*/logs/
+projects/*/arrangements/_history/
+
 # OS
 .DS_Store
 Thumbs.db

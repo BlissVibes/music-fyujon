@@ -1033,6 +1033,27 @@ def render_arrangement(
     if export_mp3:
         mp3_out = _export_mp3(wav_out, dirs["renders"] / f"{stem_name}.mp3")
 
+    try:
+        from src.logger import log_event
+
+        log_event(
+            "pipeline",
+            "render",
+            {
+                "slug": clean_slug,
+                "out_name": stem_name,
+                "arrangement_path": str(arr_path),
+                "duration_sec": meta.get("duration_sec"),
+                "clips_rendered": meta.get("clips_rendered"),
+                "peak_dbfs": meta.get("peak_dbfs"),
+                "rms_dbfs": meta.get("rms_dbfs"),
+                "continuity": meta.get("continuity"),
+            },
+            project_dir=dirs["root"],
+        )
+    except Exception:
+        pass
+
     return {
         **meta,
         "arrangement_path": str(arr_path),

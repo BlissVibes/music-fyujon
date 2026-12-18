@@ -647,6 +647,8 @@ def run_chatgpt_codex(
         # Pass prompt via stdin ("-") to avoid Windows command-line length limits
         cmd.append("-")
 
+        import time as _time
+        _t0 = _time.perf_counter()
         proc = subprocess.run(
             cmd,
             input=prompt_text,
@@ -656,6 +658,7 @@ def run_chatgpt_codex(
             timeout=timeout_sec,
             check=False,
         )
+        _elapsed = round(_time.perf_counter() - _t0, 2)
 
         raw_response = ""
         if out_msg_file.exists():
@@ -666,10 +669,34 @@ def run_chatgpt_codex(
         if proc.returncode != 0 and not raw_response:
             stderr_lower = (proc.stderr or "").lower()
             needs_login = "login" in stderr_lower or "auth" in stderr_lower or "unauthorized" in stderr_lower
+            err_msg = f"codex exec failed (exit {proc.returncode}): {(proc.stderr or proc.stdout).strip()[-1200:]}"
+            try:
+                from src.logger import log_event
+
+                prompt_bytes = len(prompt_text.encode("utf-8"))
+                log_event(
+                    "pipeline",
+                    "astra_arrange",
+                    {
+                        "slug": clean_slug,
+                        "version": version,
+                        "model": effective_model,
+                        "reasoning_effort": reasoning_effort,
+                        "brief_bytes": prompt_bytes,
+                        "est_tokens": prompt_bytes // 4,
+                        "elapsed_sec": _elapsed,
+                        "ok": False,
+                        "needs_login": needs_login,
+                        "error": err_msg[:500],
+                    },
+                    project_dir=dirs["root"],
+                )
+            except Exception:
+                pass
             return {
                 "ok": False,
                 "needs_login": needs_login,
-                "error": f"codex exec failed (exit {proc.returncode}): {(proc.stderr or proc.stdout).strip()[-1200:]}",
+                "error": err_msg,
                 "brief_path": str(brief_path),
             }
 
@@ -678,6 +705,28 @@ def run_chatgpt_codex(
     except Exception as exc:
         raw_dump = dirs["arrangements"] / f"chatgpt_v{version}_raw.txt"
         raw_dump.write_text(raw_response, encoding="utf-8")
+        try:
+            from src.logger import log_event
+
+            prompt_bytes = len(prompt_text.encode("utf-8"))
+            log_event(
+                "pipeline",
+                "astra_arrange",
+                {
+                    "slug": clean_slug,
+                    "version": version,
+                    "model": effective_model,
+                    "reasoning_effort": reasoning_effort,
+                    "brief_bytes": prompt_bytes,
+                    "est_tokens": prompt_bytes // 4,
+                    "elapsed_sec": _elapsed,
+                    "ok": False,
+                    "error": f"json_parse_error: {exc}",
+                },
+                project_dir=dirs["root"],
+            )
+        except Exception:
+            pass
         return {
             "ok": False,
             "needs_login": False,
@@ -694,6 +743,30 @@ def run_chatgpt_codex(
     arr_out = dirs["arrangements"] / f"chatgpt_v{version}.json"
     save_json(arr_out, arr_data)
     validation = validate_arrangement(arr_data)
+    try:
+        from src.logger import log_event
+
+        prompt_bytes = len(prompt_text.encode("utf-8"))
+        log_event(
+            "pipeline",
+            "astra_arrange",
+            {
+                "slug": clean_slug,
+                "version": version,
+                "model": effective_model,
+                "reasoning_effort": reasoning_effort,
+                "brief_bytes": prompt_bytes,
+                "est_tokens": prompt_bytes // 4,
+                "elapsed_sec": _elapsed,
+                "ok": validation["valid"],
+                "clip_count": len(arr_data.get("clips") or []),
+                "errors": validation.get("errors", [])[:10],
+                "warnings": validation.get("warnings", [])[:10],
+            },
+            project_dir=dirs["root"],
+        )
+    except Exception:
+        pass
     return {
         "ok": validation["valid"],
         "needs_login": False,
