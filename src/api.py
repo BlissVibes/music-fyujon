@@ -507,10 +507,10 @@ def _find_stem_wav_ci(project_dir: Path, track_id: str, stem: str) -> tuple[Path
 
 
 def _ensure_web_stem_mp3(project_dir: Path, track_id: str, stem: str) -> Path:
-    """Transcode stem WAV to cached 128k stereo MP3 once (atomic rename, mtime-checked)."""
+    """Transcode stem WAV to cached 320k stereo MP3 once (atomic rename, mtime-checked)."""
     stems_root, wav_path, track_key, stem_key = _find_stem_wav_ci(project_dir, track_id, stem)
     cache_dir = stems_root / WEB_CACHE_DIRNAME
-    cache_path = cache_dir / f"{track_key}__{stem_key}.mp3"
+    cache_path = cache_dir / f"{track_key}__{stem_key}__320k.mp3"
 
     wav_mtime = wav_path.stat().st_mtime
     if cache_path.exists() and cache_path.stat().st_size > 0 and cache_path.stat().st_mtime >= wav_mtime:
@@ -539,7 +539,7 @@ def _ensure_web_stem_mp3(project_dir: Path, track_id: str, stem: str) -> Path:
                     "-c:a",
                     "libmp3lame",
                     "-b:a",
-                    "128k",
+                    "320k",
                     "-ar",
                     "44100",
                     "-ac",
