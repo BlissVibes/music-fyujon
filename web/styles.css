@@ -157,6 +157,16 @@ textarea {
   white-space: nowrap;
 }
 
+.brand-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.25);
+  flex-shrink: 0;
+}
+
 .brand-dot {
   width: 9px;
   height: 9px;
