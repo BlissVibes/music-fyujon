@@ -1142,11 +1142,86 @@ def delete_pin(slug: str, moment_id: str) -> dict[str, Any]:
     return {"status": "deleted", "moment_id": moment_id, "total_pins": len(remaining)}
 
 
+def _build_web_player_matched_arrangement(
+    raw_arr: dict[str, Any],
+    mixer: Optional[dict[str, Any]] = None,
+) -> dict[str, Any]:
+    """Return a render-only copy of `raw_arr` matching what Web Studio plays live.
+
+    - Zeroes `pitch_shift_semitones` (Web Player plays stems at original pitch)
+    - Strips `eq.lowpass_hz` / `eq.mid_db` / `eq.high_db` / `eq.low_db` (keeps only `highpass_hz`)
+    - Bakes left-sidebar mixer `volume`, `mute`, `solo`, and `hpf` (140 Hz) into clips
+    """
+    import copy
+    import math
+
+    arr = copy.deepcopy(raw_arr)
+    for t in arr.get("tracks") or []:
+        if isinstance(t, dict):
+            t["pitch_shift_semitones"] = 0
+
+    mixer_ci: dict[str, dict[str, Any]] = {}
+    if isinstance(mixer, dict):
+        for k, v in mixer.items():
+            if isinstance(v, dict):
+                mixer_ci[str(k).strip().lower()] = v
+    any_solo = any(bool(v.get("solo")) for v in mixer_ci.values())
+
+    matched_clips: list[dict[str, Any]] = []
+    for c in arr.get("clips") or []:
+        if not isinstance(c, dict):
+            continue
+        lane_k = f"{str(c.get('track_id', '')).strip().lower()}::{str(c.get('stem', '')).strip().lower()}"
+        m_cfg = mixer_ci.get(lane_k) or {}
+        if m_cfg.get("mute") or (any_solo and not m_cfg.get("solo")):
+            continue
+
+        # Strip muffling EQ cuts; keep only highpass_hz if set
+        if isinstance(c.get("eq"), dict):
+            hp = c["eq"].get("highpass_hz")
+            if hp is not None:
+                c["filter"] = c.get("filter") if isinstance(c.get("filter"), dict) else {}
+                c["filter"].setdefault("highpass_hz", hp)
+            c.pop("eq", None)
+
+        # Bake channel volume fader (linear gain -> dB)
+        if "volume" in m_cfg:
+            vol = float(m_cfg.get("volume", 1.0))
+            if vol <= 0.0001:
+                continue
+            c["gain_db"] = round(float(c.get("gain_db", 0.0)) + 20.0 * math.log10(vol), 2)
+
+        # Bake channel 140 Hz HPF toggle
+        if m_cfg.get("hpf"):
+            flt = c.get("filter") if isinstance(c.get("filter"), dict) else {}
+            cur_hp = float(flt.get("highpass_hz") or 0.0)
+            flt["highpass_hz"] = max(cur_hp, 140.0)
+            c["filter"] = flt
+
+        matched_clips.append(c)
+
+    arr["clips"] = matched_clips
+    return arr
+
+
 @app.post("/api/projects/{slug}/render/{name}")
-def render_arrangement_endpoint(slug: str, name: str) -> JSONResponse:
+async def render_arrangement_endpoint(slug: str, name: str, request: Request) -> JSONResponse:
     project_dir = _require_project_dir(slug)
     arr_path, real_name = _resolve_arrangement_path(project_dir, name, allow_create=False)
     _, flat_stems = _scan_stems(project_dir)
+
+    body: dict[str, Any] = {}
+    try:
+        raw_body = await request.body()
+        if raw_body:
+            parsed = json.loads(raw_body.decode("utf-8", errors="replace"))
+            if isinstance(parsed, dict):
+                body = parsed
+    except Exception:
+        body = {}
+
+    match_web_player = bool(body.get("match_web_player", False))
+    mixer_cfg = body.get("mixer") if isinstance(body.get("mixer"), dict) else None
 
     if not flat_stems:
         return JSONResponse(
@@ -1182,7 +1257,22 @@ def render_arrangement_endpoint(slug: str, name: str) -> JSONResponse:
         )
 
     rendered_path: Optional[Path] = None
+    tmp_arr_path: Optional[Path] = None
+    render_arr_path = arr_path
     try:
+        if match_web_player:
+            import tempfile
+
+            raw_arr = _read_json(arr_path)
+            matched_arr = _build_web_player_matched_arrangement(raw_arr, mixer=mixer_cfg)
+            tf = tempfile.NamedTemporaryFile(
+                mode="w", suffix=".json", prefix="fyujon_webmatch_", delete=False, encoding="utf-8"
+            )
+            json.dump(matched_arr, tf, indent=2, ensure_ascii=False)
+            tf.close()
+            tmp_arr_path = Path(tf.name)
+            render_arr_path = tmp_arr_path
+
         fn = None
         for candidate in ("render_arrangement", "render_mix", "render_project", "render"):
             maybe = getattr(render_mod, candidate, None)
@@ -1201,14 +1291,16 @@ def render_arrangement_endpoint(slug: str, name: str) -> JSONResponse:
                 elif pl in {"project", "slug", "project_slug"}:
                     kwargs[p_name] = project_dir.name
                 elif pl in {"arrangement_path", "arrangement_file"}:
-                    kwargs[p_name] = arr_path
+                    kwargs[p_name] = render_arr_path
                 elif pl in {"arrangement", "arrangement_name", "name"}:
                     kwargs[p_name] = real_name
                 elif pl in {"out_name", "output_name"}:
                     kwargs[p_name] = real_name
                 elif pl in {"output_path", "out_path", "output"}:
                     kwargs[p_name] = expected_out
-            result = fn(**kwargs) if kwargs else fn(project_dir, arr_path, expected_out)
+                elif pl == "auto_bass_hpf" and match_web_player:
+                    kwargs[p_name] = False
+            result = fn(**kwargs) if kwargs else fn(project_dir, render_arr_path, expected_out)
             if isinstance(result, (str, Path)):
                 rendered_path = Path(result)
             elif isinstance(result, dict):
@@ -1244,6 +1336,12 @@ def render_arrangement_endpoint(slug: str, name: str) -> JSONResponse:
             status_code=500,
             content={"status": "render_failed", "message": f"Offline render error: {exc}"},
         )
+    finally:
+        if tmp_arr_path is not None and tmp_arr_path.exists():
+            try:
+                tmp_arr_path.unlink()
+            except Exception:
+                pass
 
     # Locate the rendered file inside projects/{slug}/renders
     if rendered_path is None or not rendered_path.exists():

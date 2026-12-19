@@ -4057,6 +4057,11 @@ async function triggerOfflineRender() {
   try {
     const res = await fetch(`/api/projects/${encodeURIComponent(state.currentSlug)}/render/${encodeURIComponent(arrName)}`, {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        match_web_player: true,
+        mixer: state.mixer || {},
+      }),
     });
     const data = await res.json();
     if (res.ok && data.audio_url) {
