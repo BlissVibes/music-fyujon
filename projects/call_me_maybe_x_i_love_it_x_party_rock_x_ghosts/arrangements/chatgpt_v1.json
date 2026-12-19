@@ -1,0 +1,1420 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "Call Me Maybe X I Love It X Party Rock X Ghosts",
+  "mode": "mashup",
+  "iteration": 1,
+  "generator": {
+    "provider": "chatgpt",
+    "model": "gpt-6.3-astra",
+    "notes": "A 96-bar arrangement at 124 BPM built around a G major and E minor harmonic center, with C major excursions for Icona Pop. The Ghosts organ provides the recurring musical signature. Source boundaries follow the supplied downbeat anchors. External stem alignment is delegated to the manifest-aware renderer. Energy, alignment and mix settings are proposed from analysis data and remain unverified by listening."
+  },
+  "master": {
+    "bpm": 124,
+    "key": "G major",
+    "camelot": "9B",
+    "time_signature": "4/4",
+    "total_bars": 96
+  },
+  "compatibility_scores": {
+    "sub_bass_clash_guard_applied": true
+  },
+  "video_plan": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "cut_density_mode": "energy_wave",
+    "split_screen_on_dual_vocals": false,
+    "frame_locked": true,
+    "lip_sync_vocal_priority": true,
+    "encoder": "auto"
+  },
+  "tracks": [
+    {
+      "track_id": "call_me_maybe",
+      "title": "Call Me Maybe",
+      "artist": "Carly Rae Jepsen",
+      "source_bpm": 117.46,
+      "source_key": "G major",
+      "source_camelot": "9B",
+      "pitch_shift_semitones": 0,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/call_me_maybe.mp4",
+      "video_audio_offset_sec": 0
+    },
+    {
+      "track_id": "i_love_it",
+      "title": "I Love It (feat. Charli XCX)",
+      "artist": "Icona Pop",
+      "source_bpm": 123.05,
+      "source_key": "C# major",
+      "source_camelot": "3B",
+      "pitch_shift_semitones": -1,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/i_love_it.mp4",
+      "video_audio_offset_sec": 0
+    },
+    {
+      "track_id": "party_rock",
+      "title": "Party Rock Anthem",
+      "artist": "LMFAO",
+      "source_bpm": 129.2,
+      "source_key": "F minor",
+      "source_camelot": "4A",
+      "pitch_shift_semitones": -1,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/party_rock.mp4",
+      "video_audio_offset_sec": 0
+    },
+    {
+      "track_id": "ghosts_n_stuff",
+      "title": "Ghosts 'n Stuff [Instrumental Mix]",
+      "artist": "Deadmau5",
+      "source_bpm": 129.2,
+      "source_key": "Bb major",
+      "source_camelot": "6B",
+      "pitch_shift_semitones": -3,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/ghosts_n_stuff.mp4",
+      "video_audio_offset_sec": 0
+    }
+  ],
+  "pinned_moments": [],
+  "sections": [
+    {
+      "name": "Intro — Ghost Signal",
+      "start_bar": 0,
+      "end_bar": 8,
+      "energy": 0.38,
+      "blend_note": "Open with the filtered Ghosts breakdown and introduce Carly's plucked backing before the Party Rock kick emerges."
+    },
+    {
+      "name": "Tease — First Encounter",
+      "start_bar": 8,
+      "end_bar": 16,
+      "energy": 0.55,
+      "blend_note": "Carly enters over the established dance pulse. The organ gradually opens and the bass joins halfway through the phrase."
+    },
+    {
+      "name": "Lock-In — Party Line",
+      "start_bar": 16,
+      "end_bar": 32,
+      "energy": 0.7,
+      "blend_note": "LMFAO takes the first eight bars, followed by Icona Pop. The continuous Party Rock kit and G major organ connect the vocal exchange."
+    },
+    {
+      "name": "Chorus 1 — Call Me Ghosts",
+      "start_bar": 32,
+      "end_bar": 48,
+      "energy": 0.92,
+      "blend_note": "Carly's complete first chorus rides the Ghosts bass and organ against Party Rock drums. Her string motif returns beneath the second half."
+    },
+    {
+      "name": "Breakdown / Swap — I Don't Care",
+      "start_bar": 48,
+      "end_bar": 64,
+      "energy": 0.44,
+      "blend_note": "Remove the full kit and sub for the opening eight bars. Icona Pop takes the foreground while a filtered instrumental carries the harmony into a gradual drum rebuild."
+    },
+    {
+      "name": "Climax — Everybody Call Me",
+      "start_bar": 64,
+      "end_bar": 88,
+      "energy": 0.98,
+      "blend_note": "The Ghosts rhythm section drops under LMFAO, followed by Carly's final chorus and a four-bar exchange between Icona Pop and Carly. The organ remains continuous across the vocal handoffs."
+    },
+    {
+      "name": "Outro — Missed Call",
+      "start_bar": 88,
+      "end_bar": 96,
+      "energy": 0.32,
+      "blend_note": "Let the final vocal echo clear over four bars of diminishing club rhythm. Resolve with the opening plucked motif and filtered Ghosts ambience."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "g01_ghost_signal",
+      "track_id": "ghosts_n_stuff",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 31.951,
+      "source_end_sec": 54.451,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -3,
+      "gain_db": -3.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 320,
+        "lowpass_hz": 1800
+      },
+      "fx": {
+        "reverb_send": 0.25
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Establish the recurring organ texture with a restrained opening and a four-bar overlap into the verse."
+    },
+    {
+      "clip_id": "c01_plucked_intro",
+      "track_id": "call_me_maybe",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 2,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 4.342,
+      "source_end_sec": 28.352,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": 0,
+      "gain_db": -3.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -4
+        }
+      ],
+      "eq": {
+        "highpass_hz": 180,
+        "lowpass_hz": 4800
+      },
+      "fx": {
+        "reverb_send": 0.13
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Introduce the recognizable pop texture before the first vocal and leave space for its consonants."
+    },
+    {
+      "clip_id": "p01_foundation_drums",
+      "track_id": "party_rock",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 4,
+      "timeline_duration_bars": 44,
+      "source_start_sec": 14.745,
+      "source_end_sec": 96.525,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": 0,
+      "gain_db": -0.6,
+      "fade_in_beats": 8,
+      "fade_out_beats": 4,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 42,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 44,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 28
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Keep one uninterrupted kick and snare foundation through the opening vocal exchanges and first chorus."
+    },
+    {
+      "clip_id": "c02_first_verse",
+      "track_id": "call_me_maybe",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 7.75,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 3.843,
+      "source_end_sec": 19.842,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": 0,
+      "gain_db": 1,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Preserve a one-beat pickup into bar eight and introduce Carly at her original pitch."
+    },
+    {
+      "clip_id": "g02_organ_reveal",
+      "track_id": "ghosts_n_stuff",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 10,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 46.951,
+      "source_end_sec": 91.951,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -3,
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 22,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 165,
+        "lowpass_hz": 4300,
+        "mid_db": -1.5
+      },
+      "fx": {
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Use a continuous G major riff to connect Carly, LMFAO and Icona Pop."
+    },
+    {
+      "clip_id": "p02_first_bass",
+      "track_id": "party_rock",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 12,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 29.536,
+      "source_end_sec": 51.92,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -1,
+      "gain_db": -1,
+      "fade_in_beats": 4,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 11.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 30,
+        "lowpass_hz": 260
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Bring in E minor bass beneath the relative G major backing and clear the sub lane at bar 24."
+    },
+    {
+      "clip_id": "p03_party_hook",
+      "track_id": "party_rock",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 15.75,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 25.38,
+      "source_end_sec": 40.31,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -1,
+      "gain_db": 0.7,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 105,
+        "mid_db": -0.5
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.16
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Answer Carly with an eight-bar LMFAO hook while the rhythm section stays continuous."
+    },
+    {
+      "clip_id": "c03_string_lift",
+      "track_id": "call_me_maybe",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 20,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 28.352,
+      "source_end_sec": 44.35,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": 0,
+      "gain_db": -5.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "eq": {
+        "highpass_hz": 195,
+        "lowpass_hz": 3900
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Preview the chorus strings across the first major vocal swap."
+    },
+    {
+      "clip_id": "i01_first_challenge",
+      "track_id": "i_love_it",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 23.75,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 67.791,
+      "source_end_sec": 83.023,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -1,
+      "gain_db": 0.8,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 120,
+        "high_db": -0.5
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.2
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Use the dense eight-bar Icona Pop verse as the final build toward Carly's chorus."
+    },
+    {
+      "clip_id": "i02_build_bass",
+      "track_id": "i_love_it",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 24,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 68.267,
+      "source_end_sec": 83.499,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -1,
+      "gain_db": -1.2,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 30,
+        "lowpass_hz": 250
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Support the C major vocal excursion with its own bass while retaining the Party Rock kick."
+    },
+    {
+      "clip_id": "g03_chorus_swell",
+      "track_id": "ghosts_n_stuff",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 28,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 106.951,
+      "source_end_sec": 121.928,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -3,
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 3.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 480,
+        "lowpass_hz": 3500
+      },
+      "fx": {
+        "reverb_send": 0.28
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Float the second Ghosts breakdown across the chorus entrance without adding another kick or bassline."
+    },
+    {
+      "clip_id": "c04_first_chorus",
+      "track_id": "call_me_maybe",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 31.75,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 27.853,
+      "source_end_sec": 59.954,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": 0,
+      "gain_db": 1.3,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 115,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.19
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Give the first complete Carly chorus sixteen uninterrupted bars with its pickup intact."
+    },
+    {
+      "clip_id": "g04_chorus_bass",
+      "track_id": "ghosts_n_stuff",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 121.928,
+      "source_end_sec": 151.946,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -3,
+      "gain_db": -0.6,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 2,
+      "eq": {
+        "highpass_hz": 29,
+        "lowpass_hz": 300
+      },
+      "fx": {
+        "sidechain_duck_db": -3.5
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Lock the chorus to a single G major sub-bass source."
+    },
+    {
+      "clip_id": "g05_chorus_organ",
+      "track_id": "ghosts_n_stuff",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 32,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 121.928,
+      "source_end_sec": 159.446,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -3,
+      "gain_db": -3.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 170,
+        "lowpass_hz": 4600,
+        "mid_db": -1.8
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5,
+        "reverb_send": 0.12
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Make the organ the main counterpoint and carry its tail four bars beyond the rhythm-section withdrawal."
+    },
+    {
+      "clip_id": "c05_chorus_strings",
+      "track_id": "call_me_maybe",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 38,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 94.842,
+      "source_end_sec": 118.84,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": 0,
+      "gain_db": -5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 190,
+        "lowpass_hz": 4200
+      },
+      "fx": {
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Restore Carly's signature backing during the second chorus phrase and soften the breakdown transition."
+    },
+    {
+      "clip_id": "i03_air_bridge",
+      "track_id": "i_love_it",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 44,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 66.363,
+      "source_end_sec": 96.827,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -1,
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 340,
+        "lowpass_hz": 1800
+      },
+      "fx": {
+        "reverb_send": 0.26
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Introduce the breakdown harmony four bars early and leave an audible cushion when the drums recede."
+    },
+    {
+      "clip_id": "i04_breakdown_lead",
+      "track_id": "i_love_it",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 47.75,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 126.839,
+      "source_end_sec": 157.304,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -1,
+      "gain_db": 1,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.5,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -2
+        }
+      ],
+      "eq": {
+        "highpass_hz": 120,
+        "high_db": -0.5
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.24
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Use the sustained late-song vocal window to make Icona Pop the emotional center of the breakdown and rebuild."
+    },
+    {
+      "clip_id": "g06_breakdown_haze",
+      "track_id": "ghosts_n_stuff",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 50,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 106.951,
+      "source_end_sec": 121.928,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": 2,
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 350,
+        "lowpass_hz": 1550
+      },
+      "fx": {
+        "reverb_send": 0.28
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Transpose this isolated breakdown phrase to C major for exact alignment with Icona Pop."
+    },
+    {
+      "clip_id": "g07_rebuild_drums",
+      "track_id": "ghosts_n_stuff",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 54,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 16.951,
+      "source_end_sec": 31.951,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": 0,
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -4
+        }
+      ],
+      "eq": {
+        "highpass_hz": 220,
+        "lowpass_hz": 8500
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Reintroduce upper percussion without filling the open sub range."
+    },
+    {
+      "clip_id": "i05_rebuild_bass",
+      "track_id": "i_love_it",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 56,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 142.547,
+      "source_end_sec": 157.78,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -1,
+      "gain_db": -1.3,
+      "fade_in_beats": 8,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -4
+        }
+      ],
+      "eq": {
+        "highpass_hz": 32,
+        "lowpass_hz": 220
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Return low-frequency weight gradually after eight bars of sub-free contrast."
+    },
+    {
+      "clip_id": "g08_main_drums",
+      "track_id": "ghosts_n_stuff",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 32,
+      "source_start_sec": 211.952,
+      "source_end_sec": 271.946,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": 0,
+      "gain_db": -0.3,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 3.75,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 30,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 32,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 28
+      },
+      "visual_priority": 5,
+      "visual_mode": "auto",
+      "rationale": "Introduce the replacement full kit before the climax and retain it through the first four outro bars."
+    },
+    {
+      "clip_id": "g09_final_organ",
+      "track_id": "ghosts_n_stuff",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 60,
+      "timeline_duration_bars": 32,
+      "source_start_sec": 211.952,
+      "source_end_sec": 271.946,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -3,
+      "gain_db": -3.3,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 3.75,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 11.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 32,
+          "gain_db": -9
+        }
+      ],
+      "eq": {
+        "highpass_hz": 160,
+        "lowpass_hz": 4900,
+        "mid_db": -1.5
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5,
+        "reverb_send": 0.1
+      },
+      "visual_priority": 7,
+      "visual_mode": "auto",
+      "rationale": "Reestablish the G major organ before the drop and maintain a recognizable harmonic thread throughout the finale."
+    },
+    {
+      "clip_id": "p04_climax_call",
+      "track_id": "party_rock",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 63.75,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 173.874,
+      "source_end_sec": 188.676,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -1,
+      "gain_db": 0.9,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 105
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.16
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Launch the main drop with LMFAO's late chorus and leave the next eight bars to Carly."
+    },
+    {
+      "clip_id": "g10_climax_bass",
+      "track_id": "ghosts_n_stuff",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 219.446,
+      "source_end_sec": 249.446,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -3,
+      "gain_db": -0.4,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 28,
+        "lowpass_hz": 290
+      },
+      "fx": {
+        "sidechain_duck_db": -3.5
+      },
+      "visual_priority": 4,
+      "visual_mode": "auto",
+      "rationale": "Align the Ghosts bass with its drum and organ source positions for the first sixteen bars of the climax."
+    },
+    {
+      "clip_id": "p05_shuffle_texture",
+      "track_id": "party_rock",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 64,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 137.369,
+      "source_end_sec": 159.556,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -1,
+      "gain_db": -5.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -7
+        }
+      ],
+      "eq": {
+        "highpass_hz": 200,
+        "lowpass_hz": 3800,
+        "mid_db": -2
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Layer the E minor shuffle motif over the relative-major organ and duck it when Carly returns."
+    },
+    {
+      "clip_id": "c06_final_chorus",
+      "track_id": "call_me_maybe",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 71.75,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 152.83,
+      "source_end_sec": 168.844,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": 0,
+      "gain_db": 1.4,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 115,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Use the final recorded chorus for a fresh vocal delivery at peak energy."
+    },
+    {
+      "clip_id": "c07_final_strings",
+      "track_id": "call_me_maybe",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 70,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 114.846,
+      "source_end_sec": 147.098,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": 0,
+      "gain_db": -5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 185,
+        "lowpass_hz": 4500
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Bring the pop arrangement back two bars before the vocal and carry it across the final call-and-response."
+    },
+    {
+      "clip_id": "i06_final_response",
+      "track_id": "i_love_it",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 79.75,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 142.071,
+      "source_end_sec": 149.687,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -1,
+      "gain_db": 0.8,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 125,
+        "high_db": -0.5
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.17
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Give Icona Pop a four-bar answer inside the final sixteen-bar pop refrain."
+    },
+    {
+      "clip_id": "i07_final_bass_response",
+      "track_id": "i_love_it",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 80,
+      "timeline_duration_bars": 4,
+      "source_start_sec": 142.547,
+      "source_end_sec": 150.163,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -1,
+      "gain_db": -0.8,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 0.5,
+      "eq": {
+        "highpass_hz": 30,
+        "lowpass_hz": 250
+      },
+      "fx": {
+        "sidechain_duck_db": -3.5
+      },
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Follow the four-bar vocal response with the corresponding C major low end."
+    },
+    {
+      "clip_id": "c08_last_word",
+      "track_id": "call_me_maybe",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 83.75,
+      "timeline_duration_bars": 4.25,
+      "source_start_sec": 176.848,
+      "source_end_sec": 185.434,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": 0,
+      "gain_db": 1.2,
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 2,
+      "eq": {
+        "highpass_hz": 115
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.28
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Resolve the vocal exchange with Carly's recorded ending and leave a full bar of echo over the outro."
+    },
+    {
+      "clip_id": "g11_resolution_bass",
+      "track_id": "ghosts_n_stuff",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 84,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 256.946,
+      "source_end_sec": 271.946,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -3,
+      "gain_db": -0.7,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -10
+        }
+      ],
+      "eq": {
+        "highpass_hz": 29,
+        "lowpass_hz": 280
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 3,
+      "visual_mode": "auto",
+      "rationale": "Return to G major for the last vocal phrase and gradually remove the sub beneath the outro."
+    },
+    {
+      "clip_id": "c09_missed_call",
+      "track_id": "call_me_maybe",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 86,
+      "timeline_duration_bars": 10,
+      "source_start_sec": 4.342,
+      "source_end_sec": 24.358,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": 0,
+      "gain_db": -3.8,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -7
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 175,
+        "lowpass_hz": 3500
+      },
+      "fx": {
+        "reverb_send": 0.25
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Recall the opening motif beneath the last vocal and keep the melodic ending audible after the drums disappear."
+    },
+    {
+      "clip_id": "g12_ghost_tail",
+      "track_id": "ghosts_n_stuff",
+      "stem": "instrumental",
+      "stem_source": "external_found",
+      "timeline_start_bar": 88,
+      "timeline_duration_bars": 8,
+      "source_start_sec": 31.951,
+      "source_end_sec": 46.951,
+      "stretch_mode": "fit_to_clip",
+      "pitch_shift_semitones": -3,
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -12
+        }
+      ],
+      "eq": {
+        "highpass_hz": 360,
+        "lowpass_hz": 1450
+      },
+      "fx": {
+        "reverb_send": 0.3
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Close with the same Ghosts breakdown heard at the opening, overlapping the departing rhythm section and resolving into a soft tail."
+    }
+  ]
+}

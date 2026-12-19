@@ -1,0 +1,35 @@
+{
+  "slug": "call_me_maybe_x_i_love_it",
+  "project_name": "Call Me Maybe X I Love It",
+  "created_at": "2026-12-19T09:47:02.595925+00:00",
+  "updated_at": "2026-12-19T09:47:02.596925+00:00",
+  "tracks": [
+    {
+      "track_id": "call_me_maybe",
+      "title": "Call Me Maybe",
+      "artist": "Carly Rae Jepsen",
+      "source_url": "https://www.youtube.com/watch?v=fWNaR-rxAic",
+      "audio_path": "media/call_me_maybe.wav",
+      "video_path": "media/call_me_maybe.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 199.297,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T09:40:19.523965+00:00",
+      "youtube_id": "fWNaR-rxAic"
+    },
+    {
+      "track_id": "i_love_it",
+      "title": "I Love It (feat. Charli XCX)",
+      "artist": "Icona Pop",
+      "source_url": "https://www.youtube.com/watch?v=UxxajLWwzqY",
+      "youtube_id": "UxxajLWwzqY",
+      "audio_path": "media/i_love_it.wav",
+      "video_path": "media/i_love_it.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 179.966,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-18T21:12:59.423420+00:00"
+    }
+  ],
+  "pinned_moments": []
+}

@@ -1,0 +1,35 @@
+{
+  "slug": "runaway_x_zombie",
+  "project_name": "Runaway X Zombie",
+  "created_at": "2026-12-19T09:47:46.898224+00:00",
+  "updated_at": "2026-12-19T09:48:27.977116+00:00",
+  "tracks": [
+    {
+      "track_id": "runaway",
+      "title": "Runaway",
+      "artist": "Kanye West",
+      "source_url": "https://www.youtube.com/watch?v=Bm5iA4Zupek",
+      "youtube_id": "Bm5iA4Zupek",
+      "audio_path": "media/runaway.wav",
+      "video_path": "media/runaway.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 277.862,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-19T09:48:01.316343+00:00"
+    },
+    {
+      "track_id": "zombie",
+      "title": "Zombie",
+      "artist": "The Cranberries",
+      "source_url": "https://www.youtube.com/watch?v=6Ejga4kJUts",
+      "youtube_id": "6Ejga4kJUts",
+      "audio_path": "media/zombie.wav",
+      "video_path": "media/zombie.mp4",
+      "video_audio_offset_sec": 0.0,
+      "duration_sec": 307.13,
+      "sample_rate": 44100,
+      "ingested_at": "2026-12-19T09:48:27.976116+00:00"
+    }
+  ],
+  "pinned_moments": []
+}

@@ -1,0 +1,1410 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "Runaway X Zombie",
+  "mode": "mashup",
+  "iteration": 1,
+  "generator": {
+    "provider": "chatgpt",
+    "model": "gpt-6.3-astra",
+    "notes": "A 152-bar arrangement built around the isolated Runaway piano motif, alternating lead vocals and progressively heavier Zombie guitars. Both harmonic sources converge on D minor. Source boundaries follow the supplied local bar anchors to accommodate tempo drift. Drum clips remain at native pitch."
+  },
+  "master": {
+    "bpm": 172.3,
+    "key": "D minor",
+    "camelot": "7A",
+    "time_signature": "4/4",
+    "total_bars": 152
+  },
+  "compatibility_scores": {
+    "harmonic": 0.96,
+    "rhythmic": 0.97,
+    "spectral_balance": 0.91,
+    "overall": 0.94,
+    "camelot_distance": 0,
+    "sub_bass_clash_guard_applied": true
+  },
+  "video_plan": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "cut_density_mode": "energy_wave",
+    "split_screen_on_dual_vocals": false,
+    "frame_locked": true,
+    "lip_sync_vocal_priority": true,
+    "encoder": "auto"
+  },
+  "tracks": [
+    {
+      "track_id": "runaway",
+      "title": "Runaway",
+      "artist": "Kanye West",
+      "source_bpm": 172.27,
+      "source_key": "C# minor",
+      "source_camelot": "12A",
+      "pitch_shift_semitones": 1,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/runaway.mp4",
+      "video_audio_offset_sec": 0
+    },
+    {
+      "track_id": "zombie",
+      "title": "Zombie",
+      "artist": "The Cranberries",
+      "source_bpm": 172.27,
+      "source_key": "E minor",
+      "source_camelot": "9A",
+      "pitch_shift_semitones": -2,
+      "stretch_mode": "fit_to_clip",
+      "video_source": "media/zombie.mp4",
+      "video_audio_offset_sec": 0
+    }
+  ],
+  "parked_clips": [],
+  "pinned_moments": [],
+  "sections": [
+    {
+      "name": "Intro — The Piano Signal",
+      "start_bar": 0,
+      "end_bar": 8,
+      "energy": 0.36,
+      "blend_note": "Expose the solitary Runaway piano before filtered Zombie guitar rises beneath its decay."
+    },
+    {
+      "name": "Tease — Another Voice",
+      "start_bar": 8,
+      "end_bar": 24,
+      "energy": 0.53,
+      "blend_note": "Introduce the opening Zombie vocal over piano and a restrained bassline. Bring in the Runaway kit halfway through the phrase."
+    },
+    {
+      "name": "Lock-In — The Toast",
+      "start_bar": 24,
+      "end_bar": 48,
+      "energy": 0.7,
+      "blend_note": "Give Runaway the lead while the Zombie guitar recedes into a filtered counterline. Sustain the same drum groove into the first chorus."
+    },
+    {
+      "name": "Chorus 1 — In Your Head",
+      "start_bar": 48,
+      "end_bar": 72,
+      "energy": 0.91,
+      "blend_note": "Release the Zombie hook and matching bass progression over Runaway drums. Let the piano punctuate the guitar wall."
+    },
+    {
+      "name": "Breakdown — The Exchange",
+      "start_bar": 72,
+      "end_bar": 96,
+      "energy": 0.43,
+      "blend_note": "Strip back to piano and guitar residue, introduce the second Zombie verse, then rebuild with its live drums."
+    },
+    {
+      "name": "Climax — Runaway Into Zombie",
+      "start_bar": 96,
+      "end_bar": 136,
+      "energy": 0.98,
+      "blend_note": "Return to Runaway vocals for sixteen bars before the strongest Zombie chorus takes over. Keep the programmed kit continuous through the exchange and widen the guitars."
+    },
+    {
+      "name": "Outro — Last Piano Note",
+      "start_bar": 136,
+      "end_bar": 152,
+      "energy": 0.32,
+      "blend_note": "Let the final vocal echo dissolve into a guitar tail. Withdraw bass and drums in stages until the opening piano is exposed again."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "r01_opening_piano",
+      "track_id": "runaway",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 0,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 38.615,
+      "source_end_sec": 55.38,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -4
+        }
+      ],
+      "eq": {
+        "highpass_hz": 145,
+        "high_db": 1
+      },
+      "fx": {
+        "reverb_send": 0.24
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "rationale": "Establish the recognizable piano motif using the stable downbeat grid after the unmetered opening."
+    },
+    {
+      "clip_id": "z01_distant_guitar",
+      "track_id": "zombie",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 4,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 23.684,
+      "source_end_sec": 47.16,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -4
+        }
+      ],
+      "eq": {
+        "highpass_hz": 380,
+        "lowpass_hz": 1750
+      },
+      "fx": {
+        "reverb_send": 0.27
+      },
+      "visual_priority": 6,
+      "rationale": "Foreshadow the distorted guitar texture without obscuring the first piano statement."
+    },
+    {
+      "clip_id": "z02_opening_voice",
+      "track_id": "zombie",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 7.75,
+      "timeline_duration_bars": 8.25,
+      "source_start_sec": 49.719,
+      "source_end_sec": 61.812,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.2,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 115,
+        "mid_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.26
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Retain a quarter-bar pickup and the natural breath following the first Zombie vocal phrase."
+    },
+    {
+      "clip_id": "z03_tease_bass",
+      "track_id": "zombie",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 8,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 50.085,
+      "source_end_sec": 73.41,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 2,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": 0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 32
+      },
+      "fx": {
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 3,
+      "rationale": "Introduce the first low-frequency foundation beneath the quieter vocal."
+    },
+    {
+      "clip_id": "r02_piano_tease",
+      "track_id": "runaway",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 10,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 55.38,
+      "source_end_sec": 77.439,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 13.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -4
+        }
+      ],
+      "eq": {
+        "highpass_hz": 170,
+        "lowpass_hz": 4600
+      },
+      "fx": {
+        "reverb_send": 0.13
+      },
+      "visual_priority": 7,
+      "sub_lane": 1,
+      "rationale": "Move from the sparse piano opening into the fuller instrumental motif and bridge the first vocal handoff."
+    },
+    {
+      "clip_id": "r03_foundation_drums",
+      "track_id": "runaway",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 16,
+      "timeline_duration_bars": 60,
+      "source_start_sec": 55.38,
+      "source_end_sec": 138.089,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 32,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 55,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 56,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 60,
+          "gain_db": -10
+        }
+      ],
+      "eq": {
+        "highpass_hz": 28
+      },
+      "visual_priority": 5,
+      "rationale": "Maintain one uninterrupted native-pitch drum performance across the tease, lock-in and first chorus."
+    },
+    {
+      "clip_id": "z04_guitar_reveal",
+      "track_id": "zombie",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 18,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 58.909,
+      "source_end_sec": 76.278,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 5.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 195,
+        "lowpass_hz": 3800
+      },
+      "fx": {
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 6,
+      "sub_lane": 1,
+      "rationale": "Open the guitar spectrum during the instrumental response and duck it beneath the incoming Runaway lead."
+    },
+    {
+      "clip_id": "r04_first_lead",
+      "track_id": "runaway",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 23.75,
+      "timeline_duration_bars": 23.75,
+      "source_start_sec": 79.857,
+      "source_end_sec": 112.591,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0.9,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 105,
+        "mid_db": 0.8,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.17
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Land the first active Runaway phrase on bar 24 and leave a short transition before the Zombie hook."
+    },
+    {
+      "clip_id": "r05_lock_bass",
+      "track_id": "runaway",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 24,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 80.202,
+      "source_end_sec": 113.279,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.8,
+      "fade_in_beats": 1,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 30
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5
+      },
+      "visual_priority": 4,
+      "rationale": "Follow the Runaway vocal harmony while preserving exclusive ownership of the sub-bass range."
+    },
+    {
+      "clip_id": "r06_lock_piano",
+      "track_id": "runaway",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 24,
+      "timeline_duration_bars": 28,
+      "source_start_sec": 80.202,
+      "source_end_sec": 118.793,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 23,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 165,
+        "lowpass_hz": 4700,
+        "mid_db": -1
+      },
+      "fx": {
+        "sidechain_duck_db": -1.5
+      },
+      "visual_priority": 7,
+      "rationale": "Keep the lead supported by its original piano harmony, then carry the motif four bars into the rock chorus."
+    },
+    {
+      "clip_id": "z05_predrop_guitar",
+      "track_id": "zombie",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 40,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 82.129,
+      "source_end_sec": 99.544,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 7.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 420,
+        "lowpass_hz": 1800
+      },
+      "fx": {
+        "reverb_send": 0.22
+      },
+      "visual_priority": 6,
+      "rationale": "Use the natural pre-chorus guitar dynamics as an eight-bar filtered rise."
+    },
+    {
+      "clip_id": "z06_first_chorus_voice",
+      "track_id": "zombie",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 47.75,
+      "timeline_duration_bars": 24.25,
+      "source_start_sec": 94.842,
+      "source_end_sec": 129.875,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.1,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 2,
+      "eq": {
+        "highpass_hz": 120,
+        "mid_db": 0.6,
+        "high_db": -0.5
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.23
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Preserve the first chorus pickup, sustained refrain and natural vocal release into the breakdown."
+    },
+    {
+      "clip_id": "z07_first_chorus_bass",
+      "track_id": "zombie",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 48,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 95.202,
+      "source_end_sec": 129.875,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.6,
+      "fade_in_beats": 1,
+      "fade_out_beats": 4,
+      "eq": {
+        "highpass_hz": 32,
+        "low_db": -0.5
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 4,
+      "rationale": "Anchor the chorus to its own chord progression beneath the contrasting Runaway kick."
+    },
+    {
+      "clip_id": "z08_first_chorus_guitars",
+      "track_id": "zombie",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 48,
+      "timeline_duration_bars": 28,
+      "source_start_sec": 95.202,
+      "source_end_sec": 135.657,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.2,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 22,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": -9
+        }
+      ],
+      "eq": {
+        "highpass_hz": 175,
+        "lowpass_hz": 4900,
+        "mid_db": -1.8
+      },
+      "fx": {
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 7,
+      "sub_lane": 1,
+      "rationale": "Deliver the first full guitar statement while leaving a central frequency pocket for the vocal."
+    },
+    {
+      "clip_id": "r07_chorus_piano_reply",
+      "track_id": "runaway",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 56,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 55.38,
+      "source_end_sec": 77.439,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 190,
+        "lowpass_hz": 3900
+      },
+      "fx": {
+        "reverb_send": 0.19,
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 6,
+      "rationale": "Keep the Runaway identity audible during the second half of the Zombie refrain."
+    },
+    {
+      "clip_id": "r08_breakdown_piano",
+      "track_id": "runaway",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 70,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 38.615,
+      "source_end_sec": 60.906,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -5
+        }
+      ],
+      "eq": {
+        "highpass_hz": 150,
+        "lowpass_hz": 4800
+      },
+      "fx": {
+        "reverb_send": 0.29
+      },
+      "visual_priority": 7,
+      "sub_lane": 1,
+      "rationale": "Recover the opening piano before the chorus rhythm disappears, maintaining a continuous harmonic thread."
+    },
+    {
+      "clip_id": "z09_breakdown_air",
+      "track_id": "zombie",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 74,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 134.211,
+      "source_end_sec": 151.58,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 550,
+        "lowpass_hz": 1550
+      },
+      "fx": {
+        "reverb_send": 0.3
+      },
+      "visual_priority": 6,
+      "rationale": "Carry a narrow band of guitar ambience through the sparse piano passage."
+    },
+    {
+      "clip_id": "z10_second_verse_voice",
+      "track_id": "zombie",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 79.75,
+      "timeline_duration_bars": 15.75,
+      "source_start_sec": 142.492,
+      "source_end_sec": 165.239,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.3,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 115,
+        "mid_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Bring the second verse forward in the exposed breakdown and yield the lead just before bar 96."
+    },
+    {
+      "clip_id": "z11_second_verse_bass",
+      "track_id": "zombie",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 80,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 142.849,
+      "source_end_sec": 165.953,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1.3,
+      "fade_in_beats": 4,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.5,
+          "gain_db": 0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 32
+      },
+      "fx": {
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 3,
+      "rationale": "Restore the low end gradually after eight bass-free bars."
+    },
+    {
+      "clip_id": "z12_live_drum_rebuild",
+      "track_id": "zombie",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 80,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 142.849,
+      "source_end_sec": 165.953,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -1,
+      "fade_in_beats": 8,
+      "fade_out_beats": 1,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -9
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 15.75,
+          "gain_db": 0
+        }
+      ],
+      "eq": {
+        "highpass_hz": 35
+      },
+      "visual_priority": 5,
+      "rationale": "Use the native-pitch live kit as the sole rhythmic foundation during the rebuild."
+    },
+    {
+      "clip_id": "z13_verse_guitar_bridge",
+      "track_id": "zombie",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 84,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 148.678,
+      "source_end_sec": 171.677,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 185,
+        "lowpass_hz": 4200,
+        "mid_db": -1
+      },
+      "fx": {
+        "sidechain_duck_db": -1.5
+      },
+      "visual_priority": 6,
+      "sub_lane": 1,
+      "rationale": "Bridge the live-to-programmed drum exchange with four bars of sustained guitar."
+    },
+    {
+      "clip_id": "r09_return_piano",
+      "track_id": "runaway",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 92,
+      "timeline_duration_bars": 24,
+      "source_start_sec": 187.71,
+      "source_end_sec": 220.775,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3.8,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -10
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 19.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -6
+        }
+      ],
+      "eq": {
+        "highpass_hz": 170,
+        "lowpass_hz": 4600,
+        "mid_db": -1
+      },
+      "fx": {
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 7,
+      "rationale": "Announce the Runaway return four bars early and retain its piano beneath the final chorus entrance."
+    },
+    {
+      "clip_id": "r10_climax_lead",
+      "track_id": "runaway",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 95.75,
+      "timeline_duration_bars": 15.75,
+      "source_start_sec": 192.87,
+      "source_end_sec": 214.61,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.5,
+      "eq": {
+        "highpass_hz": 105,
+        "mid_db": 0.7,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.18
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Select a later Runaway vocal passage with a natural low-activity exit before source bar 132."
+    },
+    {
+      "clip_id": "r11_climax_drums",
+      "track_id": "runaway",
+      "stem": "drums",
+      "stem_source": "separated",
+      "timeline_start_bar": 96,
+      "timeline_duration_bars": 48,
+      "source_start_sec": 121.556,
+      "source_end_sec": 187.71,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 0,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -0.5
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 39,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 40,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 44,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 48,
+          "gain_db": -12
+        }
+      ],
+      "eq": {
+        "highpass_hz": 28
+      },
+      "visual_priority": 5,
+      "rationale": "Restore the full native-pitch Runaway groove and maintain it across the final vocal exchange into the outro."
+    },
+    {
+      "clip_id": "r12_climax_bass",
+      "track_id": "runaway",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 96,
+      "timeline_duration_bars": 16,
+      "source_start_sec": 193.213,
+      "source_end_sec": 215.295,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.5,
+      "fade_in_beats": 1,
+      "fade_out_beats": 1,
+      "eq": {
+        "highpass_hz": 30
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5
+      },
+      "visual_priority": 4,
+      "rationale": "Support the returning lead with its corresponding bass phrase until the final chorus downbeat."
+    },
+    {
+      "clip_id": "z14_final_guitar_rise",
+      "track_id": "zombie",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 104,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 176.0,
+      "source_end_sec": 193.161,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -12
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 7.5,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -8
+        }
+      ],
+      "eq": {
+        "highpass_hz": 480,
+        "lowpass_hz": 1800
+      },
+      "fx": {
+        "reverb_send": 0.22
+      },
+      "visual_priority": 6,
+      "rationale": "Build anticipation from the second pre-chorus recording while the Runaway lead finishes."
+    },
+    {
+      "clip_id": "z15_final_chorus_voice",
+      "track_id": "zombie",
+      "stem": "vocals",
+      "stem_source": "separated",
+      "timeline_start_bar": 111.75,
+      "timeline_duration_bars": 25.25,
+      "source_start_sec": 187.06,
+      "source_end_sec": 222.981,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.4,
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 2,
+      "eq": {
+        "highpass_hz": 120,
+        "mid_db": 0.4,
+        "high_db": -0.8
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.28
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Use the highest-activity Zombie chorus in full, preserving its pickup and final sustained vocal into the outro."
+    },
+    {
+      "clip_id": "z16_final_chorus_bass",
+      "track_id": "zombie",
+      "stem": "bass",
+      "stem_source": "separated",
+      "timeline_start_bar": 112,
+      "timeline_duration_bars": 28,
+      "source_start_sec": 187.408,
+      "source_end_sec": 227.272,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -0.4,
+      "fade_in_beats": 1,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 23,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 24,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 26,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": -10
+        }
+      ],
+      "eq": {
+        "highpass_hz": 32
+      },
+      "fx": {
+        "sidechain_duck_db": -3
+      },
+      "visual_priority": 4,
+      "rationale": "Give the final refrain its original bass movement and let the low end recede four bars into the outro."
+    },
+    {
+      "clip_id": "z17_final_guitar_wall",
+      "track_id": "zombie",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 112,
+      "timeline_duration_bars": 32,
+      "source_start_sec": 187.408,
+      "source_end_sec": 232.879,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -3,
+      "fade_in_beats": 4,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 23.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 25,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 28,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 32,
+          "gain_db": -10
+        }
+      ],
+      "eq": {
+        "highpass_hz": 165,
+        "lowpass_hz": 5000,
+        "mid_db": -2
+      },
+      "fx": {
+        "sidechain_duck_db": -2.5
+      },
+      "visual_priority": 7,
+      "sub_lane": 1,
+      "rationale": "Make the second chorus the widest and strongest guitar passage while preserving vocal intelligibility."
+    },
+    {
+      "clip_id": "r13_final_piano_signature",
+      "track_id": "runaway",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 120,
+      "timeline_duration_bars": 20,
+      "source_start_sec": 55.38,
+      "source_end_sec": 82.942,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 20,
+          "gain_db": -3
+        }
+      ],
+      "eq": {
+        "highpass_hz": 190,
+        "lowpass_hz": 4100,
+        "mid_db": -1
+      },
+      "fx": {
+        "reverb_send": 0.18,
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 7,
+      "rationale": "Reintroduce the piano beneath the final refrain and reveal it as the vocal trails away."
+    },
+    {
+      "clip_id": "z18_outro_guitar_tail",
+      "track_id": "zombie",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 138,
+      "timeline_duration_bars": 12,
+      "source_start_sec": 275.458,
+      "source_end_sec": 291.852,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -6
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -12
+        }
+      ],
+      "eq": {
+        "highpass_hz": 500,
+        "lowpass_hz": 1450
+      },
+      "fx": {
+        "reverb_send": 0.28
+      },
+      "visual_priority": 6,
+      "rationale": "Allow a distant fragment of the instrumental guitar ending to linger behind the closing piano."
+    },
+    {
+      "clip_id": "r14_closing_piano",
+      "track_id": "runaway",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 138,
+      "timeline_duration_bars": 14,
+      "source_start_sec": 35.805,
+      "source_end_sec": 55.38,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -2.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -10
+        }
+      ],
+      "eq": {
+        "highpass_hz": 140,
+        "lowpass_hz": 4900
+      },
+      "fx": {
+        "reverb_send": 0.3
+      },
+      "visual_priority": 7,
+      "visual_mode": "fullscreen",
+      "sub_lane": 1,
+      "rationale": "Resolve the arrangement with the exposed opening motif and a two-bar final decay."
+    }
+  ]
+}
