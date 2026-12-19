@@ -1962,6 +1962,23 @@ function getSlotMeta(slotId) {
   return slots.find((s) => norm(s.blind_id) === norm(slotId)) || null;
 }
 
+function updateRenderDownloadLinks(audioUrl, baseName = "mix") {
+  const mp3El = document.getElementById("renderDownloadMp3");
+  const wavEl = document.getElementById("renderDownloadWav");
+  if (!audioUrl) return;
+  const cleanUrl = String(audioUrl).split("?")[0];
+  const baseUrl = cleanUrl.replace(/\.(mp3|wav)$/i, "");
+  const cleanName = String(baseName || "mix").replace(/\.(mp3|wav)$/i, "");
+  if (mp3El) {
+    mp3El.href = `${baseUrl}.mp3`;
+    mp3El.setAttribute("download", `${cleanName}.mp3`);
+  }
+  if (wavEl) {
+    wavEl.href = `${baseUrl}.wav`;
+    wavEl.setAttribute("download", `${cleanName}.wav`);
+  }
+}
+
 function syncRenderPlayerToSlot(slotId) {
   if (!dom.renderAudioPlayer || !dom.renderPlayerWrap) return;
   dom.renderAudioPlayer.pause();
@@ -1984,6 +2001,7 @@ function syncRenderPlayerToSlot(slotId) {
     if (!dom.renderAudioPlayer.getAttribute("src") || !dom.renderAudioPlayer.src.endsWith(match.url)) {
       dom.renderAudioPlayer.src = match.url;
     }
+    updateRenderDownloadLinks(match.url, match.filename || arrStem || "mix");
     dom.renderPlayerWrap.classList.remove("hidden");
   }
 }
@@ -4044,13 +4062,9 @@ async function triggerOfflineRender() {
     if (res.ok && data.audio_url) {
       dom.renderAudioPlayer.src = `${data.audio_url}?t=${Date.now()}`;
       dom.renderPlayerWrap.classList.remove("hidden");
-      const dl = document.getElementById("renderDownloadLink");
-      if (dl) {
-        dl.href = data.audio_url;
-        dl.setAttribute("download", data.filename || `${arrName}.mp3`);
-      }
+      updateRenderDownloadLinks(data.audio_url, data.filename || arrName);
       dom.renderPlayerWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      showToast(`Render done → projects/${state.currentSlug}/renders/${data.filename || arrName} (player at bottom of timeline)`);
+      showToast(`Render done → projects/${state.currentSlug}/renders/${data.filename || arrName} (MP3 + WAV ready below)`);
     } else {
       showToast(data.message || data.detail || `Render returned status ${res.status}`, "warn");
     }
