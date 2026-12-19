@@ -988,6 +988,127 @@ class FyujonAudioEngine {
     }
   }
 
+  async renderOfflineWebMix() {
+    const state = this.getState();
+    const arr = state.arrangement;
+    if (!arr) throw new Error("No arrangement loaded.");
+    if (this.stemBuffers.size === 0) {
+      throw new Error("Stems are still loading — wait for LIVE STEM DECK to finish before exporting.");
+    }
+
+    const bpm = Number(arr.master?.bpm || 128);
+    const secPerBeat = 60 / bpm;
+    const secPerBar = secPerBeat * 4;
+    const maxClipEnd = (arr.clips || []).reduce((m, c) => {
+      if (c.disabled) return m;
+      return Math.max(m, Number(c.timeline_start_bar || 0) + Number(c.timeline_duration_bars || 0));
+    }, 0);
+    const totalBars = Math.max(Number(arr.master?.total_bars || 40), maxClipEnd);
+    const sr = this.ctx?.sampleRate || 44100;
+    const totalSamples = Math.max(sr, Math.ceil((totalBars * secPerBar + 0.5) * sr));
+    const offline = new OfflineAudioContext(2, totalSamples, sr);
+
+    // Exact replica of live ensureContext() master bus
+    const compressor = offline.createDynamicsCompressor();
+    compressor.threshold.value = -10;
+    compressor.knee.value = 12;
+    compressor.ratio.value = 4;
+    compressor.attack.value = 0.004;
+    compressor.release.value = 0.14;
+
+    const masterGain = offline.createGain();
+    masterGain.gain.value = 0.85;
+    compressor.connect(masterGain);
+    masterGain.connect(offline.destination);
+
+    // Exact replica of live ensureLane() + syncMixerNodes()
+    const lanes = state.mixer || {};
+    const anySolo = Object.values(lanes).some((m) => m.solo);
+    const offlineLanes = new Map();
+    const getOfflineLane = (key) => {
+      const k = norm(key);
+      if (offlineLanes.has(k)) return offlineLanes.get(k);
+      const cfg = lanes[key] || lanes[k] || { mute: false, solo: false, hpf: false, volume: 0.9 };
+      const audible = anySolo ? cfg.solo && !cfg.mute : !cfg.mute;
+      const laneHpf = offline.createBiquadFilter();
+      laneHpf.type = "highpass";
+      laneHpf.Q.value = 0.707;
+      laneHpf.frequency.value = cfg.hpf ? 140 : 18;
+      const laneGain = offline.createGain();
+      laneGain.gain.value = audible ? (cfg.volume ?? 0.9) : 0;
+      laneHpf.connect(laneGain);
+      laneGain.connect(compressor);
+      const node = { input: laneHpf };
+      offlineLanes.set(k, node);
+      return node;
+    };
+
+    // Exact replica of live scheduleClips() starting from bar 0
+    for (const clip of arr.clips || []) {
+      if (clip.disabled) continue;
+      const key = laneKey(clip.track_id, clip.stem);
+      const buffer = this.stemBuffers.get(key);
+      if (!buffer) continue;
+
+      const clipStart = Number(clip.timeline_start_bar || 0);
+      const clipDur = Number(clip.timeline_duration_bars || 4);
+      const when = Math.max(0, clipStart * secPerBar);
+      const clipDurSec = Math.max(0.05, clipDur * secPerBar);
+
+      const src = offline.createBufferSource();
+      src.buffer = buffer;
+      const srcStart = Math.max(0, Number(clip.source_start_sec || 0));
+      const srcEnd = Math.min(buffer.duration, Number(clip.source_end_sec || buffer.duration));
+      const rate = computeClipPlaybackRate(clip, arr, buffer.duration);
+      src.playbackRate.value = rate;
+      if (clip.loop && srcEnd > srcStart + 0.05) {
+        src.loop = true;
+        src.loopStart = srcStart;
+        src.loopEnd = srcEnd;
+      }
+
+      const clipHpf = offline.createBiquadFilter();
+      clipHpf.type = "highpass";
+      clipHpf.frequency.value = Math.max(18, Number(clip.filter?.highpass_hz || 0));
+
+      const clipGain = offline.createGain();
+      const baseGain = dbToGain(Number(clip.gain_db || 0));
+      const fadeInSec = Math.max(0.015, Number(clip.fade_in_beats || 0) * secPerBeat);
+      const rawFoBeats = Number(clip.fade_out_beats || 0);
+      const fadeOutSec = (rawFoBeats > 0 ? rawFoBeats : clip.hard_cut ? 0.04 : 0.4) * secPerBeat;
+
+      const hasCurve = Array.isArray(clip.gain_curve) && clip.gain_curve.length > 0;
+      if (hasCurve) {
+        const stepBars = 0.125;
+        clipGain.gain.setValueAtTime(Math.max(0.0001, evalClipEnvelopeLinear(clip, clipStart)), when);
+        for (let b = stepBars; b <= clipDur + 0.001; b += stepBars) {
+          const clampedB = Math.min(clipDur, b);
+          const val = Math.max(0.0001, evalClipEnvelopeLinear(clip, clipStart + clampedB));
+          clipGain.gain.linearRampToValueAtTime(val, when + clampedB * secPerBar);
+        }
+      } else {
+        if (fadeInSec > 0.01) {
+          clipGain.gain.setValueAtTime(0.0001, when);
+          clipGain.gain.linearRampToValueAtTime(baseGain, when + fadeInSec);
+        } else {
+          clipGain.gain.setValueAtTime(baseGain, when);
+        }
+        if (fadeOutSec > 0.01 && clipDurSec > fadeOutSec) {
+          clipGain.gain.setValueAtTime(baseGain, when + clipDurSec - fadeOutSec);
+          clipGain.gain.linearRampToValueAtTime(0.0001, when + clipDurSec);
+        }
+      }
+
+      src.connect(clipHpf);
+      clipHpf.connect(clipGain);
+      clipGain.connect(getOfflineLane(key).input);
+      src.start(when, Math.min(srcStart, Math.max(0, buffer.duration - 0.05)), clipDurSec);
+    }
+
+    const rendered = await offline.startRendering();
+    return encodeAudioBufferToWav(rendered);
+  }
+
   _triggerSynthStep(step16, when, bpm, arr) {
     const barPos = step16 / 16;
     const stepInBar = step16 % 16;
@@ -4038,6 +4159,49 @@ async function sendLoopToAiDaw() {
   }
 }
 
+function encodeAudioBufferToWav(audioBuffer) {
+  const numChannels = Math.min(2, audioBuffer.numberOfChannels || 2);
+  const sr = audioBuffer.sampleRate;
+  const numFrames = audioBuffer.length;
+  const bytesPerSample = 2;
+  const blockAlign = numChannels * bytesPerSample;
+  const dataSize = numFrames * blockAlign;
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buffer);
+
+  const writeStr = (off, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+  };
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + dataSize, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, numChannels, true);
+  view.setUint32(24, sr, true);
+  view.setUint32(28, sr * blockAlign, true);
+  view.setUint16(32, blockAlign, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, dataSize, true);
+
+  const ch0 = audioBuffer.getChannelData(0);
+  const ch1 = numChannels > 1 ? audioBuffer.getChannelData(1) : ch0;
+  let offset = 44;
+  for (let i = 0; i < numFrames; i++) {
+    const s0 = Math.max(-1, Math.min(1, ch0[i]));
+    view.setInt16(offset, s0 < 0 ? s0 * 0x8000 : s0 * 0x7fff, true);
+    offset += 2;
+    if (numChannels > 1) {
+      const s1 = Math.max(-1, Math.min(1, ch1[i]));
+      view.setInt16(offset, s1 < 0 ? s1 * 0x8000 : s1 * 0x7fff, true);
+      offset += 2;
+    }
+  }
+  return buffer;
+}
+
 async function triggerOfflineRender() {
   if (!state.arrangement) return;
   if (state.projectData?.isDemo) {
@@ -4054,24 +4218,38 @@ async function triggerOfflineRender() {
   }
 
   dom.btnRenderMix.disabled = true;
-  dom.btnRenderMix.textContent = "Rendering...";
   const matchWebPlayer = Boolean(document.getElementById("chkMatchWebPlayer")?.checked);
+  dom.btnRenderMix.textContent = matchWebPlayer ? "Rendering Live Mix..." : "Rendering...";
   try {
-    const res = await fetch(`/api/projects/${encodeURIComponent(state.currentSlug)}/render/${encodeURIComponent(arrName)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        match_web_player: matchWebPlayer,
-        mixer: matchWebPlayer ? (state.mixer || {}) : null,
-      }),
-    });
+    let res;
+    if (matchWebPlayer) {
+      const wavBuf = await engine.renderOfflineWebMix();
+      res = await fetch(`/api/projects/${encodeURIComponent(state.currentSlug)}/render-live/${encodeURIComponent(arrName)}`, {
+        method: "POST",
+        headers: { "Content-Type": "audio/wav" },
+        body: wavBuf,
+      });
+    } else {
+      res = await fetch(`/api/projects/${encodeURIComponent(state.currentSlug)}/render/${encodeURIComponent(arrName)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          match_web_player: false,
+          mixer: null,
+        }),
+      });
+    }
     const data = await res.json();
     if (res.ok && data.audio_url) {
       dom.renderAudioPlayer.src = `${data.audio_url}?t=${Date.now()}`;
       dom.renderPlayerWrap.classList.remove("hidden");
-      updateRenderDownloadLinks(data.audio_url, data.filename || arrName);
+      updateRenderDownloadLinks(data.audio_url, data.filename || (matchWebPlayer ? `${arrName}_live` : arrName));
       dom.renderPlayerWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      showToast(`Render done → projects/${state.currentSlug}/renders/${data.filename || arrName} (MP3 + WAV ready below)`);
+      showToast(
+        matchWebPlayer
+          ? `Exact Live Mix rendered → projects/${state.currentSlug}/renders/${data.filename} (1:1 Web Player match)`
+          : `Render done → projects/${state.currentSlug}/renders/${data.filename || arrName} (MP3 + WAV ready below)`
+      );
     } else {
       showToast(data.message || data.detail || `Render returned status ${res.status}`, "warn");
     }

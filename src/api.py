@@ -1384,6 +1384,88 @@ async def render_arrangement_endpoint(slug: str, name: str, request: Request) ->
     )
 
 
+@app.post("/api/projects/{slug}/render-live/{name}")
+async def render_live_web_endpoint(slug: str, name: str, request: Request) -> JSONResponse:
+    """Save a browser OfflineAudioContext WAV export verbatim and encode a 320k MP3 sibling."""
+    project_dir = _require_project_dir(slug)
+    _, real_name = _resolve_arrangement_path(project_dir, name, allow_create=True)
+    raw_wav = await request.body()
+    if not raw_wav or len(raw_wav) < 44:
+        raise HTTPException(status_code=400, detail="Empty or invalid WAV payload.")
+
+    renders_dir = project_dir / "renders"
+    renders_dir.mkdir(parents=True, exist_ok=True)
+    stem_name = f"{real_name}_live"
+    wav_path = renders_dir / f"{stem_name}.wav"
+    mp3_path = renders_dir / f"{stem_name}.mp3"
+
+    tmp_wav = renders_dir / f".{stem_name}.{uuid.uuid4().hex[:8]}.tmp.wav"
+    tmp_wav.write_bytes(raw_wav)
+    tmp_wav.replace(wav_path)
+
+    mp3_ok = False
+    try:
+        ffmpeg_bin = _get_ffmpeg()
+        tmp_mp3 = renders_dir / f".{stem_name}.{uuid.uuid4().hex[:8]}.tmp.mp3"
+        proc = subprocess.run(
+            [
+                ffmpeg_bin,
+                "-y",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-i",
+                str(wav_path),
+                "-vn",
+                "-c:a",
+                "libmp3lame",
+                "-b:a",
+                "320k",
+                str(tmp_mp3),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode == 0 and tmp_mp3.exists() and tmp_mp3.stat().st_size > 0:
+            tmp_mp3.replace(mp3_path)
+            mp3_ok = True
+        elif tmp_mp3.exists():
+            tmp_mp3.unlink()
+    except Exception:
+        mp3_ok = False
+
+    try:
+        from src.logger import log_event
+
+        log_event(
+            "pipeline",
+            "render_live_web",
+            {
+                "slug": project_dir.name,
+                "name": real_name,
+                "wav_bytes": len(raw_wav),
+                "mp3_ok": mp3_ok,
+            },
+            project_dir=project_dir,
+        )
+    except Exception:
+        pass
+
+    out_file = mp3_path if mp3_ok else wav_path
+    return JSONResponse(
+        status_code=200,
+        content={
+            "status": "rendered",
+            "arrangement": real_name,
+            "mode": "live_web",
+            "audio_url": f"/media/{project_dir.name}/renders/{out_file.name}",
+            "wav_url": f"/media/{project_dir.name}/renders/{wav_path.name}",
+            "filename": out_file.name,
+        },
+    )
+
+
 @app.post("/api/projects/{slug}/audition")
 def audition_slice_endpoint(slug: str, req: AuditionSliceRequest) -> JSONResponse:
     """Render an audition audio+visual slice for a loop range and queue multimodal AI DAW feedback."""

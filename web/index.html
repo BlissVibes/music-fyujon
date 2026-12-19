@@ -597,9 +597,9 @@
         <!-- STICKY FOOTER ACTIONS -->
         <div class="panel-footer">
           <span id="arrSaveStatus" class="arr-save-status" title="Auto-save status"></span>
-          <label class="render-mode-toggle" title="Checked: match live Web Player (bakes mixer sliders, keeps original pitch, strips muffling EQ). Unchecked: full normal Rubber Band render with pitch shifts &amp; EQ.">
+          <label class="render-mode-toggle" title="Checked: bit-exact browser OfflineAudioContext export matching Web Player 1:1. Unchecked: normal full Python Rubber Band render with pitch shifts, EQ &amp; FX.">
             <input id="chkMatchWebPlayer" type="checkbox" checked />
-            <span>Match Live Player <small>(unchecked = normal render)</small></span>
+            <span>Exact Live Player Export <small>(unchecked = normal Rubber Band render)</small></span>
           </label>
           <button id="btnSaveArrangement" class="secondary-btn" title="Save timeline edits to arrangement JSON (Ctrl+S)">
             Save Arrangement
