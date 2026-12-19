@@ -1969,12 +1969,13 @@ function updateRenderDownloadLinks(audioUrl, baseName = "mix") {
   const cleanUrl = String(audioUrl).split("?")[0];
   const baseUrl = cleanUrl.replace(/\.(mp3|wav)$/i, "");
   const cleanName = String(baseName || "mix").replace(/\.(mp3|wav)$/i, "");
+  const bust = `?t=${Date.now()}`;
   if (mp3El) {
-    mp3El.href = `${baseUrl}.mp3`;
+    mp3El.href = `${baseUrl}.mp3${bust}`;
     mp3El.setAttribute("download", `${cleanName}.mp3`);
   }
   if (wavEl) {
-    wavEl.href = `${baseUrl}.wav`;
+    wavEl.href = `${baseUrl}.wav${bust}`;
     wavEl.setAttribute("download", `${cleanName}.wav`);
   }
 }
@@ -4054,13 +4055,14 @@ async function triggerOfflineRender() {
 
   dom.btnRenderMix.disabled = true;
   dom.btnRenderMix.textContent = "Rendering...";
+  const matchWebPlayer = Boolean(document.getElementById("chkMatchWebPlayer")?.checked);
   try {
     const res = await fetch(`/api/projects/${encodeURIComponent(state.currentSlug)}/render/${encodeURIComponent(arrName)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        match_web_player: true,
-        mixer: state.mixer || {},
+        match_web_player: matchWebPlayer,
+        mixer: matchWebPlayer ? (state.mixer || {}) : null,
       }),
     });
     const data = await res.json();
