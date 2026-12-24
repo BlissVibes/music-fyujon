@@ -3,7 +3,7 @@ $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $Root
 
 Write-Host ""
-Write-Host "=== Music Fyujon Standalone Studio ===" -ForegroundColor Cyan
+Write-Host "=== Music Fyujon Windows Standalone Studio ===" -ForegroundColor Cyan
 
 # 1. Locate Python 3.10 - 3.12
 $PyCmd = $null
@@ -71,23 +71,7 @@ foreach ($d in @("projects", "benchmarks", "logs")) {
     New-Item -ItemType Directory -Force -Path (Join-Path $Root $d) | Out-Null
 }
 
-# 5. Free port 8000 if a stale local instance is holding it
-$stalePids = (Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue).OwningProcess | Select-Object -Unique
-if ($stalePids) {
-    foreach ($pidItem in $stalePids) {
-        if ($pidItem -and $pidItem -ne 0) {
-            Stop-Process -Id $pidItem -Force -ErrorAction SilentlyContinue
-        }
-    }
-}
-
-# 6. Launch browser after short delay and start FastAPI studio
+# 5. Launch standalone desktop host on dedicated port 17420+ (never conflicts with port 8000 / Roach Watcher)
 Write-Host ""
-Write-Host "Starting Music Fyujon Studio at http://127.0.0.1:8000 ..." -ForegroundColor Cyan
-Write-Host "Press Ctrl+C to stop." -ForegroundColor DarkGray
-Start-Job -ScriptBlock {
-    Start-Sleep -Seconds 2
-    Start-Process "http://127.0.0.1:8000"
-} | Out-Null
-
-& $VenvPy -m uvicorn src.api:app --host 127.0.0.1 --port 8000
+Write-Host "Launching Music Fyujon Desktop Studio (dedicated port 17420+)..." -ForegroundColor Cyan
+& $VenvPy -m src.desktop

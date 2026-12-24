@@ -4,15 +4,15 @@
 
 ---
 
-## 1. Quick Start — Standalone Local Studio
+## 1. Quick Start — Standalone Windows Desktop App
 
 1. **Get the app:**
-   - Download the latest **`music-fyujon-v*-standalone.zip`** from [Releases](https://github.com/BlissVibes/music-fyujon/releases) and unzip it, **or**
-   - `git clone https://github.com/BlissVibes/music-fyujon.git`
+   - Download **`MusicFyujon-v1.1.0-windows.zip`** from [Releases](https://github.com/BlissVibes/music-fyujon/releases) and unzip it, **or** `git clone https://github.com/BlissVibes/music-fyujon.git`
 2. **One-click launch:**
-   - **Windows:** double-click **`start.bat`** (or run `.\start.ps1`)
-   - **macOS / Linux:** run `chmod +x start.sh && ./start.sh`
-   - First launch automatically creates `.venv`, installs PyTorch (CUDA if an NVIDIA GPU is detected, otherwise CPU/MPS) + `requirements.txt`, and opens **`http://localhost:8000`**.
+   - **Windows:** double-click **`MusicFyujon.exe`** (or `start.bat`) — opens a **frameless standalone desktop app window** on dedicated port **`17420+`** (never conflicts with port `8000`, `3000`, `5000`, `8080`, or other local tools like Roach Watcher).
+   - Optional: right-click `windows/CreateDesktopShortcut.ps1` → **Run with PowerShell** to add a Desktop & Start Menu icon.
+   - **macOS / Linux:** run `chmod +x start.sh && ./start.sh` (also uses port `17420`).
+   - First launch automatically creates `.venv`, installs PyTorch (CUDA if an NVIDIA GPU is detected, otherwise CPU/MPS) + `requirements.txt`.
    - **Prerequisite:** Python `3.10–3.12` and **`ffmpeg`** on PATH (Windows: `winget install Gyan.FFmpeg`; macOS: `brew install ffmpeg`).
 3. **Pull songs & stems in the UI:**
    - Click **`＋ New`** in the top bar.

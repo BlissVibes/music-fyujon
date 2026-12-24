@@ -43,14 +43,15 @@ fi
 
 mkdir -p "$ROOT/projects" "$ROOT/benchmarks" "$ROOT/logs"
 
-echo "Starting Music Fyujon Studio at http://127.0.0.1:8000 ..."
+FYUJON_PORT="${FYUJON_PORT:-17420}"
+echo "Starting Music Fyujon Studio at http://127.0.0.1:${FYUJON_PORT} ..."
 (
   sleep 2
   if command -v xdg-open >/dev/null 2>&1; then
-    xdg-open "http://127.0.0.1:8000" >/dev/null 2>&1 || true
+    xdg-open "http://127.0.0.1:${FYUJON_PORT}" >/dev/null 2>&1 || true
   elif command -v open >/dev/null 2>&1; then
-    open "http://127.0.0.1:8000" >/dev/null 2>&1 || true
+    open "http://127.0.0.1:${FYUJON_PORT}" >/dev/null 2>&1 || true
   fi
 ) &
 
-exec "$VENV_PY" -m uvicorn src.api:app --host 127.0.0.1 --port 8000
+exec "$VENV_PY" -m uvicorn src.api:app --host 127.0.0.1 --port "$FYUJON_PORT"
