@@ -2513,6 +2513,79 @@ def post_arrangement_human_grade(slug: str, name: str, payload: HumanGradeReques
     return {"ok": True, "arrangement_id": arr_id, "scorecard": result}
 
 
+class SettingsUpdateRequest(BaseModel):
+    openai_api_key: Optional[str] = None
+    openai_model: Optional[str] = None
+    openai_reasoning_effort: Optional[str] = None
+    gemini_api_key: Optional[str] = None
+    gemini_model: Optional[str] = None
+
+
+class TestKeyRequest(BaseModel):
+    provider: str
+    api_key: Optional[str] = None
+
+
+@app.get("/api/settings")
+def get_api_settings() -> dict[str, Any]:
+    from src.arrange_runner import check_codex_status
+    from src.settings_store import get_public_settings
+
+    return {"ok": True, "settings": get_public_settings(), "codex": check_codex_status()}
+
+
+@app.put("/api/settings")
+def put_api_settings(payload: SettingsUpdateRequest) -> dict[str, Any]:
+    from src.settings_store import get_public_settings, save_settings
+
+    updates = {k: v for k, v in payload.model_dump().items() if v is not None}
+    save_settings(updates)
+    return {"ok": True, "settings": get_public_settings()}
+
+
+@app.post("/api/settings/test")
+def test_api_key_endpoint(payload: TestKeyRequest) -> dict[str, Any]:
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+    from src.settings_store import load_settings
+
+    prov = str(payload.provider or "").strip().lower()
+    cfg = load_settings()
+    if prov in {"openai", "chatgpt"}:
+        key = (payload.api_key or "").strip() or str(cfg.get("openai_api_key") or "")
+        if not key:
+            return {"ok": False, "message": "No OpenAI API key entered or saved."}
+        req = urllib.request.Request(
+            "https://api.openai.com/v1/models",
+            headers={"Authorization": f"Bearer {key}"},
+            method="GET",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                if resp.status == 200:
+                    return {"ok": True, "message": "OpenAI API key is valid!"}
+        except urllib.error.HTTPError as exc:
+            return {"ok": False, "message": f"OpenAI rejected key (HTTP {exc.code})."}
+        except Exception as exc:
+            return {"ok": False, "message": f"Connection error: {exc}"}
+    elif prov == "gemini":
+        key = (payload.api_key or "").strip() or str(cfg.get("gemini_api_key") or "")
+        if not key:
+            return {"ok": False, "message": "No Gemini API key entered or saved."}
+        url = f"https://generativelanguage.googleapis.com/v1beta/models?key={urllib.parse.quote(key)}"
+        req = urllib.request.Request(url, method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                if resp.status == 200:
+                    return {"ok": True, "message": "Gemini API key is valid!"}
+        except urllib.error.HTTPError as exc:
+            return {"ok": False, "message": f"Gemini rejected key (HTTP {exc.code})."}
+        except Exception as exc:
+            return {"ok": False, "message": f"Connection error: {exc}"}
+    raise HTTPException(status_code=400, detail="Unsupported provider; use 'openai' or 'gemini'.")
+
+
 @app.get("/api/benchmarks/leaderboard")
 def get_benchmarks_leaderboard() -> dict[str, Any]:
     from src.scoring import build_leaderboard
@@ -2712,6 +2785,47 @@ def create_project_from_tracks(payload: CreateProjectRequest) -> dict[str, Any]:
                 arr_name = "chatgpt_v1"
                 from src.render import render_arrangement
                 _update_create_job(job_id, stage="arranging", message="Rendering initial Astra MP3...")
+                render_arrangement(clean_slug, res["arrangement_path"], out_name=arr_name, export_mp3=True)
+            elif arranger_mode == "openai_api":
+                from src.arrange_runner import run_openai_api
+                from src.settings_store import load_settings
+                cfg = load_settings()
+                _update_create_job(job_id, stage="arranging", message=f"Arranging mashup with OpenAI API ({cfg['openai_model']})...")
+                brief_path = build_prompt_packet(clean_slug, version=1, provider_label="chatgpt", compact_playbook=True)
+                brief_path_str = str(brief_path)
+                res = run_openai_api(
+                    clean_slug,
+                    brief_path,
+                    api_key=cfg.get("openai_api_key", ""),
+                    version=1,
+                    model=cfg.get("openai_model", "gpt-5.4"),
+                    reasoning_effort=cfg.get("openai_reasoning_effort", "medium"),
+                )
+                if not res.get("ok"):
+                    raise RuntimeError(f"OpenAI API arrangement failed: {res.get('error')}")
+                arr_name = "chatgpt_v1"
+                from src.render import render_arrangement
+                _update_create_job(job_id, stage="arranging", message="Rendering initial ChatGPT MP3...")
+                render_arrangement(clean_slug, res["arrangement_path"], out_name=arr_name, export_mp3=True)
+            elif arranger_mode == "gemini_api":
+                from src.arrange_runner import run_gemini_api
+                from src.settings_store import load_settings
+                cfg = load_settings()
+                _update_create_job(job_id, stage="arranging", message=f"Arranging mashup with Gemini API ({cfg['gemini_model']})...")
+                brief_path = build_prompt_packet(clean_slug, version=1, provider_label="gemini", compact_playbook=True)
+                brief_path_str = str(brief_path)
+                res = run_gemini_api(
+                    clean_slug,
+                    brief_path,
+                    api_key=cfg.get("gemini_api_key", ""),
+                    version=1,
+                    model=cfg.get("gemini_model", "gemini-2.5-pro"),
+                )
+                if not res.get("ok"):
+                    raise RuntimeError(f"Gemini API arrangement failed: {res.get('error')}")
+                arr_name = "gemini_v1"
+                from src.render import render_arrangement
+                _update_create_job(job_id, stage="arranging", message="Rendering initial Gemini MP3...")
                 render_arrangement(clean_slug, res["arrangement_path"], out_name=arr_name, export_mp3=True)
             elif arranger_mode == "export_brief":
                 brief_path = build_prompt_packet(clean_slug, version=1, provider_label="export", compact_playbook=True)

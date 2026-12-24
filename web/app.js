@@ -6858,6 +6858,130 @@ function bindGeminiBridgeModal() {
   });
 }
 
+function bindSettingsModal() {
+  const backdrop = document.getElementById("settingsModalBackdrop");
+  const btnOpen = document.getElementById("btnOpenSettings");
+  const btnClose = document.getElementById("btnCloseSettings");
+  const btnSave = document.getElementById("btnSaveSettings");
+  const oaiKey = document.getElementById("setOpenAiKey");
+  const oaiStatus = document.getElementById("setOpenAiStatus");
+  const oaiModel = document.getElementById("setOpenAiModel");
+  const oaiEffort = document.getElementById("setOpenAiEffort");
+  const btnTestOai = document.getElementById("btnTestOpenAi");
+  const btnClearOai = document.getElementById("btnClearOpenAi");
+  const gemKey = document.getElementById("setGeminiKey");
+  const gemStatus = document.getElementById("setGeminiStatus");
+  const gemModel = document.getElementById("setGeminiModel");
+  const btnTestGem = document.getElementById("btnTestGemini");
+  const btnClearGem = document.getElementById("btnClearGemini");
+  const statusEl = document.getElementById("settingsStatus");
+
+  const setStatus = (msg, kind = "running") => {
+    if (!statusEl) return;
+    statusEl.classList.remove("hidden", "error", "done", "running");
+    statusEl.classList.add(kind);
+    statusEl.textContent = msg;
+  };
+
+  const applyPublicSettings = (s) => {
+    if (oaiStatus) {
+      oaiStatus.textContent = s?.has_openai_key ? `Saved (${s.openai_key_hint})` : "Not set";
+      oaiStatus.classList.toggle("is-set", Boolean(s?.has_openai_key));
+    }
+    if (gemStatus) {
+      gemStatus.textContent = s?.has_gemini_key ? `Saved (${s.gemini_key_hint})` : "Not set";
+      gemStatus.classList.toggle("is-set", Boolean(s?.has_gemini_key));
+    }
+    if (oaiModel && s?.openai_model) oaiModel.value = s.openai_model;
+    if (oaiEffort && s?.openai_reasoning_effort) oaiEffort.value = s.openai_reasoning_effort;
+    if (gemModel && s?.gemini_model) gemModel.value = s.gemini_model;
+  };
+
+  const loadSettings = async () => {
+    try {
+      const res = await fetch("/api/settings");
+      const data = await res.json();
+      if (res.ok && data.settings) applyPublicSettings(data.settings);
+    } catch {}
+  };
+
+  btnOpen?.addEventListener("click", () => {
+    if (oaiKey) oaiKey.value = "";
+    if (gemKey) gemKey.value = "";
+    statusEl?.classList.add("hidden");
+    backdrop?.classList.remove("hidden");
+    loadSettings();
+  });
+  btnClose?.addEventListener("click", () => backdrop?.classList.add("hidden"));
+  backdrop?.addEventListener("click", (ev) => {
+    if (ev.target === backdrop) backdrop.classList.add("hidden");
+  });
+
+  btnSave?.addEventListener("click", async () => {
+    const payload = {
+      openai_model: oaiModel?.value.trim() || "gpt-5.4",
+      openai_reasoning_effort: oaiEffort?.value || "medium",
+      gemini_model: gemModel?.value.trim() || "gemini-2.5-pro",
+    };
+    if (oaiKey && oaiKey.value.trim()) payload.openai_api_key = oaiKey.value.trim();
+    if (gemKey && gemKey.value.trim()) payload.gemini_api_key = gemKey.value.trim();
+
+    btnSave.disabled = true;
+    try {
+      const res = await fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      if (oaiKey) oaiKey.value = "";
+      if (gemKey) gemKey.value = "";
+      applyPublicSettings(data.settings);
+      setStatus("Settings saved locally!", "done");
+      showToast("API key & model settings saved.");
+    } catch (err) {
+      setStatus(err.message, "error");
+    } finally {
+      btnSave.disabled = false;
+    }
+  });
+
+  const clearKey = async (field) => {
+    try {
+      const res = await fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [field]: "" }),
+      });
+      const data = await res.json();
+      if (res.ok && data.settings) applyPublicSettings(data.settings);
+      setStatus("Cleared saved key.", "done");
+    } catch (err) {
+      setStatus(err.message, "error");
+    }
+  };
+  btnClearOai?.addEventListener("click", () => clearKey("openai_api_key"));
+  btnClearGem?.addEventListener("click", () => clearKey("gemini_api_key"));
+
+  const testKey = async (provider, rawInput) => {
+    setStatus(`Testing ${provider} API key...`, "running");
+    try {
+      const res = await fetch("/api/settings/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ provider, api_key: rawInput?.value.trim() || null }),
+      });
+      const data = await res.json();
+      setStatus(data.message || (data.ok ? "Valid!" : "Invalid key"), data.ok ? "done" : "error");
+    } catch (err) {
+      setStatus(err.message, "error");
+    }
+  };
+  btnTestOai?.addEventListener("click", () => testKey("openai", oaiKey));
+  btnTestGem?.addEventListener("click", () => testKey("gemini", gemKey));
+}
+
 // ===========================================================================
 // Bootstrap
 // ===========================================================================
@@ -6870,6 +6994,7 @@ async function boot() {
   bindRaveImportModal();
   bindNewMashupModal();
   bindGeminiBridgeModal();
+  bindSettingsModal();
   bindLeaderboardModal();
   bindRateModal();
   startAnimationLoop();

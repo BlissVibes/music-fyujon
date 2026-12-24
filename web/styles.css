@@ -3734,3 +3734,33 @@ textarea {
   font-family: var(--font-mono);
   font-size: 11px;
 }
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+.settings-key-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.settings-key-row input {
+  flex: 1;
+}
+.settings-status-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+}
+.settings-status-badge.is-set {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}

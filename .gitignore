@@ -33,6 +33,7 @@ dist/
 .env
 .env.local
 *.cookies.txt
+.fyujon_settings.json
 
 # Local persistent event logs & rolling arrangement snapshots
 logs/

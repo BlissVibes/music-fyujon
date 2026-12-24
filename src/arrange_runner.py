@@ -776,6 +776,194 @@ def run_chatgpt_codex(
     }
 
 
+def run_openai_api(
+    slug: str,
+    brief_path: Path,
+    api_key: str,
+    version: int = 1,
+    model: str = "gpt-5.4",
+    reasoning_effort: Optional[str] = "medium",
+    timeout_sec: int = 300,
+) -> dict[str, Any]:
+    """Call the OpenAI Chat Completions API directly with a user-supplied API key."""
+    import time as _time
+    import urllib.error
+    import urllib.request
+
+    key = (api_key or "").strip()
+    if not key:
+        return {"ok": False, "error": "No OpenAI API key configured in Settings.", "brief_path": str(brief_path)}
+
+    clean_slug = resolve_project_slug(slug)
+    dirs = ensure_project_dirs(clean_slug)
+    effective_model = (model or "gpt-5.4").strip() or "gpt-5.4"
+    prompt_text = brief_path.read_text(encoding="utf-8")
+
+    def _call(include_effort: bool) -> dict[str, Any]:
+        body: dict[str, Any] = {
+            "model": effective_model,
+            "messages": [{"role": "user", "content": prompt_text}],
+            "response_format": {"type": "json_object"},
+        }
+        if include_effort and reasoning_effort and reasoning_effort.strip():
+            body["reasoning_effort"] = reasoning_effort.strip().lower()
+        req = urllib.request.Request(
+            "https://api.openai.com/v1/chat/completions",
+            data=json.dumps(body).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {key}",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            return json.loads(resp.read().decode("utf-8", errors="replace"))
+
+    t0 = _time.perf_counter()
+    try:
+        try:
+            resp_json = _call(include_effort=True)
+        except urllib.error.HTTPError as http_err:
+            err_body = http_err.read().decode("utf-8", errors="replace")
+            if http_err.code == 400 and "reasoning_effort" in err_body.lower():
+                resp_json = _call(include_effort=False)
+            else:
+                return {"ok": False, "error": f"OpenAI API HTTP {http_err.code}: {err_body[:400]}", "brief_path": str(brief_path)}
+    except Exception as exc:
+        return {"ok": False, "error": f"OpenAI API error: {exc}", "brief_path": str(brief_path)}
+
+    elapsed = round(_time.perf_counter() - t0, 2)
+    raw_text = ""
+    try:
+        raw_text = resp_json["choices"][0]["message"]["content"] or ""
+    except Exception:
+        pass
+
+    try:
+        arr_data = _extract_json_from_text(raw_text)
+    except Exception as exc:
+        raw_dump = dirs["arrangements"] / f"chatgpt_v{version}_raw.txt"
+        raw_dump.write_text(raw_text, encoding="utf-8")
+        return {"ok": False, "error": f"Failed to parse JSON from OpenAI API ({exc}).", "brief_path": str(brief_path)}
+
+    arr_data["generator"] = {"provider": "chatgpt", "model": effective_model}
+    arr_out = dirs["arrangements"] / f"chatgpt_v{version}.json"
+    save_json(arr_out, arr_data)
+    validation = validate_arrangement(arr_data)
+    try:
+        from src.logger import log_event
+
+        prompt_bytes = len(prompt_text.encode("utf-8"))
+        log_event(
+            "pipeline",
+            "openai_api_arrange",
+            {
+                "slug": clean_slug,
+                "version": version,
+                "model": effective_model,
+                "brief_bytes": prompt_bytes,
+                "est_tokens": prompt_bytes // 4,
+                "elapsed_sec": elapsed,
+                "ok": validation["valid"],
+                "clip_count": len(arr_data.get("clips") or []),
+            },
+            project_dir=dirs["root"],
+        )
+    except Exception:
+        pass
+    return {"ok": validation["valid"], "arrangement_path": str(arr_out), "brief_path": str(brief_path), "validation": validation}
+
+
+def run_gemini_api(
+    slug: str,
+    brief_path: Path,
+    api_key: str,
+    version: int = 1,
+    model: str = "gemini-2.5-pro",
+    timeout_sec: int = 300,
+) -> dict[str, Any]:
+    """Call the Google Gemini API directly with a user-supplied API key."""
+    import time as _time
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+
+    key = (api_key or "").strip()
+    if not key:
+        return {"ok": False, "error": "No Gemini API key configured in Settings.", "brief_path": str(brief_path)}
+
+    clean_slug = resolve_project_slug(slug)
+    dirs = ensure_project_dirs(clean_slug)
+    effective_model = (model or "gemini-2.5-pro").strip() or "gemini-2.5-pro"
+    prompt_text = brief_path.read_text(encoding="utf-8")
+
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{urllib.parse.quote(effective_model)}:generateContent?key={urllib.parse.quote(key)}"
+    )
+    body = {
+        "contents": [{"role": "user", "parts": [{"text": prompt_text}]}],
+        "generationConfig": {"responseMimeType": "application/json"},
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    t0 = _time.perf_counter()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            resp_json = json.loads(resp.read().decode("utf-8", errors="replace"))
+    except urllib.error.HTTPError as http_err:
+        err_body = http_err.read().decode("utf-8", errors="replace")
+        return {"ok": False, "error": f"Gemini API HTTP {http_err.code}: {err_body[:400]}", "brief_path": str(brief_path)}
+    except Exception as exc:
+        return {"ok": False, "error": f"Gemini API error: {exc}", "brief_path": str(brief_path)}
+
+    elapsed = round(_time.perf_counter() - t0, 2)
+    raw_text = ""
+    try:
+        parts = resp_json["candidates"][0]["content"]["parts"]
+        raw_text = "".join(str(p.get("text") or "") for p in parts if isinstance(p, dict))
+    except Exception:
+        pass
+
+    try:
+        arr_data = _extract_json_from_text(raw_text)
+    except Exception as exc:
+        raw_dump = dirs["arrangements"] / f"gemini_v{version}_raw.txt"
+        raw_dump.write_text(raw_text, encoding="utf-8")
+        return {"ok": False, "error": f"Failed to parse JSON from Gemini API ({exc}).", "brief_path": str(brief_path)}
+
+    arr_data["generator"] = {"provider": "gemini", "model": effective_model}
+    arr_out = dirs["arrangements"] / f"gemini_v{version}.json"
+    save_json(arr_out, arr_data)
+    validation = validate_arrangement(arr_data)
+    try:
+        from src.logger import log_event
+
+        prompt_bytes = len(prompt_text.encode("utf-8"))
+        log_event(
+            "pipeline",
+            "gemini_api_arrange",
+            {
+                "slug": clean_slug,
+                "version": version,
+                "model": effective_model,
+                "brief_bytes": prompt_bytes,
+                "est_tokens": prompt_bytes // 4,
+                "elapsed_sec": elapsed,
+                "ok": validation["valid"],
+                "clip_count": len(arr_data.get("clips") or []),
+            },
+            project_dir=dirs["root"],
+        )
+    except Exception:
+        pass
+    return {"ok": validation["valid"], "arrangement_path": str(arr_out), "brief_path": str(brief_path), "validation": validation}
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Music Fyujon AI arranger prompt builder, validator & runner")
     parser.add_argument("slug", nargs="?", help="Project slug inside projects/")

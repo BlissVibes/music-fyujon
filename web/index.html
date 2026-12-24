@@ -107,6 +107,10 @@
           🏆 Leaderboard
         </button>
 
+        <button id="btnOpenSettings" type="button" class="icon-btn settings-btn" title="API Keys &amp; Model Settings (Gemini / OpenAI)">
+          ⚙
+        </button>
+
         <button id="btnOpenRate" class="pill-btn accent-btn hidden" title="Score Mix A vs Mix B for Blind Epistemic Calibration">
           Rate &amp; Calibrate
         </button>
@@ -870,6 +874,8 @@
           <span>After stem separation</span>
           <select id="newArrangerSelect" class="studio-select">
             <option value="export_brief" selected>Prepare prompt for Gemini Chat (GitHub repo)</option>
+            <option value="gemini_api">Auto-arrange with Gemini API (uses your Settings key)</option>
+            <option value="openai_api">Auto-arrange with ChatGPT / OpenAI API (uses your Settings key)</option>
             <option value="astra">Auto-arrange with Astra (requires local Codex CLI login)</option>
             <option value="none">Blank editable timeline only</option>
           </select>
@@ -916,6 +922,67 @@
       </div>
       <div class="modal-footer">
         <button id="btnImportGeminiJson" type="button" class="primary-btn">✅ Validate &amp; Load on Timeline</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS (API KEYS) MODAL ==================== -->
+  <div id="settingsModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="settingsModalTitle">⚙ API Keys &amp; Model Settings</h2>
+          <p class="modal-sub">Stored locally in gitignored <code>.fyujon_settings.json</code> — never logged, never committed, and never sent anywhere except directly to OpenAI or Google when you arrange.</p>
+        </div>
+        <button id="btnCloseSettings" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-section">
+          <div class="field-row">
+            <strong>ChatGPT / OpenAI API</strong>
+            <span id="setOpenAiStatus" class="settings-status-badge">Not set</span>
+          </div>
+          <div class="settings-key-row">
+            <input id="setOpenAiKey" type="password" autocomplete="off" placeholder="sk-... (leave blank to keep current key)" />
+            <button id="btnTestOpenAi" type="button" class="chip-btn">Test</button>
+            <button id="btnClearOpenAi" type="button" class="chip-btn">Clear</button>
+          </div>
+          <div class="form-grid two-col">
+            <label class="field">
+              <span>Model</span>
+              <input id="setOpenAiModel" type="text" value="gpt-5.4" />
+            </label>
+            <label class="field">
+              <span>Reasoning Effort</span>
+              <select id="setOpenAiEffort" class="studio-select">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="field-row">
+            <strong>Google Gemini API</strong>
+            <span id="setGeminiStatus" class="settings-status-badge">Not set</span>
+          </div>
+          <div class="settings-key-row">
+            <input id="setGeminiKey" type="password" autocomplete="off" placeholder="AIza... (leave blank to keep current key)" />
+            <button id="btnTestGemini" type="button" class="chip-btn">Test</button>
+            <button id="btnClearGemini" type="button" class="chip-btn">Clear</button>
+          </div>
+          <label class="field">
+            <span>Gemini Model</span>
+            <input id="setGeminiModel" type="text" value="gemini-2.5-pro" />
+          </label>
+        </div>
+
+        <div id="settingsStatus" class="train-recook-status hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnSaveSettings" type="button" class="primary-btn">💾 Save Settings</button>
       </div>
     </div>
   </div>
