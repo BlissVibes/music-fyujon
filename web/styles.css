@@ -3764,3 +3764,51 @@ textarea {
   background: rgba(16, 185, 129, 0.16);
   color: #6ee7b7;
 }
+
+.job-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.job-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.job-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.job-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cyan), var(--emerald));
+  transition: width 0.35s ease;
+}
+.job-progress-fill.is-running {
+  animation: pulseBar 1.4s ease-in-out infinite;
+}
+@keyframes pulseBar {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.28); }
+}
+.job-log-box {
+  margin: 0;
+  padding: 8px 10px;
+  max-height: 150px;
+  overflow-y: auto;
+  background: #06090f;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

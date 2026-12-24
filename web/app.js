@@ -6600,16 +6600,29 @@ function bindNewMashupModal() {
   const btnSubmit = document.getElementById("btnNewMashupSubmit");
   const listEl = document.getElementById("newTracksList");
   const statusEl = document.getElementById("newMashupStatus");
+  const progressWrap = document.getElementById("newMashupProgressWrap");
+  const progressFill = document.getElementById("newMashupProgressFill");
+  const pctEl = document.getElementById("newMashupPct");
+  const stageEl = document.getElementById("newMashupStageLabel");
+  const logEl = document.getElementById("newMashupLog");
   const nameInput = document.getElementById("newProjNameInput");
   const huntCheck = document.getElementById("newHuntStemsCheck");
   const arrangerSel = document.getElementById("newArrangerSelect");
 
   let pollTimer = null;
+  let clockTimer = null;
+  let jobStartMs = 0;
+  let lastPct = 0;
   const stopPoll = () => {
     if (pollTimer) {
       clearInterval(pollTimer);
       pollTimer = null;
     }
+    if (clockTimer) {
+      clearInterval(clockTimer);
+      clockTimer = null;
+    }
+    progressFill?.classList.remove("is-running");
   };
 
   const addTrackRow = (placeholder) => {
@@ -6652,12 +6665,19 @@ function bindNewMashupModal() {
 
   const pollJob = (jobId, { onStatus, onDone, onError }) => {
     stopPoll();
+    jobStartMs = Date.now();
+    lastPct = 2;
+    clockTimer = setInterval(() => {
+      const sec = Math.floor((Date.now() - jobStartMs) / 1000);
+      if (pctEl) pctEl.textContent = `${lastPct}% · ${sec}s`;
+    }, 1000);
     const tick = async () => {
       try {
         const res = await fetch(`/api/projects/create/jobs/${encodeURIComponent(jobId)}`);
         const data = await res.json();
         if (!res.ok || !data.job) return;
         const job = data.job;
+        if (typeof job.progress_pct === "number") lastPct = job.progress_pct;
         onStatus?.(job);
         if (norm(job.status) === "done") {
           stopPoll();
@@ -6669,7 +6689,7 @@ function bindNewMashupModal() {
       } catch {}
     };
     tick();
-    pollTimer = setInterval(tick, 2000);
+    pollTimer = setInterval(tick, 1500);
   };
 
   btnSubmit?.addEventListener("click", async () => {
@@ -6683,6 +6703,15 @@ function bindNewMashupModal() {
 
     btnSubmit.disabled = true;
     btnSubmit.textContent = "Pulling Stems...";
+    progressWrap?.classList.remove("hidden");
+    logEl?.classList.remove("hidden");
+    if (logEl) logEl.textContent = "Starting job...";
+    if (progressFill) {
+      progressFill.style.width = "2%";
+      progressFill.classList.add("is-running");
+    }
+    if (stageEl) stageEl.textContent = "Initializing...";
+    if (pctEl) pctEl.textContent = "2% · 0s";
     setStatus(`Starting project build for ${inputs.length} songs...`, "running");
     try {
       const res = await fetch("/api/projects/create", {
@@ -6699,10 +6728,27 @@ function bindNewMashupModal() {
       if (!res.ok || !data.job_id) throw new Error(data.detail || `HTTP ${res.status}`);
 
       pollJob(data.job_id, {
-        onStatus: (job) => setStatus(`[${job.stage || "working"}] ${job.message || ""}`, "running"),
+        onStatus: (job) => {
+          const pct = Number(job.progress_pct ?? lastPct ?? 0);
+          const sec = Math.floor(Number(job.elapsed_sec ?? 0));
+          if (progressFill) progressFill.style.width = `${pct}%`;
+          if (stageEl) stageEl.textContent = (job.stage || "working").toUpperCase();
+          if (pctEl) pctEl.textContent = `${pct}% · ${sec}s`;
+          if (logEl && Array.isArray(job.logs)) {
+            logEl.textContent = job.logs.join("\n");
+            logEl.scrollTop = logEl.scrollHeight;
+          }
+          setStatus(job.message || "", "running");
+        },
         onDone: async (job) => {
           btnSubmit.disabled = false;
           btnSubmit.textContent = "🚀 Pull Stems & Build Project";
+          if (progressFill) progressFill.style.width = "100%";
+          if (pctEl) pctEl.textContent = `100% · ${Math.floor(Number(job.elapsed_sec ?? 0))}s`;
+          if (logEl && Array.isArray(job.logs)) {
+            logEl.textContent = job.logs.join("\n");
+            logEl.scrollTop = logEl.scrollHeight;
+          }
           setStatus(job.message || "Ready!", "done");
           showToast(`Project '${job.slug}' ready!`);
           closeModal();
@@ -6714,10 +6760,15 @@ function bindNewMashupModal() {
         onError: (job) => {
           btnSubmit.disabled = false;
           btnSubmit.textContent = "🚀 Pull Stems & Build Project";
+          if (logEl && Array.isArray(job.logs)) {
+            logEl.textContent = job.logs.join("\n");
+            logEl.scrollTop = logEl.scrollHeight;
+          }
           setStatus(job.error || job.message || "Build failed.", "error");
         },
       });
     } catch (err) {
+      stopPoll();
       btnSubmit.disabled = false;
       btnSubmit.textContent = "🚀 Pull Stems & Build Project";
       setStatus(`Error: ${err.message}`, "error");
@@ -6732,7 +6783,7 @@ function bindNewMashupModal() {
     if (!slug || norm(slug) === norm(DEMO_SLUG)) return;
     btnHydrate.disabled = true;
     btnHydrate.textContent = "Pulling Stems...";
-    if (hydrateStatus) hydrateStatus.textContent = "Starting local download & Demucs separation...";
+    if (hydrateStatus) hydrateStatus.textContent = "[2%] Starting local download & Demucs separation...";
     try {
       const res = await fetch(`/api/projects/${encodeURIComponent(slug)}/hydrate-stems`, {
         method: "POST",
@@ -6744,7 +6795,9 @@ function bindNewMashupModal() {
 
       pollJob(data.job_id, {
         onStatus: (job) => {
-          if (hydrateStatus) hydrateStatus.textContent = `[${job.stage || "working"}] ${job.message || ""}`;
+          const pct = Number(job.progress_pct ?? 0);
+          const sec = Math.floor(Number(job.elapsed_sec ?? 0));
+          if (hydrateStatus) hydrateStatus.textContent = `[${pct}% · ${sec}s · ${job.stage || "working"}] ${job.message || ""}`;
         },
         onDone: async () => {
           btnHydrate.disabled = false;

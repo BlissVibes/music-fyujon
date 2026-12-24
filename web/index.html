@@ -880,7 +880,17 @@
             <option value="none">Blank editable timeline only</option>
           </select>
         </label>
+        <div id="newMashupProgressWrap" class="job-progress-wrap hidden">
+          <div class="job-progress-meta">
+            <span id="newMashupStageLabel">Starting...</span>
+            <span id="newMashupPct" class="mono-val">0% · 0s</span>
+          </div>
+          <div class="job-progress-track">
+            <div id="newMashupProgressFill" class="job-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
         <div id="newMashupStatus" class="train-recook-status hidden"></div>
+        <pre id="newMashupLog" class="job-log-box hidden"></pre>
       </div>
       <div class="modal-footer">
         <button id="btnNewMashupSubmit" type="button" class="primary-btn">🚀 Pull Stems &amp; Build Project</button>

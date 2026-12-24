@@ -2637,6 +2637,30 @@ def _update_create_job(job_id: str, **updates: Any) -> None:
         job["updated_at"] = _utc_now()
 
 
+def _log_create_step(
+    job_id: str,
+    message: str,
+    *,
+    stage: Optional[str] = None,
+    progress_pct: Optional[int] = None,
+) -> None:
+    stamp = datetime.now().strftime("%H:%M:%S")
+    with _CREATE_JOBS_LOCK:
+        job = _CREATE_JOBS.get(job_id)
+        if job is None:
+            return
+        logs = job.setdefault("logs", [])
+        logs.append(f"[{stamp}] {message}")
+        if len(logs) > 80:
+            del logs[:-80]
+        job["message"] = message
+        if stage is not None:
+            job["stage"] = stage
+        if progress_pct is not None:
+            job["progress_pct"] = max(0, min(100, int(progress_pct)))
+        job["updated_at"] = _utc_now()
+
+
 def _resolve_query_to_youtube(query_or_url: str) -> tuple[str, Optional[str], Optional[str]]:
     """Resolve a song search string or URL into `(url, guessed_title, guessed_artist)`."""
     raw = (query_or_url or "").strip()
@@ -2696,8 +2720,11 @@ def create_project_from_tracks(payload: CreateProjectRequest) -> dict[str, Any]:
             "kind": "create",
             "status": "running",
             "stage": "searching",
+            "progress_pct": 2,
+            "started_mono": _time_perf(),
             "slug": (payload.slug or "").strip() or None,
             "message": f"Resolving {len(raw_tracks)} tracks...",
+            "logs": [f"[{datetime.now().strftime('%H:%M:%S')}] Starting build for {len(raw_tracks)} songs..."],
             "created_at": now,
             "updated_at": now,
             "completed_at": None,
@@ -2716,8 +2743,10 @@ def create_project_from_tracks(payload: CreateProjectRequest) -> dict[str, Any]:
 
             resolved: list[dict[str, Any]] = []
             used_tids: set[str] = set()
+            total_n = len(raw_tracks)
             for idx, tr in enumerate(raw_tracks, start=1):
-                _update_create_job(job_id, stage="searching", message=f"[{idx}/{len(raw_tracks)}] Searching: {tr.query_or_url}...")
+                pct = 5 + int(10 * (idx - 1) / max(1, total_n))
+                _log_create_step(job_id, f"[{idx}/{total_n}] Searching YouTube: {tr.query_or_url}...", stage="searching", progress_pct=pct)
                 yt_url, yt_title, yt_uploader = _resolve_query_to_youtube(tr.query_or_url)
                 g_artist, g_title = _parse_artist_title(yt_title or tr.query_or_url, yt_uploader or "")
                 title = (tr.title or g_title or f"Track {idx}").strip()
@@ -2730,14 +2759,17 @@ def create_project_from_tracks(payload: CreateProjectRequest) -> dict[str, Any]:
                     n += 1
                 used_tids.add(tid.lower())
                 resolved.append({"url": yt_url, "track_id": tid, "title": title, "artist": artist})
+                _log_create_step(job_id, f"Found [{tid}]: {artist + ' - ' if artist else ''}{title}", progress_pct=pct + 3)
 
             clean_slug = slugify(payload.slug) if (payload.slug or "").strip() else slugify("_x_".join(r["track_id"] for r in resolved[:3]))
             proj_name = (payload.project_name or "").strip() or " X ".join(r["title"] for r in resolved[:3])
             init_project(clean_slug, project_name=proj_name)
             _update_create_job(job_id, slug=clean_slug)
+            _log_create_step(job_id, f"Initialized project '{clean_slug}'", stage="downloading", progress_pct=15)
 
             for idx, r in enumerate(resolved, start=1):
-                _update_create_job(job_id, stage="downloading", message=f"[{idx}/{len(resolved)}] Downloading {r['title']}...")
+                pct = 15 + int(20 * (idx - 1) / max(1, len(resolved)))
+                _log_create_step(job_id, f"[{idx}/{len(resolved)}] Downloading {r['title']}...", stage="downloading", progress_pct=pct)
                 ingest_url(
                     slug=clean_slug,
                     url=r["url"],
@@ -2746,15 +2778,18 @@ def create_project_from_tracks(payload: CreateProjectRequest) -> dict[str, Any]:
                     artist=r["artist"],
                     audio_only=False,
                 )
+                _log_create_step(job_id, f"Downloaded {r['title']} audio + video", progress_pct=pct + int(18 / max(1, len(resolved))))
 
             for idx, r in enumerate(resolved, start=1):
-                _update_create_job(job_id, stage="separating", message=f"[{idx}/{len(resolved)}] Separating stems for {r['title']} (Demucs)...")
-                separate_track(clean_slug, r["track_id"], model="htdemucs_ft", device=payload.device)
+                pct = 35 + int(33 * (idx - 1) / max(1, len(resolved)))
+                _log_create_step(job_id, f"[{idx}/{len(resolved)}] Separating stems for {r['title']} (Demucs htdemucs_ft)...", stage="separating", progress_pct=pct)
+                sep_res = separate_track(clean_slug, r["track_id"], model="htdemucs_ft", device=payload.device)
+                _log_create_step(job_id, f"Separated {r['title']} on {sep_res.get('device', 'auto')} (skipped={sep_res.get('skipped')})", progress_pct=pct + int(30 / max(1, len(resolved))))
 
             if payload.hunt_external_stems:
-                _update_create_job(job_id, stage="hunting_stems", message="Hunting YouTube studio acapellas & instrumentals...")
+                _log_create_step(job_id, "Hunting YouTube studio acapellas & instrumentals + FFT alignment...", stage="hunting_stems", progress_pct=68)
                 try:
-                    subprocess.run(
+                    hunt_proc = subprocess.run(
                         [sys.executable, "-m", "src.ingest", "hunt", clean_slug],
                         cwd=str(REPO_ROOT),
                         capture_output=True,
@@ -2764,19 +2799,23 @@ def create_project_from_tracks(payload: CreateProjectRequest) -> dict[str, Any]:
                         timeout=300,
                         check=False,
                     )
-                except Exception:
-                    pass
+                    for line in [ln.strip() for ln in (hunt_proc.stdout or "").splitlines() if ln.strip()][-5:]:
+                        _log_create_step(job_id, f"[hunt] {line}")
+                except Exception as exc:
+                    _log_create_step(job_id, f"[hunt] skipped ({exc})")
 
-            _update_create_job(job_id, stage="analyzing", message="Analyzing BPM, key, Camelot, and sections...")
+            _log_create_step(job_id, "Analyzing BPM, key, Camelot, and sections...", stage="analyzing", progress_pct=78)
             analyze_project(clean_slug)
             project_dir = _require_project_dir(clean_slug)
-            _prewarm_project_web_cache(project_dir)
+            _log_create_step(job_id, "Pre-warming waveform peaks & 320k web stems...", stage="warming", progress_pct=86)
+            warmed = _prewarm_project_web_cache(project_dir)
+            _log_create_step(job_id, f"Warmed {warmed} web stem MP3s", progress_pct=92)
 
             arranger_mode = (payload.arranger or "export_brief").strip().lower()
             brief_path_str: Optional[str] = None
             arr_name: Optional[str] = None
             if arranger_mode == "astra":
-                _update_create_job(job_id, stage="arranging", message="Arranging mashup with Astra (Codex CLI)...")
+                _log_create_step(job_id, "Arranging mashup with Astra (Codex CLI)...", stage="arranging", progress_pct=93)
                 brief_path = build_prompt_packet(clean_slug, version=1, provider_label="chatgpt", compact_playbook=True)
                 brief_path_str = str(brief_path)
                 res = run_chatgpt_codex(clean_slug, brief_path, version=1, model=DEFAULT_CODEX_MODEL, reasoning_effort="medium")
@@ -2784,13 +2823,13 @@ def create_project_from_tracks(payload: CreateProjectRequest) -> dict[str, Any]:
                     raise RuntimeError(f"Astra arrangement failed: {res.get('error')}")
                 arr_name = "chatgpt_v1"
                 from src.render import render_arrangement
-                _update_create_job(job_id, stage="arranging", message="Rendering initial Astra MP3...")
+                _log_create_step(job_id, "Rendering initial Astra MP3...", stage="arranging", progress_pct=97)
                 render_arrangement(clean_slug, res["arrangement_path"], out_name=arr_name, export_mp3=True)
             elif arranger_mode == "openai_api":
                 from src.arrange_runner import run_openai_api
                 from src.settings_store import load_settings
                 cfg = load_settings()
-                _update_create_job(job_id, stage="arranging", message=f"Arranging mashup with OpenAI API ({cfg['openai_model']})...")
+                _log_create_step(job_id, f"Arranging mashup with OpenAI API ({cfg['openai_model']})...", stage="arranging", progress_pct=93)
                 brief_path = build_prompt_packet(clean_slug, version=1, provider_label="chatgpt", compact_playbook=True)
                 brief_path_str = str(brief_path)
                 res = run_openai_api(
@@ -2805,13 +2844,13 @@ def create_project_from_tracks(payload: CreateProjectRequest) -> dict[str, Any]:
                     raise RuntimeError(f"OpenAI API arrangement failed: {res.get('error')}")
                 arr_name = "chatgpt_v1"
                 from src.render import render_arrangement
-                _update_create_job(job_id, stage="arranging", message="Rendering initial ChatGPT MP3...")
+                _log_create_step(job_id, "Rendering initial ChatGPT MP3...", stage="arranging", progress_pct=97)
                 render_arrangement(clean_slug, res["arrangement_path"], out_name=arr_name, export_mp3=True)
             elif arranger_mode == "gemini_api":
                 from src.arrange_runner import run_gemini_api
                 from src.settings_store import load_settings
                 cfg = load_settings()
-                _update_create_job(job_id, stage="arranging", message=f"Arranging mashup with Gemini API ({cfg['gemini_model']})...")
+                _log_create_step(job_id, f"Arranging mashup with Gemini API ({cfg['gemini_model']})...", stage="arranging", progress_pct=93)
                 brief_path = build_prompt_packet(clean_slug, version=1, provider_label="gemini", compact_playbook=True)
                 brief_path_str = str(brief_path)
                 res = run_gemini_api(
@@ -2825,28 +2864,27 @@ def create_project_from_tracks(payload: CreateProjectRequest) -> dict[str, Any]:
                     raise RuntimeError(f"Gemini API arrangement failed: {res.get('error')}")
                 arr_name = "gemini_v1"
                 from src.render import render_arrangement
-                _update_create_job(job_id, stage="arranging", message="Rendering initial Gemini MP3...")
+                _log_create_step(job_id, "Rendering initial Gemini MP3...", stage="arranging", progress_pct=97)
                 render_arrangement(clean_slug, res["arrangement_path"], out_name=arr_name, export_mp3=True)
             elif arranger_mode == "export_brief":
+                _log_create_step(job_id, "Writing Song Brief for Gemini Chat...", stage="arranging", progress_pct=95)
                 brief_path = build_prompt_packet(clean_slug, version=1, provider_label="export", compact_playbook=True)
                 brief_path_str = str(brief_path)
 
+            _log_create_step(job_id, f"Project '{project_dir.name}' is ready!", stage="done", progress_pct=100)
             _update_create_job(
                 job_id,
                 status="done",
-                stage="done",
                 slug=project_dir.name,
                 brief_path=brief_path_str,
                 arrangement_name=arr_name,
-                message=f"Project '{project_dir.name}' is ready!",
                 completed_at=_utc_now(),
             )
         except Exception as exc:
+            _log_create_step(job_id, f"ERROR: {exc}", stage="error")
             _update_create_job(
                 job_id,
                 status="error",
-                stage="error",
-                message=f"Project build failed: {exc}",
                 error=str(exc),
                 completed_at=_utc_now(),
             )
@@ -2875,8 +2913,11 @@ def hydrate_project_stems(slug: str, payload: Optional[HydrateStemsRequest] = No
             "kind": "hydrate",
             "status": "running",
             "stage": "downloading",
+            "progress_pct": 2,
+            "started_mono": _time_perf(),
             "slug": clean_slug,
             "message": f"Checking {len(tracks)} tracks for '{clean_slug}'...",
+            "logs": [f"[{datetime.now().strftime('%H:%M:%S')}] Hydrating {len(tracks)} tracks for '{clean_slug}'..."],
             "created_at": now,
             "updated_at": now,
             "completed_at": None,
@@ -2890,6 +2931,7 @@ def hydrate_project_stems(slug: str, payload: Optional[HydrateStemsRequest] = No
 
             media_dir = project_dir / "media"
             media_dir.mkdir(parents=True, exist_ok=True)
+            total_n = len(tracks)
             for idx, tr in enumerate(tracks, start=1):
                 tid = str(tr["track_id"]).strip()
                 title = str(tr.get("title") or tid).strip()
@@ -2900,22 +2942,24 @@ def hydrate_project_stems(slug: str, payload: Optional[HydrateStemsRequest] = No
                     for f in media_dir.iterdir()
                 )
                 if not wav_exists:
-                    _update_create_job(job_id, stage="downloading", message=f"[{idx}/{len(tracks)}] Downloading {title}...")
+                    pct_dl = 5 + int(30 * (idx - 1) / max(1, total_n))
+                    _log_create_step(job_id, f"[{idx}/{total_n}] Downloading {title}...", stage="downloading", progress_pct=pct_dl)
                     target_url = src_url
                     try:
                         if not target_url:
                             raise RuntimeError("Missing source_url")
                         ingest_url(slug=clean_slug, url=target_url, track_id=tid, title=title, artist=artist, audio_only=False)
                     except Exception:
-                        # Fallback search if original YouTube ID was removed
                         fallback_url, _, _ = _resolve_query_to_youtube(f"{artist} {title}".strip())
                         ingest_url(slug=clean_slug, url=fallback_url, track_id=tid, title=title, artist=artist, audio_only=False)
 
-                _update_create_job(job_id, stage="separating", message=f"[{idx}/{len(tracks)}] Separating stems for {title} (Demucs)...")
-                separate_track(clean_slug, tid, model="htdemucs_ft", device=req.device)
+                pct_sep = 35 + int(38 * (idx - 1) / max(1, total_n))
+                _log_create_step(job_id, f"[{idx}/{total_n}] Separating stems for {title} (Demucs)...", stage="separating", progress_pct=pct_sep)
+                sep_res = separate_track(clean_slug, tid, model="htdemucs_ft", device=req.device)
+                _log_create_step(job_id, f"Separated {title} on {sep_res.get('device', 'auto')}", progress_pct=pct_sep + int(34 / max(1, total_n)))
 
             if req.hunt_external_stems:
-                _update_create_job(job_id, stage="hunting_stems", message="Hunting YouTube studio acapellas & instrumentals...")
+                _log_create_step(job_id, "Hunting YouTube studio acapellas & instrumentals...", stage="hunting_stems", progress_pct=75)
                 try:
                     subprocess.run(
                         [sys.executable, "-m", "src.ingest", "hunt", clean_slug],
@@ -2930,22 +2974,20 @@ def hydrate_project_stems(slug: str, payload: Optional[HydrateStemsRequest] = No
                 except Exception:
                     pass
 
-            _update_create_job(job_id, stage="warming", message="Building waveform peaks & 320k web stems...")
+            _log_create_step(job_id, "Building waveform peaks & 320k web stems...", stage="warming", progress_pct=88)
             _prewarm_project_web_cache(project_dir)
+            _log_create_step(job_id, f"All stems ready for '{clean_slug}'!", stage="done", progress_pct=100)
             _update_create_job(
                 job_id,
                 status="done",
-                stage="done",
                 slug=clean_slug,
-                message=f"All stems ready for '{clean_slug}'!",
                 completed_at=_utc_now(),
             )
         except Exception as exc:
+            _log_create_step(job_id, f"ERROR: {exc}", stage="error")
             _update_create_job(
                 job_id,
                 status="error",
-                stage="error",
-                message=f"Stem hydration failed: {exc}",
                 error=str(exc),
                 completed_at=_utc_now(),
             )
@@ -2960,7 +3002,9 @@ def get_create_job(job_id: str) -> dict[str, Any]:
         job = _CREATE_JOBS.get(job_id)
         if job is None:
             raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found")
-        snapshot = dict(job)
+        snapshot = {k: v for k, v in job.items() if k != "started_mono"}
+        started = float(job.get("started_mono") or _time_perf())
+        snapshot["elapsed_sec"] = round(max(0.0, _time_perf() - started), 1)
     return {"ok": True, "job": snapshot}
 
 
