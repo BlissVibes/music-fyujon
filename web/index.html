@@ -18,7 +18,7 @@
           <span class="brand-dot" id="audioStatusLed"></span>
           <span class="brand-title">MUSIC <strong>FYUJON</strong></span>
           <span class="brand-tag">STUDIO</span>
-          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v0.5.4</span>
+          <span class="brand-tag brand-version" id="playerVersionBadge" title="Web Player Version">v1.0.0</span>
         </div>
 
         <div class="project-picker">
@@ -26,8 +26,14 @@
           <select id="projectSelect" class="studio-select" title="Select Mashup Project"></select>
         </div>
 
+        <button id="btnNewMashup" type="button" class="mini-btn new-mashup-btn" title="Create a new mashup from YouTube URLs or song names">
+          ＋ New
+        </button>
+        <button id="btnGeminiBridge" type="button" class="mini-btn gemini-bridge-btn" title="Copy prompt for Gemini Chat (GitHub) or paste Gemini JSON back">
+          ✨ Gemini
+        </button>
         <button id="btnImportRave" type="button" class="mini-btn rave-import-btn" title="Import &amp; reconstruct a mashup from a Rave.dj URL or direct .mp4">
-          🎬 Import Rave.dj
+          🎬 Rave.dj
         </button>
       </div>
 
@@ -178,6 +184,15 @@
             <canvas id="mixRibbonCanvas" class="mix-ribbon-canvas" height="52"></canvas>
             <div id="mixRibbonPlayhead" class="mix-ribbon-playhead"></div>
           </div>
+        </div>
+
+        <!-- Example Project Stem Hydrator Banner (shown when stems aren't pulled locally yet) -->
+        <div id="hydrateStemsBanner" class="hydrate-stems-banner hidden">
+          <div class="hydrate-stems-copy">
+            <strong>Example Arrangement Loaded</strong>
+            <span id="hydrateStemsStatus">Stems aren't downloaded on this computer yet. Pull &amp; separate them locally to play and render this mix.</span>
+          </div>
+          <button id="btnHydrateStems" type="button" class="primary-btn">⬇ Pull Stems Locally</button>
         </div>
 
         <!-- Synchronized Mixer Headers + Scrollable Timeline Canvas -->
@@ -821,6 +836,86 @@
             <tbody id="lbTableBody"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NEW MASHUP (PULL SONGS & STEMS) MODAL ==================== -->
+  <div id="newMashupBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="newMashupTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="newMashupTitle">＋ New Mashup Project</h2>
+          <p class="modal-sub">Paste 2–4 YouTube URLs or song names. Music Fyujon downloads audio, separates stems locally, hunts studio acapellas/instrumentals, and analyzes BPM &amp; key.</p>
+        </div>
+        <button id="btnCloseNewMashup" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body new-mashup-body">
+        <label class="field">
+          <span>Project Name (optional)</span>
+          <input id="newProjNameInput" type="text" placeholder="e.g. Runaway X Zombie" />
+        </label>
+        <div class="field">
+          <div class="field-row">
+            <span>Songs (YouTube URL or "Artist - Title")</span>
+            <button id="btnAddNewTrack" type="button" class="chip-btn">＋ Add Track</button>
+          </div>
+          <div id="newTracksList" class="new-tracks-list"></div>
+        </div>
+        <label class="toggle-field">
+          <input id="newHuntStemsCheck" type="checkbox" checked />
+          <span>Hunt YouTube studio acapellas &amp; instrumentals (FFT-aligned)</span>
+        </label>
+        <label class="field">
+          <span>After stem separation</span>
+          <select id="newArrangerSelect" class="studio-select">
+            <option value="export_brief" selected>Prepare prompt for Gemini Chat (GitHub repo)</option>
+            <option value="astra">Auto-arrange with Astra (requires local Codex CLI login)</option>
+            <option value="none">Blank editable timeline only</option>
+          </select>
+        </label>
+        <div id="newMashupStatus" class="train-recook-status hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnNewMashupSubmit" type="button" class="primary-btn">🚀 Pull Stems &amp; Build Project</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GEMINI CHAT GITHUB BRIDGE MODAL ==================== -->
+  <div id="geminiBridgeBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="geminiBridgeTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="geminiBridgeTitle">✨ Gemini Chat Arranger (GitHub Bridge)</h2>
+          <p class="modal-sub">Attach <code>https://github.com/BlissVibes/music-fyujon</code> in Gemini Chat, copy this project's Song Brief, then paste Gemini's JSON back here.</p>
+        </div>
+        <button id="btnCloseGeminiBridge" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body gemini-bridge-body">
+        <div class="field">
+          <div class="field-row">
+            <strong>Step 1 — Copy Brief for Gemini</strong>
+            <span id="geminiBriefStats" class="hint-text"></span>
+          </div>
+          <button id="btnCopyGeminiBrief" type="button" class="secondary-btn full-width">📋 Generate &amp; Copy Song Brief</button>
+          <textarea id="geminiBriefPreview" class="bridge-textarea" rows="5" readonly placeholder="Click above to generate the compact Song Brief for the active project..."></textarea>
+        </div>
+        <div class="field">
+          <div class="field-row">
+            <strong>Step 2 — Paste Gemini's Arrangement JSON</strong>
+            <select id="geminiImportProvider" class="mini-select">
+              <option value="gemini" selected>Save as Gemini</option>
+              <option value="chatgpt">Save as ChatGPT</option>
+              <option value="human">Save as Human</option>
+            </select>
+          </div>
+          <textarea id="geminiJsonInput" class="bridge-textarea" rows="6" placeholder="Paste Gemini's returned JSON (with or without ```json fences)..."></textarea>
+          <div id="geminiBridgeStatus" class="train-recook-status hidden"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnImportGeminiJson" type="button" class="primary-btn">✅ Validate &amp; Load on Timeline</button>
       </div>
     </div>
   </div>

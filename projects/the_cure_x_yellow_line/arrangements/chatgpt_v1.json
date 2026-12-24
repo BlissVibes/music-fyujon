@@ -44,7 +44,7 @@
       "pitch_shift_semitones": 0,
       "stretch_mode": "fit_to_clip",
       "video_source": "media/the_cure.mp4",
-      "video_audio_offset_sec": 0.0
+      "video_audio_offset_sec": 0
     },
     {
       "track_id": "yellow_line",
@@ -56,7 +56,7 @@
       "pitch_shift_semitones": 1,
       "stretch_mode": "fit_to_clip",
       "video_source": "media/yellow_line.mp4",
-      "video_audio_offset_sec": 0.0
+      "video_audio_offset_sec": 0
     }
   ],
   "pinned_moments": [],
@@ -123,7 +123,7 @@
       "source_start_sec": 18.553,
       "source_end_sec": 51.92,
       "stretch_mode": "fit_to_clip",
-      "gain_db": -3.0,
+      "gain_db": -3,
       "fade_in_beats": 4,
       "fade_out_beats": 4,
       "gain_curve": [
@@ -252,7 +252,7 @@
       "source_start_sec": 26.889,
       "source_end_sec": 102.307,
       "stretch_mode": "fit_to_clip",
-      "gain_db": -1.0,
+      "gain_db": -1,
       "fade_in_beats": 4,
       "fade_out_beats": 4,
       "gain_curve": [
@@ -311,7 +311,7 @@
       "source_start_sec": 30.314,
       "source_end_sec": 50.887,
       "stretch_mode": "fit_to_clip",
-      "gain_db": -4.0,
+      "gain_db": -4,
       "fade_in_beats": 6,
       "fade_out_beats": 4,
       "gain_curve": [
@@ -408,7 +408,7 @@
       "source_start_sec": 25.031,
       "source_end_sec": 28.793,
       "stretch_mode": "fit_to_clip",
-      "gain_db": -2.0,
+      "gain_db": -2,
       "fade_in_beats": 0.25,
       "fade_out_beats": 0.75,
       "gain_curve": [
@@ -590,13 +590,13 @@
       "stem": "vocals",
       "stem_source": "external_found",
       "timeline_start_bar": 32,
-      "timeline_duration_bars": 16,
+      "timeline_duration_bars": 19.75,
       "source_start_sec": 192.308,
-      "source_end_sec": 218.97,
+      "source_end_sec": 225.219,
       "stretch_mode": "fit_to_clip",
-      "gain_db": 1.0,
+      "gain_db": 1,
       "fade_in_beats": 0.1,
-      "fade_out_beats": 1,
+      "fade_out_beats": 7.5,
       "gain_curve": [
         {
           "bar_offset": 0,
@@ -604,11 +604,11 @@
         },
         {
           "bar_offset": 4,
-          "gain_db": -0.3
+          "gain_db": -0.5
         },
         {
           "bar_offset": 8,
-          "gain_db": 0.2
+          "gain_db": 0
         },
         {
           "bar_offset": 12,
@@ -644,7 +644,7 @@
       "source_start_sec": 245.65,
       "source_end_sec": 285.594,
       "stretch_mode": "fit_to_clip",
-      "gain_db": -4.0,
+      "gain_db": -4,
       "fade_in_beats": 6,
       "fade_out_beats": 6,
       "gain_curve": [
@@ -713,13 +713,13 @@
       "stem": "vocals",
       "stem_source": "separated",
       "timeline_start_bar": 48,
-      "timeline_duration_bars": 16,
+      "timeline_duration_bars": 17.5,
       "source_start_sec": 247.618,
-      "source_end_sec": 274.924,
+      "source_end_sec": 277.484,
       "stretch_mode": "fit_to_clip",
       "gain_db": 0.5,
       "fade_in_beats": 0.15,
-      "fade_out_beats": 0.75,
+      "fade_out_beats": 6,
       "gain_curve": [
         {
           "bar_offset": 0,
@@ -767,9 +767,9 @@
       "stem": "drums",
       "stem_source": "separated",
       "timeline_start_bar": 50,
-      "timeline_duration_bars": 14,
+      "timeline_duration_bars": 26.25,
       "source_start_sec": 251.039,
-      "source_end_sec": 274.924,
+      "source_end_sec": 295.823,
       "stretch_mode": "fit_to_clip",
       "gain_db": -5.5,
       "fade_in_beats": 4,
@@ -804,8 +804,8 @@
           "gain_db": -5
         },
         {
-          "bar_offset": 14,
-          "gain_db": -18
+          "bar_offset": 14.15,
+          "gain_db": -2.5
         }
       ],
       "filter": {
@@ -827,7 +827,7 @@
       "source_end_sec": 312.315,
       "stretch_mode": "fit_to_clip",
       "gain_db": -0.3,
-      "fade_in_beats": 4,
+      "fade_in_beats": 20.5,
       "fade_out_beats": 6,
       "gain_curve": [
         {
@@ -877,7 +877,8 @@
       ],
       "visual_priority": 5,
       "visual_mode": "auto",
-      "rationale": "Approach the final chorus from four source bars earlier so the highest-energy Yellow Line passage resolves at timeline bar 64."
+      "rationale": "Approach the final chorus from four source bars earlier so the highest-energy Yellow Line passage resolves at timeline bar 64.",
+      "disabled": true
     },
     {
       "clip_id": "yl_08_final_harmonic_bed",
@@ -889,7 +890,7 @@
       "source_start_sec": 268.185,
       "source_end_sec": 308.89,
       "stretch_mode": "fit_to_clip",
-      "gain_db": -3.0,
+      "gain_db": -3,
       "fade_in_beats": 6,
       "fade_out_beats": 6,
       "gain_curve": [
@@ -955,7 +956,8 @@
       },
       "visual_priority": 7,
       "visual_mode": "auto",
-      "rationale": "Bring the signature high-energy harmonic backing forward during the final build, with additional space for both sides of the vocal exchange."
+      "rationale": "Bring the signature high-energy harmonic backing forward during the final build, with additional space for both sides of the vocal exchange.",
+      "disabled": false
     },
     {
       "clip_id": "yl_09_final_bass",
@@ -1010,7 +1012,8 @@
       ],
       "visual_priority": 4,
       "visual_mode": "none",
-      "rationale": "Restore the low end two bars after the drums begin rebuilding. Reach full weight precisely at the final chorus and exit before the remaining percussion."
+      "rationale": "Restore the low end two bars after the drums begin rebuilding. Reach full weight precisely at the final chorus and exit before the remaining percussion.",
+      "disabled": true
     },
     {
       "clip_id": "tc_07_final_hook_call",
@@ -1018,12 +1021,12 @@
       "stem": "vocals",
       "stem_source": "external_found",
       "timeline_start_bar": 64,
-      "timeline_duration_bars": 8,
+      "timeline_duration_bars": 10.25,
       "source_start_sec": 218.97,
-      "source_end_sec": 232.298,
+      "source_end_sec": 236.047,
       "stretch_mode": "fit_to_clip",
       "gain_db": 1.2,
-      "fade_in_beats": 0.1,
+      "fade_in_beats": 9.5,
       "fade_out_beats": 0.15,
       "gain_curve": [
         {
@@ -1032,11 +1035,11 @@
         },
         {
           "bar_offset": 2,
-          "gain_db": 0.2
+          "gain_db": 0
         },
         {
           "bar_offset": 4,
-          "gain_db": -0.2
+          "gain_db": 0
         },
         {
           "bar_offset": 6,
@@ -1158,7 +1161,7 @@
       "source_start_sec": 272.3,
       "source_end_sec": 292.269,
       "stretch_mode": "fit_to_clip",
-      "gain_db": -3.0,
+      "gain_db": -3,
       "fade_in_beats": 6,
       "fade_out_beats": 8,
       "gain_curve": [

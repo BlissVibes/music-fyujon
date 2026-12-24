@@ -1846,6 +1846,13 @@ async function loadProject(slug) {
     renderScorecard(null);
   }
 
+  const hydrateBanner = document.getElementById("hydrateStemsBanner");
+  const hydrateStatus = document.getElementById("hydrateStemsStatus");
+  if (hydrateBanner) hydrateBanner.classList.add("hidden");
+  if (hydrateStatus) {
+    hydrateStatus.textContent = "Stems aren't downloaded on this computer yet. Pull & separate them locally to play and render this mix.";
+  }
+
   if (norm(slug) === norm(DEMO_SLUG)) {
     const demo = createDemoProject();
     state.projectData = demo;
@@ -1954,6 +1961,12 @@ async function loadProject(slug) {
         dom.raveRefAudio.removeAttribute("src");
         dom.raveRefBar.classList.add("hidden");
       }
+    }
+
+    const hasLocalStems = Boolean(data.stems && Object.keys(data.stems).length > 0);
+    const hydrateBanner = document.getElementById("hydrateStemsBanner");
+    if (hydrateBanner) {
+      hydrateBanner.classList.toggle("hidden", hasLocalStems);
     }
 
     // Kick off real stem fetch/decode in the background WITHOUT blocking UI render
@@ -6576,6 +6589,276 @@ function bindLeaderboardModal() {
 }
 
 // ===========================================================================
+// Standalone New Mashup, Example Stem Hydrator & Gemini Chat GitHub Bridge
+// ===========================================================================
+
+function bindNewMashupModal() {
+  const backdrop = document.getElementById("newMashupBackdrop");
+  const btnOpen = document.getElementById("btnNewMashup");
+  const btnClose = document.getElementById("btnCloseNewMashup");
+  const btnAdd = document.getElementById("btnAddNewTrack");
+  const btnSubmit = document.getElementById("btnNewMashupSubmit");
+  const listEl = document.getElementById("newTracksList");
+  const statusEl = document.getElementById("newMashupStatus");
+  const nameInput = document.getElementById("newProjNameInput");
+  const huntCheck = document.getElementById("newHuntStemsCheck");
+  const arrangerSel = document.getElementById("newArrangerSelect");
+
+  let pollTimer = null;
+  const stopPoll = () => {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  };
+
+  const addTrackRow = (placeholder) => {
+    if (!listEl || listEl.children.length >= 4) return;
+    const idx = listEl.children.length + 1;
+    const row = document.createElement("div");
+    row.className = "new-track-row";
+    row.innerHTML = `
+      <input type="text" class="new-track-input" placeholder="${placeholder || `Song ${idx}: YouTube URL or Artist - Title`}" />
+      ${idx > 2 ? `<button type="button" class="icon-btn new-track-remove" title="Remove track">✕</button>` : ""}
+    `;
+    row.querySelector(".new-track-remove")?.addEventListener("click", () => row.remove());
+    listEl.appendChild(row);
+  };
+
+  if (listEl && listEl.children.length === 0) {
+    addTrackRow("Song 1: YouTube URL or e.g. Kanye West - Runaway");
+    addTrackRow("Song 2: YouTube URL or e.g. The Cranberries - Zombie");
+  }
+
+  const setStatus = (msg, kind = "running") => {
+    if (!statusEl) return;
+    statusEl.classList.remove("hidden", "error", "done", "running");
+    statusEl.classList.add(kind);
+    statusEl.textContent = msg;
+  };
+
+  const openModal = () => backdrop?.classList.remove("hidden");
+  const closeModal = () => {
+    stopPoll();
+    backdrop?.classList.add("hidden");
+  };
+
+  btnOpen?.addEventListener("click", openModal);
+  btnClose?.addEventListener("click", closeModal);
+  backdrop?.addEventListener("click", (ev) => {
+    if (ev.target === backdrop) closeModal();
+  });
+  btnAdd?.addEventListener("click", () => addTrackRow());
+
+  const pollJob = (jobId, { onStatus, onDone, onError }) => {
+    stopPoll();
+    const tick = async () => {
+      try {
+        const res = await fetch(`/api/projects/create/jobs/${encodeURIComponent(jobId)}`);
+        const data = await res.json();
+        if (!res.ok || !data.job) return;
+        const job = data.job;
+        onStatus?.(job);
+        if (norm(job.status) === "done") {
+          stopPoll();
+          onDone?.(job);
+        } else if (norm(job.status) === "error") {
+          stopPoll();
+          onError?.(job);
+        }
+      } catch {}
+    };
+    tick();
+    pollTimer = setInterval(tick, 2000);
+  };
+
+  btnSubmit?.addEventListener("click", async () => {
+    const inputs = [...(listEl?.querySelectorAll(".new-track-input") || [])]
+      .map((el) => el.value.trim())
+      .filter(Boolean);
+    if (inputs.length < 2) {
+      showToast("Enter at least 2 YouTube URLs or song names.", "warn");
+      return;
+    }
+
+    btnSubmit.disabled = true;
+    btnSubmit.textContent = "Pulling Stems...";
+    setStatus(`Starting project build for ${inputs.length} songs...`, "running");
+    try {
+      const res = await fetch("/api/projects/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          project_name: nameInput?.value.trim() || null,
+          tracks: inputs.map((q) => ({ query_or_url: q })),
+          hunt_external_stems: Boolean(huntCheck?.checked),
+          arranger: arrangerSel?.value || "export_brief",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.job_id) throw new Error(data.detail || `HTTP ${res.status}`);
+
+      pollJob(data.job_id, {
+        onStatus: (job) => setStatus(`[${job.stage || "working"}] ${job.message || ""}`, "running"),
+        onDone: async (job) => {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "🚀 Pull Stems & Build Project";
+          setStatus(job.message || "Ready!", "done");
+          showToast(`Project '${job.slug}' ready!`);
+          closeModal();
+          await initProjects(job.slug);
+          if (arrangerSel?.value === "export_brief") {
+            document.getElementById("btnGeminiBridge")?.click();
+          }
+        },
+        onError: (job) => {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "🚀 Pull Stems & Build Project";
+          setStatus(job.error || job.message || "Build failed.", "error");
+        },
+      });
+    } catch (err) {
+      btnSubmit.disabled = false;
+      btnSubmit.textContent = "🚀 Pull Stems & Build Project";
+      setStatus(`Error: ${err.message}`, "error");
+    }
+  });
+
+  // Example project 1-click local stem hydrator
+  const btnHydrate = document.getElementById("btnHydrateStems");
+  const hydrateStatus = document.getElementById("hydrateStemsStatus");
+  btnHydrate?.addEventListener("click", async () => {
+    const slug = state.currentSlug;
+    if (!slug || norm(slug) === norm(DEMO_SLUG)) return;
+    btnHydrate.disabled = true;
+    btnHydrate.textContent = "Pulling Stems...";
+    if (hydrateStatus) hydrateStatus.textContent = "Starting local download & Demucs separation...";
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(slug)}/hydrate-stems`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hunt_external_stems: true }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.job_id) throw new Error(data.detail || `HTTP ${res.status}`);
+
+      pollJob(data.job_id, {
+        onStatus: (job) => {
+          if (hydrateStatus) hydrateStatus.textContent = `[${job.stage || "working"}] ${job.message || ""}`;
+        },
+        onDone: async () => {
+          btnHydrate.disabled = false;
+          btnHydrate.textContent = "⬇ Pull Stems Locally";
+          showToast(`Stems ready for '${slug}'!`);
+          await loadProject(slug);
+        },
+        onError: (job) => {
+          btnHydrate.disabled = false;
+          btnHydrate.textContent = "⬇ Pull Stems Locally";
+          if (hydrateStatus) hydrateStatus.textContent = `Failed: ${job.error || job.message}`;
+        },
+      });
+    } catch (err) {
+      btnHydrate.disabled = false;
+      btnHydrate.textContent = "⬇ Pull Stems Locally";
+      if (hydrateStatus) hydrateStatus.textContent = `Error: ${err.message}`;
+    }
+  });
+}
+
+function bindGeminiBridgeModal() {
+  const backdrop = document.getElementById("geminiBridgeBackdrop");
+  const btnOpen = document.getElementById("btnGeminiBridge");
+  const btnClose = document.getElementById("btnCloseGeminiBridge");
+  const btnCopy = document.getElementById("btnCopyGeminiBrief");
+  const btnImport = document.getElementById("btnImportGeminiJson");
+  const previewEl = document.getElementById("geminiBriefPreview");
+  const statsEl = document.getElementById("geminiBriefStats");
+  const jsonInput = document.getElementById("geminiJsonInput");
+  const provSel = document.getElementById("geminiImportProvider");
+  const statusEl = document.getElementById("geminiBridgeStatus");
+
+  const setStatus = (msg, kind = "running") => {
+    if (!statusEl) return;
+    statusEl.classList.remove("hidden", "error", "done", "running");
+    statusEl.classList.add(kind);
+    statusEl.textContent = msg;
+  };
+
+  btnOpen?.addEventListener("click", () => backdrop?.classList.remove("hidden"));
+  btnClose?.addEventListener("click", () => backdrop?.classList.add("hidden"));
+  backdrop?.addEventListener("click", (ev) => {
+    if (ev.target === backdrop) backdrop.classList.add("hidden");
+  });
+
+  btnCopy?.addEventListener("click", async () => {
+    const slug = state.currentSlug;
+    if (!slug || norm(slug) === norm(DEMO_SLUG)) {
+      showToast("Load a real project first (or create one with ＋ New).", "warn");
+      return;
+    }
+    btnCopy.disabled = true;
+    btnCopy.textContent = "Generating Brief...";
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(slug)}/export-brief`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok || !data.brief_text) throw new Error(data.detail || `HTTP ${res.status}`);
+      if (previewEl) previewEl.value = data.brief_text;
+      if (statsEl) statsEl.textContent = `${(data.bytes / 1024).toFixed(1)} KB · ~${data.est_tokens} tokens`;
+      try {
+        await navigator.clipboard.writeText(data.brief_text);
+        showToast("Copied Song Brief to clipboard! Paste it into Gemini Chat.");
+      } catch {
+        showToast("Brief generated — select & copy from the box below.", "info");
+      }
+    } catch (err) {
+      showToast(`Failed to generate brief: ${err.message}`, "error");
+    } finally {
+      btnCopy.disabled = false;
+      btnCopy.textContent = "📋 Generate & Copy Song Brief";
+    }
+  });
+
+  btnImport?.addEventListener("click", async () => {
+    const slug = state.currentSlug;
+    if (!slug || norm(slug) === norm(DEMO_SLUG)) {
+      showToast("Load a real project first.", "warn");
+      return;
+    }
+    const rawText = (jsonInput?.value || "").trim();
+    if (!rawText) {
+      showToast("Paste Gemini's JSON response first.", "warn");
+      return;
+    }
+    btnImport.disabled = true;
+    btnImport.textContent = "Validating...";
+    setStatus("Validating against arrangement.schema.json...", "running");
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(slug)}/import-arrangement`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          provider: provSel?.value || "gemini",
+          raw_text: rawText,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      setStatus(`Saved ${data.name} (${data.clip_count} clips)!`, "done");
+      showToast(`Imported ${data.name} (${data.clip_count} clips) onto timeline!`);
+      backdrop?.classList.add("hidden");
+      if (jsonInput) jsonInput.value = "";
+      await loadProject(slug);
+    } catch (err) {
+      setStatus(err.message, "error");
+    } finally {
+      btnImport.disabled = false;
+      btnImport.textContent = "✅ Validate & Load on Timeline";
+    }
+  });
+}
+
+// ===========================================================================
 // Bootstrap
 // ===========================================================================
 
@@ -6585,6 +6868,8 @@ async function boot() {
   bindInspectorControls();
   bindTrainingControls();
   bindRaveImportModal();
+  bindNewMashupModal();
+  bindGeminiBridgeModal();
   bindLeaderboardModal();
   bindRateModal();
   startAnimationLoop();

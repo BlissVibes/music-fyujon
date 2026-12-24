@@ -2521,6 +2521,423 @@ def get_benchmarks_leaderboard() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
+# Standalone Song/Stem Creation, Example Hydration & Gemini GitHub Bridge
+# ---------------------------------------------------------------------------
+
+class CreateTrackInput(BaseModel):
+    query_or_url: str
+    track_id: Optional[str] = None
+    title: Optional[str] = None
+    artist: Optional[str] = None
+
+
+class CreateProjectRequest(BaseModel):
+    project_name: Optional[str] = None
+    slug: Optional[str] = None
+    tracks: list[CreateTrackInput]
+    hunt_external_stems: bool = True
+    arranger: str = "export_brief"  # "none" | "export_brief" | "astra"
+    device: str = "auto"
+
+
+class HydrateStemsRequest(BaseModel):
+    hunt_external_stems: bool = True
+    device: str = "auto"
+
+
+class ImportArrangementRequest(BaseModel):
+    provider: str = "gemini"
+    raw_text: str
+    name: Optional[str] = None
+
+
+_CREATE_JOBS: dict[str, dict[str, Any]] = {}
+_CREATE_JOBS_LOCK = threading.Lock()
+
+
+def _update_create_job(job_id: str, **updates: Any) -> None:
+    with _CREATE_JOBS_LOCK:
+        job = _CREATE_JOBS.get(job_id)
+        if job is None:
+            return
+        job.update(updates)
+        job["updated_at"] = _utc_now()
+
+
+def _resolve_query_to_youtube(query_or_url: str) -> tuple[str, Optional[str], Optional[str]]:
+    """Resolve a song search string or URL into `(url, guessed_title, guessed_artist)`."""
+    raw = (query_or_url or "").strip()
+    lower = raw.lower()
+    if lower.startswith(("http://", "https://")):
+        return raw, None, None
+
+    import yt_dlp
+
+    ydl_opts = {"quiet": True, "extract_flat": True, "no_warnings": True}
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        info = ydl.extract_info(f"ytsearch1:{raw} official audio", download=False) or {}
+    entries = info.get("entries") or []
+    if not entries:
+        raise RuntimeError(f"No YouTube results found for '{raw}'")
+    top = entries[0] or {}
+    vid_id = str(top.get("id") or "").strip()
+    vid_url = str(top.get("webpage_url") or top.get("url") or "").strip()
+    if not vid_url or not vid_url.lower().startswith("http"):
+        if not vid_id:
+            raise RuntimeError(f"Could not extract YouTube ID for '{raw}'")
+        vid_url = f"https://www.youtube.com/watch?v={vid_id}"
+    return vid_url, top.get("title"), top.get("uploader") or top.get("channel")
+
+
+def _prewarm_project_web_cache(project_dir: Path) -> int:
+    _get_or_compute_peaks(project_dir)
+    _, flat = _scan_stems(project_dir)
+    warmed = 0
+    seen: set[tuple[str, str]] = set()
+    for item in flat:
+        key = (str(item.get("track_id", "")).lower(), str(item.get("stem", "")).lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            _ensure_web_stem_mp3(project_dir, item["track_id"], item["stem"])
+            warmed += 1
+        except Exception:
+            continue
+    return warmed
+
+
+@app.post("/api/projects/create")
+def create_project_from_tracks(payload: CreateProjectRequest) -> dict[str, Any]:
+    raw_tracks = [t for t in (payload.tracks or []) if (t.query_or_url or "").strip()]
+    if len(raw_tracks) < 2:
+        raise HTTPException(status_code=400, detail="Provide at least 2 YouTube URLs or song names.")
+    if len(raw_tracks) > 4:
+        raise HTTPException(status_code=400, detail="Maximum 4 tracks per mashup project.")
+
+    job_id = f"create_{uuid.uuid4().hex[:10]}"
+    now = _utc_now()
+    with _CREATE_JOBS_LOCK:
+        _CREATE_JOBS[job_id] = {
+            "job_id": job_id,
+            "kind": "create",
+            "status": "running",
+            "stage": "searching",
+            "slug": (payload.slug or "").strip() or None,
+            "message": f"Resolving {len(raw_tracks)} tracks...",
+            "created_at": now,
+            "updated_at": now,
+            "completed_at": None,
+            "error": None,
+            "brief_path": None,
+            "arrangement_name": None,
+        }
+
+    def _run_create_job() -> None:
+        try:
+            from src import slugify
+            from src.analyze import analyze_project
+            from src.arrange_runner import build_prompt_packet, run_chatgpt_codex, DEFAULT_CODEX_MODEL
+            from src.ingest import init_project, ingest_url, _parse_artist_title
+            from src.stems import separate_track
+
+            resolved: list[dict[str, Any]] = []
+            used_tids: set[str] = set()
+            for idx, tr in enumerate(raw_tracks, start=1):
+                _update_create_job(job_id, stage="searching", message=f"[{idx}/{len(raw_tracks)}] Searching: {tr.query_or_url}...")
+                yt_url, yt_title, yt_uploader = _resolve_query_to_youtube(tr.query_or_url)
+                g_artist, g_title = _parse_artist_title(yt_title or tr.query_or_url, yt_uploader or "")
+                title = (tr.title or g_title or f"Track {idx}").strip()
+                artist = (tr.artist or g_artist or "").strip()
+                base_tid = slugify(tr.track_id or title or f"track_{idx}") or f"track_{idx}"
+                tid = base_tid
+                n = 2
+                while tid.lower() in used_tids:
+                    tid = f"{base_tid}_{n}"
+                    n += 1
+                used_tids.add(tid.lower())
+                resolved.append({"url": yt_url, "track_id": tid, "title": title, "artist": artist})
+
+            clean_slug = slugify(payload.slug) if (payload.slug or "").strip() else slugify("_x_".join(r["track_id"] for r in resolved[:3]))
+            proj_name = (payload.project_name or "").strip() or " X ".join(r["title"] for r in resolved[:3])
+            init_project(clean_slug, project_name=proj_name)
+            _update_create_job(job_id, slug=clean_slug)
+
+            for idx, r in enumerate(resolved, start=1):
+                _update_create_job(job_id, stage="downloading", message=f"[{idx}/{len(resolved)}] Downloading {r['title']}...")
+                ingest_url(
+                    slug=clean_slug,
+                    url=r["url"],
+                    track_id=r["track_id"],
+                    title=r["title"],
+                    artist=r["artist"],
+                    audio_only=False,
+                )
+
+            for idx, r in enumerate(resolved, start=1):
+                _update_create_job(job_id, stage="separating", message=f"[{idx}/{len(resolved)}] Separating stems for {r['title']} (Demucs)...")
+                separate_track(clean_slug, r["track_id"], model="htdemucs_ft", device=payload.device)
+
+            if payload.hunt_external_stems:
+                _update_create_job(job_id, stage="hunting_stems", message="Hunting YouTube studio acapellas & instrumentals...")
+                try:
+                    subprocess.run(
+                        [sys.executable, "-m", "src.ingest", "hunt", clean_slug],
+                        cwd=str(REPO_ROOT),
+                        capture_output=True,
+                        text=True,
+                        encoding="utf-8",
+                        errors="replace",
+                        timeout=300,
+                        check=False,
+                    )
+                except Exception:
+                    pass
+
+            _update_create_job(job_id, stage="analyzing", message="Analyzing BPM, key, Camelot, and sections...")
+            analyze_project(clean_slug)
+            project_dir = _require_project_dir(clean_slug)
+            _prewarm_project_web_cache(project_dir)
+
+            arranger_mode = (payload.arranger or "export_brief").strip().lower()
+            brief_path_str: Optional[str] = None
+            arr_name: Optional[str] = None
+            if arranger_mode == "astra":
+                _update_create_job(job_id, stage="arranging", message="Arranging mashup with Astra (Codex CLI)...")
+                brief_path = build_prompt_packet(clean_slug, version=1, provider_label="chatgpt", compact_playbook=True)
+                brief_path_str = str(brief_path)
+                res = run_chatgpt_codex(clean_slug, brief_path, version=1, model=DEFAULT_CODEX_MODEL, reasoning_effort="medium")
+                if not res.get("ok"):
+                    raise RuntimeError(f"Astra arrangement failed: {res.get('error')}")
+                arr_name = "chatgpt_v1"
+                from src.render import render_arrangement
+                _update_create_job(job_id, stage="arranging", message="Rendering initial Astra MP3...")
+                render_arrangement(clean_slug, res["arrangement_path"], out_name=arr_name, export_mp3=True)
+            elif arranger_mode == "export_brief":
+                brief_path = build_prompt_packet(clean_slug, version=1, provider_label="export", compact_playbook=True)
+                brief_path_str = str(brief_path)
+
+            _update_create_job(
+                job_id,
+                status="done",
+                stage="done",
+                slug=project_dir.name,
+                brief_path=brief_path_str,
+                arrangement_name=arr_name,
+                message=f"Project '{project_dir.name}' is ready!",
+                completed_at=_utc_now(),
+            )
+        except Exception as exc:
+            _update_create_job(
+                job_id,
+                status="error",
+                stage="error",
+                message=f"Project build failed: {exc}",
+                error=str(exc),
+                completed_at=_utc_now(),
+            )
+
+    threading.Thread(target=_run_create_job, name=f"fyujon-{job_id}", daemon=True).start()
+    return {"ok": True, "job_id": job_id}
+
+
+@app.post("/api/projects/{slug}/hydrate-stems")
+def hydrate_project_stems(slug: str, payload: Optional[HydrateStemsRequest] = None) -> dict[str, Any]:
+    """Download & separate stems locally for an example project whose JSONs already exist."""
+    project_dir = _require_project_dir(slug)
+    clean_slug = project_dir.name
+    req = payload or HydrateStemsRequest()
+
+    manifest = _read_json(project_dir / "project.json") or {}
+    tracks = [t for t in (manifest.get("tracks") or []) if isinstance(t, dict) and t.get("track_id")]
+    if not tracks:
+        raise HTTPException(status_code=400, detail=f"Project '{clean_slug}' has no tracks in project.json.")
+
+    job_id = f"hydrate_{uuid.uuid4().hex[:10]}"
+    now = _utc_now()
+    with _CREATE_JOBS_LOCK:
+        _CREATE_JOBS[job_id] = {
+            "job_id": job_id,
+            "kind": "hydrate",
+            "status": "running",
+            "stage": "downloading",
+            "slug": clean_slug,
+            "message": f"Checking {len(tracks)} tracks for '{clean_slug}'...",
+            "created_at": now,
+            "updated_at": now,
+            "completed_at": None,
+            "error": None,
+        }
+
+    def _run_hydrate_job() -> None:
+        try:
+            from src.ingest import ingest_url
+            from src.stems import separate_track
+
+            media_dir = project_dir / "media"
+            media_dir.mkdir(parents=True, exist_ok=True)
+            for idx, tr in enumerate(tracks, start=1):
+                tid = str(tr["track_id"]).strip()
+                title = str(tr.get("title") or tid).strip()
+                artist = str(tr.get("artist") or "").strip()
+                src_url = str(tr.get("source_url") or "").strip()
+                wav_exists = any(
+                    f.is_file() and f.stem.lower() == tid.lower() and f.suffix.lower() == ".wav" and f.stat().st_size > 0
+                    for f in media_dir.iterdir()
+                )
+                if not wav_exists:
+                    _update_create_job(job_id, stage="downloading", message=f"[{idx}/{len(tracks)}] Downloading {title}...")
+                    target_url = src_url
+                    try:
+                        if not target_url:
+                            raise RuntimeError("Missing source_url")
+                        ingest_url(slug=clean_slug, url=target_url, track_id=tid, title=title, artist=artist, audio_only=False)
+                    except Exception:
+                        # Fallback search if original YouTube ID was removed
+                        fallback_url, _, _ = _resolve_query_to_youtube(f"{artist} {title}".strip())
+                        ingest_url(slug=clean_slug, url=fallback_url, track_id=tid, title=title, artist=artist, audio_only=False)
+
+                _update_create_job(job_id, stage="separating", message=f"[{idx}/{len(tracks)}] Separating stems for {title} (Demucs)...")
+                separate_track(clean_slug, tid, model="htdemucs_ft", device=req.device)
+
+            if req.hunt_external_stems:
+                _update_create_job(job_id, stage="hunting_stems", message="Hunting YouTube studio acapellas & instrumentals...")
+                try:
+                    subprocess.run(
+                        [sys.executable, "-m", "src.ingest", "hunt", clean_slug],
+                        cwd=str(REPO_ROOT),
+                        capture_output=True,
+                        text=True,
+                        encoding="utf-8",
+                        errors="replace",
+                        timeout=300,
+                        check=False,
+                    )
+                except Exception:
+                    pass
+
+            _update_create_job(job_id, stage="warming", message="Building waveform peaks & 320k web stems...")
+            _prewarm_project_web_cache(project_dir)
+            _update_create_job(
+                job_id,
+                status="done",
+                stage="done",
+                slug=clean_slug,
+                message=f"All stems ready for '{clean_slug}'!",
+                completed_at=_utc_now(),
+            )
+        except Exception as exc:
+            _update_create_job(
+                job_id,
+                status="error",
+                stage="error",
+                message=f"Stem hydration failed: {exc}",
+                error=str(exc),
+                completed_at=_utc_now(),
+            )
+
+    threading.Thread(target=_run_hydrate_job, name=f"fyujon-{job_id}", daemon=True).start()
+    return {"ok": True, "job_id": job_id, "slug": clean_slug}
+
+
+@app.get("/api/projects/create/jobs/{job_id}")
+def get_create_job(job_id: str) -> dict[str, Any]:
+    with _CREATE_JOBS_LOCK:
+        job = _CREATE_JOBS.get(job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found")
+        snapshot = dict(job)
+    return {"ok": True, "job": snapshot}
+
+
+@app.post("/api/projects/{slug}/export-brief")
+def export_gemini_brief(slug: str) -> dict[str, Any]:
+    """Generate a compact Song Brief for pasting into Gemini Chat (with GitHub repo attached)."""
+    project_dir = _require_project_dir(slug)
+    clean_slug = project_dir.name
+    from src.arrange_runner import build_prompt_packet
+
+    existing_arrs = _scan_arrangements(project_dir)
+    next_ver = max([int(a.get("iteration") or 1) for a in existing_arrs], default=0) + 1
+    brief_path = build_prompt_packet(
+        slug=clean_slug,
+        version=next_ver,
+        provider_label="export",
+        compact_playbook=True,
+    )
+    text = brief_path.read_text(encoding="utf-8")
+    size_bytes = len(text.encode("utf-8"))
+    return {
+        "ok": True,
+        "slug": clean_slug,
+        "brief_path": str(brief_path.relative_to(REPO_ROOT).as_posix()),
+        "bytes": size_bytes,
+        "est_tokens": size_bytes // 4,
+        "brief_text": text,
+    }
+
+
+@app.post("/api/projects/{slug}/import-arrangement")
+def import_pasted_arrangement(slug: str, payload: ImportArrangementRequest) -> dict[str, Any]:
+    """Parse, validate, and save an arrangement JSON pasted back from Gemini Chat or another AI."""
+    project_dir = _require_project_dir(slug)
+    clean_slug = project_dir.name
+    from src.arrange_runner import _extract_json_from_text, validate_arrangement
+
+    try:
+        arr_data = _extract_json_from_text(payload.raw_text)
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=f"Could not parse valid JSON: {exc}") from exc
+
+    prov = _safe_segment(payload.provider or "gemini").lower() or "gemini"
+    if not isinstance(arr_data.get("generator"), dict):
+        arr_data["generator"] = {"provider": prov if prov in {"gemini", "chatgpt", "human", "hybrid"} else "gemini", "model": "gemini-chat"}
+    else:
+        arr_data["generator"].setdefault("provider", prov if prov in {"gemini", "chatgpt", "human", "hybrid"} else "gemini")
+        arr_data["generator"].setdefault("model", "gemini-chat")
+
+    validation = validate_arrangement(arr_data)
+    if not validation.get("valid"):
+        raise HTTPException(
+            status_code=422,
+            detail="Arrangement failed schema validation: " + "; ".join(validation.get("errors", [])[:5]),
+        )
+
+    arr_dir = project_dir / "arrangements"
+    arr_dir.mkdir(parents=True, exist_ok=True)
+    if (payload.name or "").strip():
+        target_name = _safe_segment(payload.name)
+    else:
+        n = 1
+        while (arr_dir / f"{prov}_v{n}.json").exists():
+            n += 1
+        target_name = f"{prov}_v{n}"
+
+    arr_path = arr_dir / f"{target_name}.json"
+    _write_json_atomic(arr_path, arr_data)
+    try:
+        from src.logger import log_event, snapshot_arrangement
+
+        snap = snapshot_arrangement(project_dir, target_name, arr_data, max_keep=60)
+        log_event(
+            "timeline",
+            "arrangement_imported",
+            {"slug": clean_slug, "name": target_name, "provider": prov, "clip_count": len(arr_data.get("clips") or []), "snapshot": snap.name if snap else None},
+            project_dir=project_dir,
+        )
+    except Exception:
+        pass
+
+    return {
+        "ok": True,
+        "slug": clean_slug,
+        "name": target_name,
+        "clip_count": len(arr_data.get("clips") or []),
+        "warnings": validation.get("warnings", []),
+    }
+
+
+# ---------------------------------------------------------------------------
 # Media Streaming Routes (Range-capable audio/video serving)
 # ---------------------------------------------------------------------------
 

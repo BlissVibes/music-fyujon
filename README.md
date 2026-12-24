@@ -1,49 +1,74 @@
 # Music Fyujon
 
-AI-assisted mashup, stem-blending, and live-remixing studio — designed to combine multiple songs into cohesive remixes, iterate collaboratively on specific moments and loops, benchmark **Gemini vs. ChatGPT** head-to-head on identical musical inputs, and assemble beat-synced **music video edits** from the source videos.
+**AI-assisted mashup, stem-blending, and live-remixing studio** — pull any songs & YouTube studio stems onto your own computer, separate them locally with GPU Demucs, arrange cohesive blends with **Gemini** (via GitHub repo chat) or **ChatGPT / Codex**, and edit/export in real time in Web Studio.
 
 ---
 
-## Core Workflow
+## 1. Quick Start — Standalone Local Studio
 
-1. **Ingest & Stem Acquisition (`src/ingest/`)**
-   - Fetch full audio + official music video sources (via `yt-dlp`) and hunt for existing clean stems/acapellas/instrumentals on YouTube and the wider web.
-   - Run local GPU stem separation on your RTX 3090 Ti (Demucs / BS-RoFormer) as a sample-accurate baseline and align any externally found studio stems to the master track via cross-correlation.
-2. **Musical Analysis (`src/analyze/`)**
-   - Extract exact BPM, beatgrid / downbeats, musical key + Camelot code, structural sections (Intro, Verse, Chorus, Breakdown, Drop, Outro), energy curves, and vocal activity / lyric phrase timestamps.
-   - Package everything into a single deterministic **Song Analysis Packet** (`analysis.json`) so any AI model sees the exact same musical ground truth.
-3. **AI Blend Proposal & Iterative Refinement (`src/arrange/`)**
-   - Feed the Analysis Packet + your optional **pinned moments / loop ideas** ("blend the vocal hook from Song A at `1:14–1:28` over the drop of Song B") to **Gemini** and/or **ChatGPT**.
-   - Each model outputs a strict **Fyujon Arrangement JSON** (`schemas/arrangement.schema.json`) containing:
-     - Target master BPM & harmonic key strategy (pitch-shift semitones per track).
-     - Bar-aligned stem clips, loop slices, crossfades, EQ/filter transitions, and gain envelopes.
-     - Rationale notes explaining *why* each blend point works musically.
-   - You mark moments you love (or want changed) and let the AI cook another pass.
-4. **Live On-The-Fly Remixing & Rendering (`web/` & `src/render/`)**
-   - **Live Mixer UI**: Load the time-stretched & pitch-aligned stems into a browser-based multi-track deck (Web Audio API) to solo/mute stems, trigger loops, audition transitions on the fly, and A/B switch between Gemini's and ChatGPT's arrangements in real time.
-   - **Deterministic Audio Renderer**: High-quality offline mixdown (`rubberband` / `pydub` / `ffmpeg`) to stereo `.wav`/`.mp3`.
-5. **Synced Music Video Assembly (`src/video/` — Phase 2)**
-   - Every audio clip in `arrangement.schema.json` carries its exact `source_start_sec`, `source_end_sec`, `stretch_ratio`, and `visual_priority`.
-   - `ffmpeg` automatically cuts, speed-ramps (for lip-synced vocals), crossfades, and optionally split-screens the source music videos right onto the remix beatgrid.
+1. **Get the app:**
+   - Download the latest **`music-fyujon-v*-standalone.zip`** from [Releases](https://github.com/BlissVibes/music-fyujon/releases) and unzip it, **or**
+   - `git clone https://github.com/BlissVibes/music-fyujon.git`
+2. **One-click launch:**
+   - **Windows:** double-click **`start.bat`** (or run `.\start.ps1`)
+   - **macOS / Linux:** run `chmod +x start.sh && ./start.sh`
+   - First launch automatically creates `.venv`, installs PyTorch (CUDA if an NVIDIA GPU is detected, otherwise CPU/MPS) + `requirements.txt`, and opens **`http://localhost:8000`**.
+   - **Prerequisite:** Python `3.10–3.12` and **`ffmpeg`** on PATH (Windows: `winget install Gyan.FFmpeg`; macOS: `brew install ffmpeg`).
+3. **Pull songs & stems in the UI:**
+   - Click **`＋ New`** in the top bar.
+   - Paste **2 to 4 YouTube URLs or song names** (e.g. `Kanye West - Runaway` + `The Cranberries - Zombie`).
+   - Click **Pull Stems & Build Project** — Music Fyujon downloads audio/video, separates `vocals / drums / bass / other / instrumental` locally on your GPU/CPU, hunts & FFT-aligns studio acapellas/instrumentals from YouTube, analyzes BPM/key/Camelot/sections, and opens your timeline.
+
+*(You can also import and re-arrange any public mashup URL via **`🎬 Rave.dj`**.)*
 
 ---
 
-## Gemini vs. ChatGPT Showdown
+## 2. Included Example Remixes (1-Click Stem Pull)
 
-See [docs/CHATGPT_VS_GEMINI.md](docs/CHATGPT_VS_GEMINI.md) for how we loop in your existing **ChatGPT subscription** (via `codex login` — no extra API billing required) and run fair, blind A/B mashup benchmarks using the exact same analysis data and render engine.
+Six curated example mashups are bundled in `projects/` (arrangements + musical analysis, lightweight JSON only):
+
+- `i_love_it_x_ghosts_n_stuff` — Icona Pop × Deadmau5
+- `teen_titans_x_rebel_yell` — Puffy AmiYumi × Billy Idol
+- `shiver_instrumental_x_dopamine` — John Summit × Purple Disco Machine
+- `runaway_x_zombie` — Kanye West × The Cranberries (`172.27 BPM` lock)
+- `call_me_maybe_x_i_love_it_x_party_rock_x_ghosts` — 4-Song Combo
+- `the_cure_x_yellow_line` — Olivia Rodrigo × James Shimoji
+
+Open any example in Web Studio and click **`⬇ Pull Stems Locally`** in the top banner — Music Fyujon downloads the audio, separates all stems locally, hunts studio acapellas/instrumentals, and loads the full mix onto your timeline ready to play, tweak, and export.
 
 ---
 
-## Repository Layout
+## 3. Using with Gemini Chat (Directly from GitHub)
+
+You don't need any paid API key to arrange mixes with Gemini:
+
+1. In **Gemini**, attach this GitHub repository: `https://github.com/BlissVibes/music-fyujon` (Gemini automatically reads [`GEMINI.md`](GEMINI.md), `schemas/arrangement.schema.json`, and `prompts/ARRANGER_PLAYBOOK.md`).
+2. In your local Music Fyujon Web Studio, select your project and click **`✨ Gemini`**.
+3. Click **Copy Brief for Gemini Chat**, paste it into Gemini, and send.
+4. Copy Gemini's returned JSON, paste it into Step 2 of the **`✨ Gemini`** modal, and click **Import & Load on Timeline**.
+
+---
+
+## 3. Optional: ChatGPT / Codex CLI Automation
+
+If you have a ChatGPT subscription with [Codex CLI](https://github.com/openai/codex) installed and authenticated (`codex login`), select **`Auto-arrange with Astra (Codex CLI)`** inside **`＋ New`** or run:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.arrange_runner <project_slug> --provider chatgpt --model gpt-6.3-astra --version 1 --reasoning-effort medium
+```
+
+---
+
+## 4. Repository Layout
 
 ```text
 Music Fyujon/
-├── schemas/
-│   └── arrangement.schema.json   # Shared mashup + video-sync timeline contract
-├── docs/
-│   └── CHATGPT_VS_GEMINI.md      # How to connect ChatGPT sub & run A/B tests
-├── src/                          # Python pipeline (ingest, stems, analyze, arrange, render, video)
-├── web/                          # Live interactive stem mixer & A/B audition UI
-├── projects/                     # Per-mashup workspaces (analysis, arrangements, notes; media gitignored)
-└── benchmarks/                   # Side-by-side Gemini vs. ChatGPT evaluation logs & ratings
+├── GEMINI.md                     # Instructions loaded when attaching this repo in Gemini Chat
+├── start.bat / start.ps1 / start.sh  # One-click local standalone launchers
+├── schemas/arrangement.schema.json   # Shared v0.2.0 timeline & video-sync contract
+├── prompts/ARRANGER_PLAYBOOK.md      # Producer mixing, harmony & overlap rules
+├── src/                          # FastAPI backend, ingest, CUDA Demucs, MIR analysis, renderer, scoring
+├── web/                          # Zero-build Web Audio Studio (live deck, Premiere trim/stretch, exact export)
+├── docs/roadmap/                 # Multi-user Firebase, BYO key & crowdsourced remix roadmap
+└── projects/                     # Local per-mashup workspaces (audio/stems/renders are gitignored)
 ```

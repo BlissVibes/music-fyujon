@@ -118,9 +118,9 @@
       "stem": "drums",
       "stem_source": "separated",
       "timeline_start_bar": 0,
-      "timeline_duration_bars": 16,
+      "timeline_duration_bars": 16.75,
       "source_start_sec": 1.95,
-      "source_end_sec": 31.951,
+      "source_end_sec": 33.357,
       "stretch_mode": "fit_to_clip",
       "gain_db": -0.8,
       "fade_in_beats": 2,
@@ -203,8 +203,8 @@
       "stem": "other",
       "stem_source": "separated",
       "timeline_start_bar": 6,
-      "timeline_duration_bars": 12,
-      "source_start_sec": 68.267,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 79.691,
       "source_end_sec": 91.115,
       "stretch_mode": "fit_to_clip",
       "gain_db": -4.5,
@@ -212,23 +212,23 @@
       "fade_out_beats": 8,
       "gain_curve": [
         {
-          "bar_offset": 0,
+          "bar_offset": 0.75,
           "gain_db": -8
         },
         {
-          "bar_offset": 2,
+          "bar_offset": 0.75,
           "gain_db": -3
         },
         {
-          "bar_offset": 6,
+          "bar_offset": 0.75,
           "gain_db": 0
         },
         {
-          "bar_offset": 8,
+          "bar_offset": 2,
           "gain_db": -2
         },
         {
-          "bar_offset": 12,
+          "bar_offset": 6,
           "gain_db": -7
         }
       ],
@@ -242,7 +242,8 @@
       },
       "visual_priority": 6,
       "visual_mode": "auto",
-      "rationale": "Connect the opening percussion, first vocal and incoming Deadmau5 riff with a recognizable upper-register texture."
+      "rationale": "Connect the opening percussion, first vocal and incoming Deadmau5 riff with a recognizable upper-register texture.",
+      "disabled": false
     },
     {
       "clip_id": "i02_opening_vocal",
@@ -250,13 +251,13 @@
       "stem": "vocals",
       "stem_source": "external_found",
       "timeline_start_bar": 7.75,
-      "timeline_duration_bars": 8.25,
+      "timeline_duration_bars": 9.25,
       "source_start_sec": 22.071,
-      "source_end_sec": 37.779,
+      "source_end_sec": 39.683,
       "stretch_mode": "fit_to_clip",
       "gain_db": 0.8,
-      "fade_in_beats": 0.25,
-      "fade_out_beats": 0,
+      "fade_in_beats": 1,
+      "fade_out_beats": 2.75,
       "eq": {
         "highpass_hz": 115,
         "mid_db": 0.5,
@@ -363,13 +364,13 @@
       "track_id": "ghosts_n_stuff",
       "stem": "drums",
       "stem_source": "separated",
-      "timeline_start_bar": 16,
-      "timeline_duration_bars": 17,
-      "source_start_sec": 46.951,
+      "timeline_start_bar": 15.5,
+      "timeline_duration_bars": 17.5,
+      "source_start_sec": 46.014,
       "source_end_sec": 78.826,
       "stretch_mode": "fit_to_clip",
       "gain_db": -0.3,
-      "fade_in_beats": 0.25,
+      "fade_in_beats": 3.25,
       "fade_out_beats": 3.75,
       "eq": {
         "highpass_hz": 30
@@ -383,13 +384,13 @@
       "track_id": "ghosts_n_stuff",
       "stem": "bass",
       "stem_source": "separated",
-      "timeline_start_bar": 16,
-      "timeline_duration_bars": 24,
-      "source_start_sec": 46.951,
+      "timeline_start_bar": 14.75,
+      "timeline_duration_bars": 25.25,
+      "source_start_sec": 44.607,
       "source_end_sec": 91.951,
       "stretch_mode": "fit_to_clip",
       "gain_db": -0.7,
-      "fade_in_beats": 0.5,
+      "fade_in_beats": 5.25,
       "fade_out_beats": 5.25,
       "eq": {
         "highpass_hz": 28,
@@ -407,14 +408,14 @@
       "track_id": "i_love_it",
       "stem": "vocals",
       "stem_source": "external_found",
-      "timeline_start_bar": 16,
-      "timeline_duration_bars": 8,
-      "source_start_sec": 45.418,
-      "source_end_sec": 60.65,
+      "timeline_start_bar": 18,
+      "timeline_duration_bars": 5.25,
+      "source_start_sec": 48.75,
+      "source_end_sec": 58.746,
       "stretch_mode": "fit_to_clip",
       "gain_db": 1,
-      "fade_in_beats": 0.25,
-      "fade_out_beats": 0,
+      "fade_in_beats": 1,
+      "fade_out_beats": 0.5,
       "eq": {
         "highpass_hz": 115,
         "mid_db": 0.6,
@@ -426,20 +427,22 @@
       },
       "visual_priority": 10,
       "visual_mode": "fullscreen",
-      "rationale": "Place the second active vocal window on the stronger rhythm section for an eight-bar escalation."
+      "rationale": "Place the second active vocal window on the stronger rhythm section for an eight-bar escalation.",
+      "sub_lane": 1,
+      "disabled": true
     },
     {
       "clip_id": "i05_verse_into_hook",
       "track_id": "i_love_it",
       "stem": "vocals",
       "stem_source": "external_found",
-      "timeline_start_bar": 24,
-      "timeline_duration_bars": 16,
-      "source_start_sec": 68.267,
+      "timeline_start_bar": 23,
+      "timeline_duration_bars": 17,
+      "source_start_sec": 66.363,
       "source_end_sec": 98.731,
       "stretch_mode": "fit_to_clip",
       "gain_db": 1.2,
-      "fade_in_beats": 0.25,
+      "fade_in_beats": 1.25,
       "fade_out_beats": 0.5,
       "eq": {
         "highpass_hz": 120,
@@ -466,27 +469,27 @@
       "stretch_mode": "fit_to_clip",
       "gain_db": -4,
       "fade_in_beats": 8,
-      "fade_out_beats": 8,
+      "fade_out_beats": 6,
       "gain_curve": [
         {
           "bar_offset": 0,
-          "gain_db": -12
+          "gain_db": -35.5
         },
         {
-          "bar_offset": 2,
-          "gain_db": -5
+          "bar_offset": 3.24,
+          "gain_db": -36
         },
         {
-          "bar_offset": 3.75,
-          "gain_db": 0
+          "bar_offset": 3.83,
+          "gain_db": 4
         },
         {
-          "bar_offset": 4.5,
-          "gain_db": -4
+          "bar_offset": 4.72,
+          "gain_db": 3
         },
         {
-          "bar_offset": 8,
-          "gain_db": -10
+          "bar_offset": 7.93,
+          "gain_db": 0.5
         }
       ],
       "eq": {
@@ -507,16 +510,16 @@
       "stem": "instrumental",
       "stem_source": "external_found",
       "timeline_start_bar": 32,
-      "timeline_duration_bars": 24,
+      "timeline_duration_bars": 24.5,
       "source_start_sec": 121.928,
-      "source_end_sec": 166.956,
+      "source_end_sec": 167.894,
       "stretch_mode": "fit_to_clip",
       "gain_db": -0.8,
-      "fade_in_beats": 0.25,
+      "fade_in_beats": 3.75,
       "fade_out_beats": 7.75,
       "gain_curve": [
         {
-          "bar_offset": 0,
+          "bar_offset": 1,
           "gain_db": 0
         },
         {
@@ -540,8 +543,12 @@
           "gain_db": -1
         },
         {
-          "bar_offset": 16,
+          "bar_offset": 16.03,
           "gain_db": -2
+        },
+        {
+          "bar_offset": 23.03,
+          "gain_db": -3.5
         }
       ],
       "eq": {
@@ -603,7 +610,7 @@
         },
         {
           "bar_offset": 4,
-          "gain_db": -1
+          "gain_db": -3.5
         },
         {
           "bar_offset": 6,
@@ -627,7 +634,8 @@
       },
       "visual_priority": 6,
       "visual_mode": "auto",
-      "rationale": "Carry a muffled version of the pop harmony through the removal of the studio instrumental."
+      "rationale": "Carry a muffled version of the pop harmony through the removal of the studio instrumental.",
+      "disabled": true
     },
     {
       "clip_id": "g07_organ_breakdown",
@@ -690,7 +698,7 @@
       "source_end_sec": 98.731,
       "stretch_mode": "fit_to_clip",
       "gain_db": -4,
-      "fade_in_beats": 4,
+      "fade_in_beats": 5.25,
       "fade_out_beats": 3.25,
       "gain_curve": [
         {
@@ -716,7 +724,8 @@
       },
       "visual_priority": 3,
       "visual_mode": "auto",
-      "rationale": "Maintain a quiet, unpitched rhythmic reference during the eight-bar sub-free breakdown."
+      "rationale": "Maintain a quiet, unpitched rhythmic reference during the eight-bar sub-free breakdown.",
+      "filter": {}
     },
     {
       "clip_id": "i10_breakdown_vocal",
@@ -850,9 +859,9 @@
       "stem": "drums",
       "stem_source": "separated",
       "timeline_start_bar": 55.25,
-      "timeline_duration_bars": 9,
+      "timeline_duration_bars": 8,
       "source_start_sec": 125.887,
-      "source_end_sec": 143.023,
+      "source_end_sec": 141.119,
       "stretch_mode": "fit_to_clip",
       "gain_db": -0.6,
       "fade_in_beats": 4.5,
@@ -867,11 +876,11 @@
           "gain_db": -1
         },
         {
-          "bar_offset": 8.25,
+          "bar_offset": 8,
           "gain_db": 0
         },
         {
-          "bar_offset": 8.75,
+          "bar_offset": 8,
           "gain_db": 0
         }
       ],
@@ -980,53 +989,53 @@
       "track_id": "ghosts_n_stuff",
       "stem": "instrumental",
       "stem_source": "external_found",
-      "timeline_start_bar": 64,
-      "timeline_duration_bars": 24,
-      "source_start_sec": 211.952,
-      "source_end_sec": 256.946,
+      "timeline_start_bar": 62.5,
+      "timeline_duration_bars": 27.5,
+      "source_start_sec": 209.14,
+      "source_end_sec": 260.696,
       "stretch_mode": "fit_to_clip",
       "gain_db": -0.3,
-      "fade_in_beats": 0.25,
-      "fade_out_beats": 2,
+      "fade_in_beats": 7,
+      "fade_out_beats": 10,
       "gain_curve": [
         {
-          "bar_offset": 0,
-          "gain_db": -0.8
+          "bar_offset": 1.18,
+          "gain_db": -8
         },
         {
-          "bar_offset": 4,
-          "gain_db": -1.2
+          "bar_offset": 5.5,
+          "gain_db": -1
         },
         {
-          "bar_offset": 8,
-          "gain_db": -0.8
+          "bar_offset": 9.5,
+          "gain_db": -1
         },
         {
-          "bar_offset": 9,
+          "bar_offset": 10.5,
           "gain_db": 0
         },
         {
-          "bar_offset": 11.75,
+          "bar_offset": 13.25,
           "gain_db": 0
         },
         {
-          "bar_offset": 12.25,
+          "bar_offset": 13.75,
           "gain_db": -1.5
         },
         {
-          "bar_offset": 16,
-          "gain_db": -1.2
+          "bar_offset": 17.5,
+          "gain_db": -1
         },
         {
-          "bar_offset": 20,
+          "bar_offset": 21.5,
           "gain_db": 0
         },
         {
-          "bar_offset": 22,
-          "gain_db": -0.3
+          "bar_offset": 23.5,
+          "gain_db": -0.5
         },
         {
-          "bar_offset": 24,
+          "bar_offset": 25.5,
           "gain_db": -3
         }
       ],
@@ -1045,13 +1054,13 @@
       "stem": "vocals",
       "stem_source": "external_found",
       "timeline_start_bar": 75.75,
-      "timeline_duration_bars": 8.25,
+      "timeline_duration_bars": 9.75,
       "source_start_sec": 96.351,
-      "source_end_sec": 112.083,
+      "source_end_sec": 114.943,
       "stretch_mode": "fit_to_clip",
       "gain_db": 1.5,
-      "fade_in_beats": 0.25,
-      "fade_out_beats": 2,
+      "fade_in_beats": 3.25,
+      "fade_out_beats": 4.25,
       "eq": {
         "highpass_hz": 125,
         "mid_db": 0.6,
@@ -1070,37 +1079,37 @@
       "track_id": "i_love_it",
       "stem": "other",
       "stem_source": "separated",
-      "timeline_start_bar": 84,
-      "timeline_duration_bars": 10,
-      "source_start_sec": 142.547,
-      "source_end_sec": 161.626,
+      "timeline_start_bar": 81,
+      "timeline_duration_bars": 8.5,
+      "source_start_sec": 142.07,
+      "source_end_sec": 158.287,
       "stretch_mode": "fit_to_clip",
       "gain_db": -4,
       "fade_in_beats": 8,
       "fade_out_beats": 8,
       "gain_curve": [
         {
-          "bar_offset": 0,
+          "bar_offset": 0.25,
           "gain_db": -10
         },
         {
-          "bar_offset": 2,
+          "bar_offset": 2.25,
           "gain_db": -4
         },
         {
-          "bar_offset": 4,
+          "bar_offset": 4.25,
           "gain_db": 0
         },
         {
-          "bar_offset": 6,
+          "bar_offset": 6.25,
           "gain_db": -1
         },
         {
-          "bar_offset": 8,
+          "bar_offset": 8.25,
           "gain_db": -4
         },
         {
-          "bar_offset": 10,
+          "bar_offset": 8.5,
           "gain_db": -9
         }
       ],
@@ -1113,36 +1122,37 @@
       },
       "visual_priority": 6,
       "visual_mode": "auto",
-      "rationale": "Retain the pop identity through the exit from the final drop and connect the stripped percussion to the closing organ."
+      "rationale": "Retain the pop identity through the exit from the final drop and connect the stripped percussion to the closing organ.",
+      "disabled": true
     },
     {
       "clip_id": "g10_outro_drums",
       "track_id": "ghosts_n_stuff",
       "stem": "drums",
       "stem_source": "separated",
-      "timeline_start_bar": 88,
-      "timeline_duration_bars": 8,
-      "source_start_sec": 16.951,
+      "timeline_start_bar": 83.75,
+      "timeline_duration_bars": 12.25,
+      "source_start_sec": 8.982,
       "source_end_sec": 31.951,
       "stretch_mode": "fit_to_clip",
       "gain_db": -1,
-      "fade_in_beats": 0.5,
-      "fade_out_beats": 8,
+      "fade_in_beats": 7.25,
+      "fade_out_beats": 17.75,
       "gain_curve": [
         {
-          "bar_offset": 0,
+          "bar_offset": 4.25,
           "gain_db": -1
         },
         {
-          "bar_offset": 4,
+          "bar_offset": 8.25,
           "gain_db": -2
         },
         {
-          "bar_offset": 6,
+          "bar_offset": 10.25,
           "gain_db": -4
         },
         {
-          "bar_offset": 8,
+          "bar_offset": 12.25,
           "gain_db": -10
         }
       ],
@@ -1159,29 +1169,29 @@
       "track_id": "ghosts_n_stuff",
       "stem": "other",
       "stem_source": "separated",
-      "timeline_start_bar": 90,
-      "timeline_duration_bars": 6,
-      "source_start_sec": 35.695,
+      "timeline_start_bar": 88.25,
+      "timeline_duration_bars": 7.75,
+      "source_start_sec": 32.412,
       "source_end_sec": 46.951,
       "stretch_mode": "fit_to_clip",
       "gain_db": -3.5,
       "fade_in_beats": 8,
-      "fade_out_beats": 8,
+      "fade_out_beats": 14.75,
       "gain_curve": [
         {
-          "bar_offset": 0,
+          "bar_offset": 1.75,
           "gain_db": -6
         },
         {
-          "bar_offset": 2,
+          "bar_offset": 3.75,
           "gain_db": 0
         },
         {
-          "bar_offset": 4,
+          "bar_offset": 5.75,
           "gain_db": -2
         },
         {
-          "bar_offset": 6,
+          "bar_offset": 7.75,
           "gain_db": -12
         }
       ],
@@ -1195,6 +1205,155 @@
       "visual_priority": 7,
       "visual_mode": "fullscreen",
       "rationale": "Close with the quieter organ breakdown, recalling the filtered opening while the remaining rhythm and harmony fade together."
+    },
+    {
+      "clip_id": "i01_synth_tease_copy_621",
+      "track_id": "i_love_it",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 10,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 79.691,
+      "source_end_sec": 91.115,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0.75,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 0.75,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 0.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -7
+        }
+      ],
+      "eq": {
+        "highpass_hz": 380,
+        "lowpass_hz": 4200
+      },
+      "fx": {
+        "reverb_send": 0.18,
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Connect the opening percussion, first vocal and incoming Deadmau5 riff with a recognizable upper-register texture.",
+      "disabled": false,
+      "sub_lane": 1
+    },
+    {
+      "clip_id": "i01_synth_tease_copy_621_copy_392",
+      "track_id": "i_love_it",
+      "stem": "other",
+      "stem_source": "separated",
+      "timeline_start_bar": 15,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 79.691,
+      "source_end_sec": 91.115,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": -4.5,
+      "fade_in_beats": 8,
+      "fade_out_beats": 8,
+      "gain_curve": [
+        {
+          "bar_offset": 0.75,
+          "gain_db": -8
+        },
+        {
+          "bar_offset": 0.75,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 0.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -7
+        }
+      ],
+      "eq": {
+        "highpass_hz": 380,
+        "lowpass_hz": 4200
+      },
+      "fx": {
+        "reverb_send": 0.18,
+        "sidechain_duck_db": -2
+      },
+      "visual_priority": 6,
+      "visual_mode": "auto",
+      "rationale": "Connect the opening percussion, first vocal and incoming Deadmau5 riff with a recognizable upper-register texture.",
+      "disabled": true
+    },
+    {
+      "clip_id": "i15_final_refrain_copy_189",
+      "track_id": "i_love_it",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 87.25,
+      "timeline_duration_bars": 1,
+      "source_start_sec": 114.466,
+      "source_end_sec": 116.373,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.5,
+      "fade_in_beats": 0,
+      "fade_out_beats": 0.75,
+      "eq": {
+        "highpass_hz": 125,
+        "mid_db": 0.6,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Return the refrain after nearly three bars of organ response, then leave the final four peak bars open for the instrumental."
+    },
+    {
+      "clip_id": "i15_final_refrain_copy_189_copy_783",
+      "track_id": "i_love_it",
+      "stem": "vocals",
+      "stem_source": "external_found",
+      "timeline_start_bar": 89,
+      "timeline_duration_bars": 1.25,
+      "source_start_sec": 115.896,
+      "source_end_sec": 118.28,
+      "stretch_mode": "fit_to_clip",
+      "gain_db": 1.5,
+      "fade_in_beats": 1.25,
+      "fade_out_beats": 5.25,
+      "eq": {
+        "highpass_hz": 125,
+        "mid_db": 0.6,
+        "high_db": 0.5
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.25
+      },
+      "visual_priority": 10,
+      "visual_mode": "fullscreen",
+      "rationale": "Return the refrain after nearly three bars of organ response, then leave the final four peak bars open for the instrumental."
     }
   ]
 }

@@ -3670,3 +3670,67 @@ textarea {
   color: var(--text-muted);
   font-size: 10px;
 }
+
+.new-mashup-btn {
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+}
+.new-mashup-btn:hover {
+  background: rgba(16, 185, 129, 0.14);
+}
+.gemini-bridge-btn {
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+.gemini-bridge-btn:hover {
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.hydrate-stems-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: rgba(245, 158, 11, 0.1);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+  font-size: 12px;
+}
+.hydrate-stems-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hydrate-stems-copy strong {
+  color: #fcd34d;
+  font-size: 12px;
+}
+.hydrate-stems-copy span {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.new-tracks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.new-track-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.new-track-input {
+  flex: 1;
+}
+.bridge-textarea {
+  width: 100%;
+  resize: vertical;
+  background: #0a0f18;
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}

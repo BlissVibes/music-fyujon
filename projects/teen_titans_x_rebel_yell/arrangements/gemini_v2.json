@@ -26,7 +26,7 @@
       "pitch_shift_semitones": 0,
       "stretch_mode": "normal",
       "video_source": "media/teen_titans.mp4",
-      "video_audio_offset_sec": 0.0
+      "video_audio_offset_sec": 0
     },
     {
       "track_id": "rebel_yell",
@@ -38,12 +38,12 @@
       "pitch_shift_semitones": 0,
       "stretch_mode": "normal",
       "video_source": "media/rebel_yell.mp4",
-      "video_audio_offset_sec": 0.0
+      "video_audio_offset_sec": 0
     }
   ],
   "compatibility_scores": {
     "harmonic": 0.92,
-    "rhythmic": 1.0,
+    "rhythmic": 1,
     "spectral_balance": 0.94,
     "overall": 0.95,
     "camelot_distance": 1,
@@ -123,15 +123,35 @@
       "stretch_mode": "fit_to_clip",
       "gain_db": -0.5,
       "fade_in_beats": 0.5,
-      "fade_out_beats": 2.0,
+      "fade_out_beats": 2,
       "gain_curve": [
-        { "bar_offset": 0, "gain_db": -2.0 },
-        { "bar_offset": 1.0, "gain_db": 0.0 },
-        { "bar_offset": 4.0, "gain_db": -3.0 },
-        { "bar_offset": 6.0, "gain_db": -2.0 },
-        { "bar_offset": 8.0, "gain_db": -5.0 }
+        {
+          "bar_offset": 0,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -5
+        }
       ],
-      "eq": { "low_db": -2.0, "mid_db": 0.0, "high_db": 0.5, "highpass_hz": 120 },
+      "eq": {
+        "low_db": -2,
+        "mid_db": 0,
+        "high_db": 0.5,
+        "highpass_hz": 120
+      },
       "visual_priority": 8,
       "visual_mode": "fullscreen",
       "rationale": "Opens immediately with punch and pulls back only -5 dB at bar 8 after ry_oth_v1 has already locked in at bar 6."
@@ -151,10 +171,19 @@
       "fade_in_beats": 0.1,
       "fade_out_beats": 0.1,
       "gain_curve": [
-        { "bar_offset": 0, "gain_db": 0.0 },
-        { "bar_offset": 16.0, "gain_db": 0.0 }
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 16,
+          "gain_db": 0
+        }
       ],
-      "eq": { "low_db": 0.5, "high_db": 0.5 },
+      "eq": {
+        "low_db": 0.5,
+        "high_db": 0.5
+      },
       "visual_priority": 4,
       "visual_mode": "auto",
       "rationale": "Solid Rebel Yell kit across Intro, Tease, and Verse 1 with 0.1-beat de-click handoff into Chorus 1 drums (zero V-shaped dip)."
@@ -170,19 +199,36 @@
       "source_end_sec": 152.323,
       "loop": false,
       "stretch_mode": "fit_to_clip",
-      "gain_db": -5.0,
-      "fade_in_beats": 1.5,
+      "gain_db": -5,
+      "fade_in_beats": 4.25,
       "fade_out_beats": 1.5,
       "gain_curve": [
-        { "bar_offset": 0, "gain_db": -5.0 },
-        { "bar_offset": 2.0, "gain_db": -1.5 },
-        { "bar_offset": 6.0, "gain_db": -3.0 },
-        { "bar_offset": 8.0, "gain_db": -5.0 }
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 8,
+          "gain_db": -5
+        }
       ],
-      "eq": { "highpass_hz": 240, "lowpass_hz": 3800, "mid_db": -2.5 },
+      "eq": {
+        "highpass_hz": 240,
+        "lowpass_hz": 3800,
+        "mid_db": -2.5
+      },
       "visual_priority": 6,
       "visual_mode": "auto",
-      "rationale": "External studio Teen Titans instrumental enters 2 bars before bar 4 and stays balanced through bar 10."
+      "rationale": "External studio Teen Titans instrumental enters 2 bars before bar 4 and stays balanced through bar 10.",
+      "disabled": true
     },
     {
       "clip_id": "ry_bas_v1",
@@ -199,9 +245,18 @@
       "fade_in_beats": 0.15,
       "fade_out_beats": 0.1,
       "gain_curve": [
-        { "bar_offset": 0, "gain_db": -1.5 },
-        { "bar_offset": 1.0, "gain_db": 0.0 },
-        { "bar_offset": 12.0, "gain_db": 0.0 }
+        {
+          "bar_offset": 0,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        }
       ],
       "visual_priority": 3,
       "visual_mode": "auto",
@@ -212,25 +267,41 @@
       "track_id": "teen_titans",
       "stem": "vocals",
       "stem_source": "separated",
-      "timeline_start_bar": 4.5,
-      "timeline_duration_bars": 2.5,
-      "source_start_sec": 9.776,
-      "source_end_sec": 17.043,
+      "timeline_start_bar": 1,
+      "timeline_duration_bars": 4.25,
+      "source_start_sec": 6.869,
+      "source_end_sec": 19.222,
       "loop": false,
       "stretch_mode": "fit_to_clip",
-      "gain_db": -1.0,
+      "gain_db": -1,
       "fade_in_beats": 0.2,
-      "fade_out_beats": 0.5,
+      "fade_out_beats": 0.75,
       "gain_curve": [
-        { "bar_offset": 0, "gain_db": -2.5 },
-        { "bar_offset": 0.5, "gain_db": 0.0 },
-        { "bar_offset": 2.5, "gain_db": -1.5 }
+        {
+          "bar_offset": 1,
+          "gain_db": -2.5
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -1.5
+        }
       ],
-      "eq": { "highpass_hz": 320, "lowpass_hz": 5500 },
-      "fx": { "echo_out_beats": 3.0, "reverb_send": 0.28 },
+      "eq": {
+        "highpass_hz": 320,
+        "lowpass_hz": 5500
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.28
+      },
       "visual_priority": 9,
       "visual_mode": "pip",
-      "rationale": "Filtered Teen Titans shout enters clearly with crisp attack and echoes out into Verse 1."
+      "rationale": "Filtered Teen Titans shout enters clearly with crisp attack and echoes out into Verse 1.",
+      "disabled": false
     },
     {
       "clip_id": "ry_oth_v1",
@@ -245,15 +316,34 @@
       "stretch_mode": "fit_to_clip",
       "gain_db": -2.5,
       "fade_in_beats": 1.5,
-      "fade_out_beats": 2.0,
+      "fade_out_beats": 2,
       "gain_curve": [
-        { "bar_offset": 0, "gain_db": -4.0 },
-        { "bar_offset": 2.0, "gain_db": -1.0 },
-        { "bar_offset": 6.0, "gain_db": 0.0 },
-        { "bar_offset": 10.0, "gain_db": -2.5 },
-        { "bar_offset": 12.0, "gain_db": -5.5 }
+        {
+          "bar_offset": 0,
+          "gain_db": -4
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": -2.5
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -5.5
+        }
       ],
-      "eq": { "highpass_hz": 170, "lowpass_hz": 4400, "mid_db": -2.5 },
+      "eq": {
+        "highpass_hz": 170,
+        "lowpass_hz": 4400,
+        "mid_db": -2.5
+      },
       "visual_priority": 6,
       "visual_mode": "auto",
       "rationale": "Enters 2 bars before ry_oth_intro exits at bar 8 and carries 2 bars past bar 16 while tt_inst_c1 locks in."
@@ -263,20 +353,32 @@
       "track_id": "teen_titans",
       "stem": "vocals",
       "stem_source": "separated",
-      "timeline_start_bar": 8,
-      "timeline_duration_bars": 7.75,
-      "source_start_sec": 9.776,
-      "source_end_sec": 32.322,
+      "timeline_start_bar": 6.5,
+      "timeline_duration_bars": 5.89,
+      "source_start_sec": 17.775,
+      "source_end_sec": 34.911,
       "loop": false,
       "stretch_mode": "fit_to_clip",
       "gain_db": 1.5,
-      "fade_in_beats": 0.15,
-      "fade_out_beats": 0.5,
-      "eq": { "highpass_hz": 115, "high_db": 1.0 },
-      "fx": { "echo_out_beats": 2.0, "reverb_send": 0.14 },
+      "fade_in_beats": 5,
+      "fade_out_beats": 4,
+      "eq": {
+        "highpass_hz": 115,
+        "high_db": 1
+      },
+      "fx": {
+        "echo_out_beats": 2,
+        "reverb_send": 0.14
+      },
       "visual_priority": 10,
       "visual_mode": "fullscreen",
-      "rationale": "Crisp vocal attack at bar 8 without clipping opening syllables; echoes cleanly across the 1-beat breath into Chorus 1."
+      "rationale": "Crisp vocal attack at bar 8 without clipping opening syllables; echoes cleanly across the 1-beat breath into Chorus 1.",
+      "gain_curve": [
+        {
+          "bar_offset": 0.75,
+          "gain_db": 0
+        }
+      ]
     },
     {
       "clip_id": "tt_inst_v1_riser",
@@ -289,16 +391,32 @@
       "source_end_sec": 62.137,
       "loop": false,
       "stretch_mode": "fit_to_clip",
-      "gain_db": -4.0,
+      "gain_db": -4,
       "fade_in_beats": 1.5,
-      "fade_out_beats": 2.0,
+      "fade_out_beats": 2,
       "gain_curve": [
-        { "bar_offset": 0, "gain_db": -5.0 },
-        { "bar_offset": 2.0, "gain_db": -1.0 },
-        { "bar_offset": 4.0, "gain_db": -3.0 },
-        { "bar_offset": 6.0, "gain_db": -6.0 }
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -6
+        }
       ],
-      "eq": { "highpass_hz": 220, "lowpass_hz": 4500, "mid_db": -2.5 },
+      "eq": {
+        "highpass_hz": 220,
+        "lowpass_hz": 4500,
+        "mid_db": -2.5
+      },
       "visual_priority": 5,
       "visual_mode": "auto",
       "rationale": "Enters 2 bars early at bar 14 and bridges across bar 16 without dipping to zero."
@@ -314,16 +432,30 @@
       "source_end_sec": 91.231,
       "loop": false,
       "stretch_mode": "fit_to_clip",
-      "gain_db": -1.0,
+      "gain_db": -1,
       "fade_in_beats": 0.1,
-      "fade_out_beats": 2.0,
+      "fade_out_beats": 2,
       "gain_curve": [
-        { "bar_offset": 0, "gain_db": 0.0 },
-        { "bar_offset": 12.0, "gain_db": 0.0 },
-        { "bar_offset": 13.0, "gain_db": -3.5 },
-        { "bar_offset": 14.0, "gain_db": -6.0 }
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 13,
+          "gain_db": -3.5
+        },
+        {
+          "bar_offset": 14,
+          "gain_db": -6
+        }
       ],
-      "eq": { "mid_db": -2.0 },
+      "eq": {
+        "mid_db": -2
+      },
       "visual_priority": 6,
       "visual_mode": "auto",
       "rationale": "Hits at full 0 dB with 0.1-beat de-click on bar 16 (zero V-dip) and stays present until bar 30 after Breakdown has locked in."
@@ -340,13 +472,28 @@
       "loop": false,
       "stretch_mode": "fit_to_clip",
       "gain_db": 1.5,
-      "fade_in_beats": 0.1,
-      "fade_out_beats": 0.5,
-      "eq": { "highpass_hz": 120 },
-      "fx": { "echo_out_beats": 2.5, "reverb_send": 0.18 },
+      "fade_in_beats": 0.25,
+      "fade_out_beats": 1.25,
+      "eq": {
+        "highpass_hz": 120
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.18
+      },
       "visual_priority": 10,
       "visual_mode": "fullscreen",
-      "rationale": "Teen Titans chorus hook hits solidly on bar 16 and echoes out into Billy Idol's answer."
+      "rationale": "Teen Titans chorus hook hits solidly on bar 16 and echoes out into Billy Idol's answer.",
+      "gain_curve": [
+        {
+          "bar_offset": 0.32,
+          "gain_db": -35.5
+        },
+        {
+          "bar_offset": 0.63,
+          "gain_db": -2
+        }
+      ]
     },
     {
       "clip_id": "ry_oth_c1_layer",
@@ -359,17 +506,36 @@
       "source_end_sec": 184.204,
       "loop": false,
       "stretch_mode": "fit_to_clip",
-      "gain_db": -4.0,
+      "gain_db": -4,
       "fade_in_beats": 1.5,
-      "fade_out_beats": 2.0,
+      "fade_out_beats": 2,
       "gain_curve": [
-        { "bar_offset": 0, "gain_db": -4.5 },
-        { "bar_offset": 1.5, "gain_db": -1.5 },
-        { "bar_offset": 6.5, "gain_db": 0.0 },
-        { "bar_offset": 9.5, "gain_db": -2.0 },
-        { "bar_offset": 11.5, "gain_db": -5.0 }
+        {
+          "bar_offset": 0,
+          "gain_db": -4.5
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 6.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 9.5,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 11.5,
+          "gain_db": -5
+        }
       ],
-      "eq": { "highpass_hz": 200, "lowpass_hz": 4000, "mid_db": -3.0 },
+      "eq": {
+        "highpass_hz": 200,
+        "lowpass_hz": 4000,
+        "mid_db": -3
+      },
       "visual_priority": 5,
       "visual_mode": "auto",
       "rationale": "High-passed Rebel Yell guitar texture sustains dual-song blend and overlaps smoothly into ry_oth_brk_swell at bar 26-28."
@@ -379,17 +545,22 @@
       "track_id": "rebel_yell",
       "stem": "vocals",
       "stem_source": "external_found",
-      "timeline_start_bar": 21,
-      "timeline_duration_bars": 6.5,
-      "source_start_sec": 93.53,
+      "timeline_start_bar": 20,
+      "timeline_duration_bars": 7.5,
+      "source_start_sec": 90.651,
       "source_end_sec": 112.245,
       "loop": false,
       "stretch_mode": "fit_to_clip",
       "gain_db": 1.5,
-      "fade_in_beats": 0.15,
+      "fade_in_beats": 4,
       "fade_out_beats": 0.6,
-      "eq": { "highpass_hz": 120 },
-      "fx": { "echo_out_beats": 3.0, "reverb_send": 0.22 },
+      "eq": {
+        "highpass_hz": 120
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.22
+      },
       "visual_priority": 10,
       "visual_mode": "split_screen",
       "rationale": "External studio Billy Idol acapella answers cleanly with full transient attack and echo tail."
@@ -406,14 +577,29 @@
       "loop": true,
       "gain_db": -1.5,
       "fade_in_beats": 1.5,
-      "fade_out_beats": 2.0,
+      "fade_out_beats": 2,
       "gain_curve": [
-        { "bar_offset": 0, "gain_db": -4.5 },
-        { "bar_offset": 2.0, "gain_db": 0.0 },
-        { "bar_offset": 10.0, "gain_db": 0.0 },
-        { "bar_offset": 12.0, "gain_db": -5.0 }
+        {
+          "bar_offset": 0,
+          "gain_db": -4.5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -5
+        }
       ],
-      "eq": { "highpass_hz": 180, "lowpass_hz": 5200 },
+      "eq": {
+        "highpass_hz": 180,
+        "lowpass_hz": 5200
+      },
       "visual_priority": 7,
       "visual_mode": "auto",
       "rationale": "Enters 2 bars before bar 28 at full presence and sustains across bar 36 until bar 38 after Climax locks in."
@@ -423,23 +609,40 @@
       "track_id": "teen_titans",
       "stem": "drums",
       "stem_source": "separated",
-      "timeline_start_bar": 28,
-      "timeline_duration_bars": 10,
-      "source_start_sec": 105.767,
+      "timeline_start_bar": 25.25,
+      "timeline_duration_bars": 12.75,
+      "source_start_sec": 97.76,
       "source_end_sec": 134.885,
       "loop": false,
       "stretch_mode": "fit_to_clip",
       "gain_db": -1.5,
-      "fade_in_beats": 0.5,
-      "fade_out_beats": 2.0,
+      "fade_in_beats": 3.25,
+      "fade_out_beats": 2,
       "gain_curve": [
-        { "bar_offset": 0, "gain_db": -2.0 },
-        { "bar_offset": 1.5, "gain_db": 0.0 },
-        { "bar_offset": 8.0, "gain_db": 0.0 },
-        { "bar_offset": 9.0, "gain_db": -3.0 },
-        { "bar_offset": 10.0, "gain_db": -5.5 }
+        {
+          "bar_offset": 2.75,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 4.25,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10.75,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 11.75,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12.75,
+          "gain_db": -5.5
+        }
       ],
-      "eq": { "highpass_hz": 160 },
+      "eq": {
+        "highpass_hz": 160
+      },
       "visual_priority": 5,
       "visual_mode": "auto",
       "rationale": "Enters while tt_inst_c1 is still playing (28-30) and stays active 2 bars past bar 36 so there is zero V-dip into Climax."
@@ -449,17 +652,22 @@
       "track_id": "teen_titans",
       "stem": "vocals",
       "stem_source": "separated",
-      "timeline_start_bar": 28.5,
-      "timeline_duration_bars": 4,
-      "source_start_sec": 105.767,
-      "source_end_sec": 117.4,
+      "timeline_start_bar": 28,
+      "timeline_duration_bars": 6,
+      "source_start_sec": 104.313,
+      "source_end_sec": 121.762,
       "loop": false,
       "stretch_mode": "fit_to_clip",
       "gain_db": 0.8,
-      "fade_in_beats": 0.15,
-      "fade_out_beats": 0.5,
-      "eq": { "highpass_hz": 160 },
-      "fx": { "echo_out_beats": 3.0, "reverb_send": 0.28 },
+      "fade_in_beats": 0.5,
+      "fade_out_beats": 1.25,
+      "eq": {
+        "highpass_hz": 160
+      },
+      "fx": {
+        "echo_out_beats": 3,
+        "reverb_send": 0.28
+      },
       "visual_priority": 9,
       "visual_mode": "fullscreen",
       "rationale": "Percussive Titans chant rides the breakdown with crisp consonants and echo tail."
@@ -478,11 +686,17 @@
       "gain_db": 0.8,
       "fade_in_beats": 0.15,
       "fade_out_beats": 0.5,
-      "eq": { "highpass_hz": 150 },
-      "fx": { "echo_out_beats": 2.5, "reverb_send": 0.25 },
+      "eq": {
+        "highpass_hz": 150
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.25
+      },
       "visual_priority": 9,
       "visual_mode": "fullscreen",
-      "rationale": "External studio Billy Idol pre-climax phrasing sets up the bar 36 drop."
+      "rationale": "External studio Billy Idol pre-climax phrasing sets up the bar 36 drop.",
+      "disabled": true
     },
     {
       "clip_id": "tt_oth_brk_riser",
@@ -497,14 +711,29 @@
       "stretch_mode": "fit_to_clip",
       "gain_db": -3.5,
       "fade_in_beats": 1.5,
-      "fade_out_beats": 2.0,
+      "fade_out_beats": 2,
       "gain_curve": [
-        { "bar_offset": 0, "gain_db": -5.0 },
-        { "bar_offset": 2.0, "gain_db": -1.0 },
-        { "bar_offset": 4.0, "gain_db": -2.5 },
-        { "bar_offset": 6.0, "gain_db": -5.5 }
+        {
+          "bar_offset": 0,
+          "gain_db": -5
+        },
+        {
+          "bar_offset": 2,
+          "gain_db": -1
+        },
+        {
+          "bar_offset": 4,
+          "gain_db": -2.5
+        },
+        {
+          "bar_offset": 6,
+          "gain_db": -5.5
+        }
       ],
-      "eq": { "highpass_hz": 200, "mid_db": -2.5 },
+      "eq": {
+        "highpass_hz": 200,
+        "mid_db": -2.5
+      },
       "visual_priority": 6,
       "visual_mode": "auto",
       "rationale": "Vocal-free Teen Titans riff enters 2 bars early at bar 34 and ducks gracefully after bar 36 Climax arrives."
@@ -522,14 +751,28 @@
       "stretch_mode": "fit_to_clip",
       "gain_db": -0.5,
       "fade_in_beats": 0.1,
-      "fade_out_beats": 2.0,
+      "fade_out_beats": 2,
       "gain_curve": [
-        { "bar_offset": 0, "gain_db": 0.0 },
-        { "bar_offset": 10.0, "gain_db": 0.0 },
-        { "bar_offset": 11.0, "gain_db": -3.0 },
-        { "bar_offset": 12.0, "gain_db": -6.0 }
+        {
+          "bar_offset": 0,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 10,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 11,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 12,
+          "gain_db": -6
+        }
       ],
-      "eq": { "mid_db": -2.0 },
+      "eq": {
+        "mid_db": -2
+      },
       "visual_priority": 6,
       "visual_mode": "auto",
       "rationale": "External studio Teen Titans instrumental hits full at bar 36 (0.1-beat de-click) and hands off smoothly at bar 48 after Outro guitars are locked in."
@@ -539,17 +782,22 @@
       "track_id": "rebel_yell",
       "stem": "vocals",
       "stem_source": "external_found",
-      "timeline_start_bar": 36,
-      "timeline_duration_bars": 5.5,
-      "source_start_sec": 220.195,
-      "source_end_sec": 236.031,
+      "timeline_start_bar": 33.5,
+      "timeline_duration_bars": 10.5,
+      "source_start_sec": 212.997,
+      "source_end_sec": 243.229,
       "loop": false,
       "stretch_mode": "fit_to_clip",
       "gain_db": 1.5,
-      "fade_in_beats": 0.1,
-      "fade_out_beats": 0.5,
-      "eq": { "highpass_hz": 120 },
-      "fx": { "echo_out_beats": 2.5, "reverb_send": 0.2 },
+      "fade_in_beats": 3.5,
+      "fade_out_beats": 2.25,
+      "eq": {
+        "highpass_hz": 120
+      },
+      "fx": {
+        "echo_out_beats": 2.5,
+        "reverb_send": 0.2
+      },
       "visual_priority": 10,
       "visual_mode": "fullscreen",
       "rationale": "Peak external studio Billy Idol chorus acapella hits at full power on bar 36."
@@ -567,14 +815,30 @@
       "stretch_mode": "fit_to_clip",
       "gain_db": -3.5,
       "fade_in_beats": 1.5,
-      "fade_out_beats": 2.0,
+      "fade_out_beats": 2,
       "gain_curve": [
-        { "bar_offset": 0, "gain_db": -4.5 },
-        { "bar_offset": 1.5, "gain_db": -1.5 },
-        { "bar_offset": 9.5, "gain_db": 0.0 },
-        { "bar_offset": 11.5, "gain_db": -5.0 }
+        {
+          "bar_offset": 0,
+          "gain_db": -4.5
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": -1.5
+        },
+        {
+          "bar_offset": 9.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 11.5,
+          "gain_db": -5
+        }
       ],
-      "eq": { "highpass_hz": 180, "lowpass_hz": 4800, "mid_db": -2.5 },
+      "eq": {
+        "highpass_hz": 180,
+        "lowpass_hz": 4800,
+        "mid_db": -2.5
+      },
       "visual_priority": 6,
       "visual_mode": "auto",
       "rationale": "High-passed Rebel Yell guitar texture sustains dual-song harmonic energy across bar 46 until bar 48."
@@ -584,37 +848,48 @@
       "track_id": "teen_titans",
       "stem": "vocals",
       "stem_source": "separated",
-      "timeline_start_bar": 41.75,
+      "timeline_start_bar": 44.25,
       "timeline_duration_bars": 4,
-      "source_start_sec": 161.054,
-      "source_end_sec": 172.687,
+      "source_start_sec": 165.416,
+      "source_end_sec": 177.049,
       "loop": false,
       "stretch_mode": "fit_to_clip",
       "gain_db": 1.5,
-      "fade_in_beats": 0.15,
+      "fade_in_beats": 1.75,
       "fade_out_beats": 0.6,
-      "eq": { "highpass_hz": 125 },
-      "fx": { "echo_out_beats": 3.5, "reverb_send": 0.26 },
+      "eq": {
+        "highpass_hz": 125
+      },
+      "fx": {
+        "echo_out_beats": 3.5,
+        "reverb_send": 0.26
+      },
       "visual_priority": 10,
       "visual_mode": "split_screen",
-      "rationale": "Final Teen Titans anthem tag lands cleanly after Billy Idol and dissolves across bar 46."
+      "rationale": "Final Teen Titans anthem tag lands cleanly after Billy Idol and dissolves across bar 46.",
+      "disabled": false
     },
     {
       "clip_id": "ry_voc_outro_echo",
       "track_id": "rebel_yell",
       "stem": "vocals",
       "stem_source": "external_found",
-      "timeline_start_bar": 46.25,
+      "timeline_start_bar": 48.5,
       "timeline_duration_bars": 2,
       "source_start_sec": 248.988,
       "source_end_sec": 254.746,
       "loop": false,
       "stretch_mode": "fit_to_clip",
       "gain_db": 0.8,
-      "fade_in_beats": 0.15,
-      "fade_out_beats": 0.8,
-      "eq": { "highpass_hz": 140 },
-      "fx": { "echo_out_beats": 4.0, "reverb_send": 0.32 },
+      "fade_in_beats": 1.5,
+      "fade_out_beats": 1.75,
+      "eq": {
+        "highpass_hz": 140
+      },
+      "fx": {
+        "echo_out_beats": 4,
+        "reverb_send": 0.32
+      },
       "visual_priority": 9,
       "visual_mode": "fullscreen",
       "rationale": "Final external studio Billy Idol 'More, more, more!' refrain washes into spacious echo."
@@ -630,16 +905,30 @@
       "source_end_sec": 143.592,
       "loop": false,
       "stretch_mode": "fit_to_clip",
-      "gain_db": -2.0,
-      "fade_in_beats": 1.0,
-      "fade_out_beats": 4.0,
+      "gain_db": -2,
+      "fade_in_beats": 1,
+      "fade_out_beats": 4,
       "gain_curve": [
-        { "bar_offset": 0, "gain_db": -3.0 },
-        { "bar_offset": 1.5, "gain_db": 0.0 },
-        { "bar_offset": 3.5, "gain_db": -2.0 },
-        { "bar_offset": 5.0, "gain_db": -8.0 }
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 1.5,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3.5,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -8
+        }
       ],
-      "eq": { "highpass_hz": 170 },
+      "eq": {
+        "highpass_hz": 170
+      },
       "visual_priority": 6,
       "visual_mode": "auto",
       "rationale": "Enters 1.5 bars before tt_inst_climax ends at bar 48 and dissolves cleanly at the song's true ending."
@@ -655,15 +944,29 @@
       "source_end_sec": 18.669,
       "loop": true,
       "gain_db": -1.5,
-      "fade_in_beats": 1.0,
-      "fade_out_beats": 6.0,
+      "fade_in_beats": 1,
+      "fade_out_beats": 11.75,
       "gain_curve": [
-        { "bar_offset": 0, "gain_db": -3.0 },
-        { "bar_offset": 1.0, "gain_db": 0.0 },
-        { "bar_offset": 3.0, "gain_db": -2.0 },
-        { "bar_offset": 5.0, "gain_db": -14.0 }
+        {
+          "bar_offset": 0,
+          "gain_db": -3
+        },
+        {
+          "bar_offset": 1,
+          "gain_db": 0
+        },
+        {
+          "bar_offset": 3,
+          "gain_db": -2
+        },
+        {
+          "bar_offset": 5,
+          "gain_db": -14
+        }
       ],
-      "eq": { "highpass_hz": 150 },
+      "eq": {
+        "highpass_hz": 150
+      },
       "visual_priority": 7,
       "visual_mode": "auto",
       "rationale": "Bookends the mashup by locking in 1 bar before Climax exits at bar 48, then resolves smoothly on the final 6 beats."
